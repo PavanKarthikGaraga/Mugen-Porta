@@ -95,3 +95,49 @@ export function getClubPrefix(clubName: string, domain: string): string {
   
   return `${prefix}-`;
 }
+
+// Domain part of an activity code (TEC activities are "TECH-ZOC-01", etc.).
+export const DOMAIN_CODE_PREFIX: Record<string, string> = {
+  TEC: "TECH", ESO: "ESO", LCH: "LCH", HWB: "HWB", IIE: "IIE",
+  "DEPT. CLUBS": "DEPT", "MHS. CLUBS": "MHS",
+};
+
+const ABBR_STOPWORDS = new Set(["club", "clubs", "the", "of", "and", "for", "in", "a", "an", "kl", "activities", "activity"]);
+
+/**
+ * Candidate short codes for a club name, best first:
+ * "ZeroOne Code Club" -> ["ZOC", "ZOCC", "ZERO"].
+ * The caller picks the first one not already used by another club's series.
+ */
+export function clubAbbrCandidates(clubName: string): string[] {
+  const words = (clubName || "")
+    .replace(/[^A-Za-z0-9 ]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  const significant = words.filter(w => !ABBR_STOPWORDS.has(w.toLowerCase()));
+  const base = significant.length ? significant : words;
+  const out: string[] = [];
+  const push = (v0: string) => { const v = v0.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v.length >= 2 && !out.includes(v)) out.push(v); };
+
+  // Split CamelCase too ("ZeroOne" -> Zero, One).
+  const parts = base.flatMap(w => w.split(/(?=[A-Z][a-z])/)).filter(Boolean);
+  const camelInitials = parts.map(w => w[0]).join("").slice(0, 5);
+  const wordInitials = base.map(w => w[0]).join("").slice(0, 5);
+  const first = base[0] || words[0] || "";
+
+  // 3+ letter codes first (matches existing series like TECH-ZOC-, TECH-CYB-).
+  if (camelInitials.length >= 3) push(camelInitials);
+  if (wordInitials.length >= 3) push(wordInitials);
+  push(first.slice(0, 3));
+  push(first.slice(0, 4));
+  if (base[1]) push(first.slice(0, 3) + base[1][0]);
+  push(camelInitials);
+  push(wordInitials);
+  push(words.join("").slice(0, 4));
+  return out.length ? out : ["CLUB"];
+}
+
+/** Prefix for a brand-new series: "TECH-ZOC-", "DEPT-COFO-", "MHS-SMFC-". */
+export function newSeriesPrefix(domain: string, abbr: string): string {
+  return `${DOMAIN_CODE_PREFIX[domain] ?? domain}-${abbr}-`;
+}

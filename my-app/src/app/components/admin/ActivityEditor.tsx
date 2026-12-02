@@ -39,6 +39,60 @@ function toTimeInput(val: any): string {
   return String(val).slice(0, 5);
 }
 
+function toArray(val: any): any[] | null {
+  if (val === null || val === undefined || val === "") return null;
+  if (Array.isArray(val)) return val;
+  if (typeof val === "string") {
+    try { const p = JSON.parse(val); return Array.isArray(p) ? p : null; } catch { return null; }
+  }
+  return null;
+}
+
+// Activity rows reach the editor from three different endpoints (admin,
+// council, lead) in slightly different shapes: JSON columns sometimes still
+// as strings, outcomes/ga under their legacy names, NULLs for unset text.
+// Spreading them straight into the form put strings where arrays were
+// expected (so outcomes / graduate attributes didn't load and save crashed
+// on `.filter`) and NULL into text inputs. Normalise once, here.
+function normalizeActivity(raw: any) {
+  if (!raw || typeof raw !== "object") return {};
+  const str = (v: any) => (v === null || v === undefined ? "" : String(v));
+  const out: Record<string, any> = {};
+  if (raw.code !== undefined) out.code = str(raw.code);
+  if (raw.title !== undefined || raw.name !== undefined) out.title = str(raw.title ?? raw.name);
+  if (raw.description !== undefined) out.description = str(raw.description);
+  if (raw.domain) out.domain = raw.domain;
+  if (raw.category) out.category = raw.category;
+  const credits = raw.sdc_credits ?? raw.credits ?? raw.points;
+  if (credits !== undefined && credits !== null) out.sdc_credits = Number(credits);
+  const seats = raw.max_seats ?? raw.maxEnrollment ?? raw.max_participants;
+  if (seats !== undefined && seats !== null) out.max_seats = Number(seats);
+  if (raw.difficulty) out.difficulty = raw.difficulty;
+  out.activity_date = toDateInput(raw.activity_date);
+  out.start_time = toTimeInput(raw.start_time);
+  out.end_time = toTimeInput(raw.end_time);
+  out.venue = str(raw.venue);
+  if (raw.registration_open !== undefined && raw.registration_open !== null) out.registration_open = Number(raw.registration_open);
+  const outcomes = toArray(raw.outcomes) ?? toArray(raw.learning_outcomes);
+  if (outcomes) out.outcomes = outcomes.map(String);
+  const competencies = toArray(raw.competencies);
+  if (competencies) out.competencies = competencies.map(String);
+  const ga = toArray(raw.ga) ?? toArray(raw.graduate_attributes);
+  if (ga) out.ga = ga.map(String);
+  const sdgs = toArray(raw.sdgs);
+  if (sdgs) out.sdgs = sdgs.map(Number).filter(n => Number.isFinite(n));
+  for (const k of ["assignments", "resources", "timeline"]) {
+    const arr = toArray(raw[k]);
+    if (arr) out[k] = arr;
+  }
+  if (raw.level) out.level = raw.level;
+  if (raw.visibility) out.visibility = raw.visibility;
+  return out;
+}
+
+interface LeadSeries { category: string; code_prefix: string; club_name?: string; domain?: string; activity_count: number; }
+const codePrefixOf = (code: string) => String(code || "").replace(/[0-9]+$/, "");
+
 export default function ActivityEditor({ activityId, initialData, role = "admin" }: ActivityEditorProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(!!activityId && !initialData);
@@ -62,7 +116,10 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
   const [showPreview, setShowPreview] = useState(false);
   const [subCategoryLoaded, setSubCategoryLoaded] = useState(false);
 
-  const [formData, setFormData] = useState({
+  const [leadSeries, setLeadSeries] = useState<LeadSeries[]>([]);
+  const [leadSeriesLoaded, setLeadSeriesLoaded] = useState(false);
+
+  const [formData, setFormData] = useState(() => ({
     code: initialData?.code || "",
     title: initialData?.title || initialData?.name || "",
     description: initialData?.description || "",
@@ -88,52 +145,22 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
     level: initialData?.level || "explorer",
     timeline: (initialData?.timeline || []) as any[],
     visibility: initialData?.visibility || "club_members_only",
-  });
+    ...normalizeActivity(initialData),
+  }));
 
   useEffect(() => {
     if (activityId && !initialData) {
       fetch(`${apiPrefix}/${activityId}`)
         .then(r => r.json())
-        .then(d => {
-          if (d.error || d.message) {
-            toast.error(d.error || d.message || "Failed to load activity");
-          } else if (d.success && d.data) {
-            const data = d.data;
-            setFormData(prev => ({
-              ...prev, ...data,
-              outcomes: data.outcomes || data.learning_outcomes || prev.outcomes,
-              assignments: parseJson(data.assignments) || prev.assignments,
-              resources: parseJson(data.resources) || prev.resources,
-              // Spreading the raw row would put an ISO timestamp / HH:MM:SS
-              // into the date+time inputs, which render blank unless the value
-              // is exactly YYYY-MM-DD / HH:MM.
-              activity_date: toDateInput(data.activity_date),
-              start_time: toTimeInput(data.start_time),
-              end_time: toTimeInput(data.end_time),
-              venue: data.venue || "",
-              level: data.level || prev.level,
-              timeline: parseJson(data.timeline) || prev.timeline,
-              registration_open: data.registration_open === undefined || data.registration_open === null
-                ? prev.registration_open : Number(data.registration_open),
-            }));
-          } else if (d.code || d.title) {
-            setFormData(prev => ({
-              ...prev, ...d,
-              outcomes: d.outcomes || d.learning_outcomes || prev.outcomes,
-              assignments: parseJson(d.assignments) || prev.assignments,
-              resources: parseJson(d.resources) || prev.resources,
-              activity_date: toDateInput(d.activity_date),
-              start_time: toTimeInput(d.start_time),
-              end_time: toTimeInput(d.end_time),
-              venue: d.venue || "",
-              level: d.level || prev.level,
-              timeline: parseJson(d.timeline) || prev.timeline,
-              registration_open: d.registration_open === undefined || d.registration_open === null
-                ? prev.registration_open : Number(d.registration_open),
-              visibility: d.visibility || prev.visibility,
-            }));
+        .then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
+        .then(({ ok, d }) => {
+          const row = d?.success && d?.data ? d.data : d;
+          if (!ok || !row || (!row.code && !row.title)) {
+            toast.error(d?.error || d?.message || "Failed to load activity");
           } else {
-            toast.error("Failed to load activity");
+            setFormData(prev => ({ ...prev, ...normalizeActivity(row) }));
+            // Editing keeps the activity's own series selected.
+            if (row.code) setSubCategory(codePrefixOf(row.code));
           }
           setLoading(false);
         })
@@ -141,54 +168,52 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
     }
   }, [activityId, initialData, apiPrefix]);
 
+  // Leads: domain, category and code series all come from the club (see
+  // getLeadActivitySeries on the server) -- nothing to pick for a single club.
   useEffect(() => {
-    if (role === "lead") {
-      fetch("/api/dashboard/lead/samam/activities")
-        .then(r => r.json())
-        .then(d => { 
-            if (d.assigned_categories) setAssignedCategories(d.assigned_categories);
-            if (d.clubName) setLeadClubName(d.clubName);
-            const clubDomain = d.clubDomain || '';
-            if (clubDomain) {
-                setLeadClubDomain(clubDomain);
-                // Always update formData.domain for ALL leads from the API response
-                if (clubDomain === 'DEPT. CLUBS' || clubDomain === 'MHS. CLUBS') {
-                    // DEPT/MHS lead: lock domain + category to club, auto-gen code
-                    const prefix = getClubPrefix(d.clubName, clubDomain);
-                    setFormData(prev => ({ ...prev, domain: clubDomain, category: d.clubName }));
-                    if (isNew) {
-                        setSubCategory(prefix);
-                        setGeneratingCode(true);
-                        fetch(`/api/activities/next-code?prefix=${encodeURIComponent(prefix)}`)
-                          .then(rr => rr.json())
-                          .then(dd => {
-                            if (dd.code) setFormData(prev => ({ ...prev, domain: clubDomain, category: d.clubName, code: dd.code }));
-                          })
-                          .finally(() => setGeneratingCode(false));
-                    }
-                } else {
-                    // SAC lead: lock domain to their club domain (TEC/LCH/etc)
-                    setFormData(prev => ({ ...prev, domain: clubDomain }));
-                }
-            }
-        })
-        .catch(console.error);
-    }
+    if (role !== "lead") return;
+    fetch("/api/dashboard/lead/samam/activities")
+      .then(r => r.json())
+      .then(d => {
+        if (d.assigned_categories) setAssignedCategories(d.assigned_categories);
+        if (d.clubName) setLeadClubName(d.clubName);
+        const clubDomain = d.clubDomain || "";
+        if (clubDomain) setLeadClubDomain(clubDomain);
+        const series: LeadSeries[] = Array.isArray(d.series) ? d.series : [];
+        setLeadSeries(series);
+        setLeadSeriesLoaded(true);
+        if (isNew) {
+          const first = series[0];
+          if (first) {
+            applyLeadSeries(first);
+          } else if (clubDomain) {
+            setFormData(prev => ({ ...prev, domain: clubDomain }));
+          }
+        }
+      })
+      .catch(() => { setLeadSeriesLoaded(true); toast.error("Couldn't load your club details"); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role, isNew]);
+
+  function applyLeadSeries(sr: LeadSeries) {
+    setSubCategory(sr.code_prefix);
+    setFormData(prev => ({ ...prev, category: sr.category, ...(sr.domain ? { domain: sr.domain } : {}) }));
+    generateCode(sr.code_prefix);
+  }
 
 
   // Sub-category options: fetched from the server for the current domain.
   // Skip the fetch if the domain hasn't been resolved yet (empty string) to
   // avoid an erroneous TEC fetch before the lead's real domain loads.
   useEffect(() => {
-    if (!formData.domain) return;
+    if (!formData.domain || role === "lead") return;
     setLoadingSubcategories(true);
     fetch(`/api/activities/subcategories?domain=${encodeURIComponent(formData.domain)}`)
       .then(r => r.json())
       .then(d => setDynamicSubcategories(d.subcategories || []))
       .catch(() => setDynamicSubcategories([]))
       .finally(() => setLoadingSubcategories(false));
-  }, [formData.domain]);
+  }, [formData.domain, role]);
 
   function parseJson(val: any) {
     if (!val) return null;
@@ -500,7 +525,7 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
             {role === "lead" ? (
               // Lead: domain is always locked to their club's domain
               <div className="w-full border rounded-md px-3 py-2 bg-gray-50 text-gray-700 text-sm flex items-center justify-between">
-                <span className="font-medium">{leadClubDomain || formData.domain || "Loading…"}</span>
+                <span className="font-medium">{formData.domain || leadClubDomain || "Loading…"}</span>
                 <span className="text-xs text-gray-400">Auto-set from your club</span>
               </div>
             ) : (
@@ -521,12 +546,53 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Sub-category <span className="text-red-500">*</span>
             </label>
-            {(leadClubDomain === 'DEPT. CLUBS' || leadClubDomain === 'MHS. CLUBS') ? (
-              // DEPT/MHS lead: sub-category is locked to their club name
-              <div className="w-full border rounded-md px-3 py-2 bg-gray-50 text-gray-700 text-sm flex items-center justify-between">
-                <span className="font-medium">{leadClubName || formData.category || "Loading…"}</span>
-                <span className="text-xs text-gray-400">Auto-set from your club</span>
-              </div>
+            {role === "lead" ? (
+              (() => {
+                // Options: the club's series, plus (when editing) the
+                // activity's own series if it isn't one of them.
+                const opts: LeadSeries[] = [...leadSeries];
+                if (!isNew && formData.code) {
+                  const own = codePrefixOf(formData.code);
+                  if (own && !opts.some(o => o.code_prefix === own)) {
+                    opts.unshift({ category: formData.category, code_prefix: own, activity_count: 0 });
+                  }
+                }
+                if (!leadSeriesLoaded) {
+                  return <div className="w-full border rounded-md px-3 py-2 bg-gray-50 text-gray-400 text-sm">Loading…</div>;
+                }
+                if (opts.length <= 1) {
+                  const only = opts[0];
+                  return (
+                    <div className="w-full border rounded-md px-3 py-2 bg-gray-50 text-gray-700 text-sm flex items-center justify-between gap-2">
+                      <span className="font-medium truncate">{only?.category || formData.category || leadClubName || "—"}</span>
+                      <span className="text-xs text-gray-400 shrink-0">Auto-set from your club</span>
+                    </div>
+                  );
+                }
+                return (
+                  <select
+                    value={subCategory}
+                    onChange={e => {
+                      const sr = opts.find(o => o.code_prefix === e.target.value);
+                      if (!sr) return;
+                      const origCode = initialData?.code || activityId || "";
+                      if (!isNew && origCode.startsWith(sr.code_prefix)) {
+                        setSubCategory(sr.code_prefix);
+                        setFormData(prev => ({ ...prev, category: sr.category, code: origCode, ...(sr.domain ? { domain: sr.domain } : {}) }));
+                      } else {
+                        applyLeadSeries(sr);
+                      }
+                    }}
+                    className="w-full border rounded-md px-3 py-2"
+                  >
+                    {opts.map(o => (
+                      <option key={`${o.category}|${o.code_prefix}`} value={o.code_prefix}>
+                        {o.category}{o.club_name && o.club_name !== o.category ? ` — ${o.club_name}` : ""} ({o.code_prefix})
+                      </option>
+                    ))}
+                  </select>
+                );
+              })()
             ) : addingNewSubcategory ? (
               <div className="flex gap-2">
                 <input
@@ -559,19 +625,13 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
               >
                 <option value="">{loadingSubcategories ? "Loading…" : "Select sub-category…"}</option>
                 {dynamicSubcategories
-                  // For leads with assigned categories, restrict to only their categories
-                  .filter(s => {
-                    if (role !== 'lead') return true;
-                    if (!assignedCategories || assignedCategories.length === 0) return false;
-                    return assignedCategories.includes(s.category);
-                  })
                   .map(s => (
                     <option key={s.code_prefix} value={s.code_prefix}>
                       {s.category} ({s.code_prefix}) · {s.activity_count} {s.activity_count === 1 ? "activity" : "activities"}
                     </option>
                   ))
                 }
-                {role !== 'lead' && <option value="__new__">+ Add new sub-category…</option>}
+                <option value="__new__">+ Add new sub-category…</option>
               </select>
             )}
           </div>

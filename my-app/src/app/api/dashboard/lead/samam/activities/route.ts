@@ -5,6 +5,7 @@ import { verifyToken } from '@/lib/jwt';
 import { safeMessage } from '@/lib/apiSecurity';
 import { ensureActivitySchema } from '@/lib/dbMigrate';
 import { getLeadClubIds } from '@/lib/leadScope';
+import { getLeadActivitySeries } from '@/lib/leadActivitySeries';
 
 async function getLeadClubData() {
     const cookieStore = await cookies();
@@ -67,6 +68,17 @@ export async function GET(request: Request) {
         const { clubIds } = leadData;
         let { assigned_categories } = leadData;
 
+        // Category + code series the Add Activity form auto-fills from the
+        // club (see getLeadActivitySeries). Never let it break the list.
+        let series: any[] = [];
+        try {
+            series = await getLeadActivitySeries({
+                clubIds, parentClubId: leadData.clubId, assignedCategories: assigned_categories,
+            });
+        } catch (e) {
+            console.error('Lead activity series error:', e);
+        }
+
         const conditions: string[] = [];
         const params: any[] = [];
         let resolved = false;
@@ -120,6 +132,7 @@ export async function GET(request: Request) {
                 return NextResponse.json({ 
                     activities: [], 
                     assigned_categories,
+                    series,
                     clubName: leadData.clubName,
                     clubDomain: leadData.clubDomain
                 });
@@ -150,6 +163,7 @@ export async function GET(request: Request) {
         return NextResponse.json({ 
             activities: rows, 
             assigned_categories,
+            series,
             clubName: leadData.clubName,
             clubDomain: leadData.clubDomain
         });
@@ -181,8 +195,19 @@ export async function POST(request: Request) {
             return NextResponse.json({ message: 'Code, title, domain, category, and points are required' }, { status: 400 });
         }
 
-        if (leadData.assigned_categories && leadData.assigned_categories.length > 0 && !leadData.assigned_categories.includes(category)) {
-            return NextResponse.json({ message: 'You can only create activities in your assigned categories' }, { status: 403 });
+        // A lead may create activities in any series resolved for their
+        // club(s) -- mapped/assigned categories, or the club's own name for a
+        // club that had none yet. (Checking only leads.assigned_categories
+        // rejected the club-name category the form now fills in.)
+        const allowedSeries = await getLeadActivitySeries({
+            clubIds: leadData.clubIds, parentClubId: leadData.clubId, assignedCategories: leadData.assigned_categories,
+        });
+        const allowedCategories = new Set<string>([
+            ...allowedSeries.map(s => s.category),
+            ...(leadData.assigned_categories || []),
+        ]);
+        if (allowedCategories.size > 0 && !allowedCategories.has(category)) {
+            return NextResponse.json({ message: 'You can only create activities in your club\'s categories' }, { status: 403 });
         }
 
         if ((leadData.clubDomain === 'DEPT. CLUBS' || leadData.clubDomain === 'MHS. CLUBS') && domain !== leadData.clubDomain) {
@@ -216,15 +241,29 @@ export async function POST(request: Request) {
                 leadData.decoded.username || 'lead', leadData.decoded.username || 'lead'
             ]);
         } catch (sqlError: any) {
+            if (sqlError?.code === 'ER_DUP_ENTRY') {
+                return NextResponse.json({ message: `Activity code "${code}" is already in use. Click the refresh button next to the code to get the next free one.` }, { status: 409 });
+            }
             return NextResponse.json({ error: sqlError.message, sqlError: true }, { status: 500 });
         }
         const insertId = result.insertId;
 
         // Auto-map the activity and its category for the club
         try {
+            // Map to the club whose series this is (a lead can manage child
+            // clubs too); default to the parent club.
+            let ownerClubId: any = leadData.clubId;
+            const owner = allowedSeries.find(s => s.category === category && s.club_name);
+            if (owner?.club_name && leadData.clubIds.length > 1) {
+                const [ownRows]: any = await pool.execute(
+                    `SELECT id FROM clubs WHERE name = ? AND id IN (${leadData.clubIds.map(() => '?').join(',')}) LIMIT 1`,
+                    [owner.club_name, ...leadData.clubIds]
+                );
+                if (ownRows.length) ownerClubId = ownRows[0].id;
+            }
             await pool.execute(
                 `INSERT IGNORE INTO club_activity_mappings (club_id, activity_code) VALUES (?, ?)`,
-                [leadData.clubId, code]
+                [ownerClubId, code]
             );
             
             // Also ensure the club_category_mappings table exists if it doesn't already
@@ -241,7 +280,7 @@ export async function POST(request: Request) {
 
             await pool.execute(
                 `INSERT IGNORE INTO club_category_mappings (club_id, category, created_by) VALUES (?, ?, ?)`,
-                [leadData.clubId, category, leadData.decoded.username || 'lead']
+                [ownerClubId, category, leadData.decoded.username || 'lead']
             );
         } catch (mappingError) {
             console.error("Auto-mapping error:", mappingError);

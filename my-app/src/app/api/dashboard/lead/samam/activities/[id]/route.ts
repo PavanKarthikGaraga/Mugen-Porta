@@ -145,7 +145,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         }
 
         // Parse JSON fields
-        ['sdgs', 'learning_outcomes', 'competencies', 'graduate_attributes', 'resources', 'assignments', 'timeline'].forEach(field => {
+        ['sdgs', 'outcomes', 'learning_outcomes', 'competencies', 'ga', 'graduate_attributes', 'career', 'resources', 'assignments', 'timeline'].forEach(field => {
             if (activity[field] && typeof activity[field] === 'string') {
                 try { activity[field] = JSON.parse(activity[field]); } catch(e) {}
             }
