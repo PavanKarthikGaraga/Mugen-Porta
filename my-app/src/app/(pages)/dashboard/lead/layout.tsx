@@ -73,6 +73,7 @@ export default function LeadDashboardLayout({ children }) {
 
     const samamNavigation = [
         { name: 'Overview',         href: '/dashboard/lead/samam/overview',          icon: FiBarChart2 },
+        { name: 'Students',         href: '/dashboard/lead/samam/students',          icon: FiUsers     },
         { name: 'Activities',       href: '/dashboard/lead/samam/activities',        icon: FiActivity  },
         { name: 'Submissions',      href: '/dashboard/lead/samam/submissions',       icon: FiFileText  },
         { name: 'Activity Reports', href: '/dashboard/lead/samam/activity-reports',  icon: FiClipboard },

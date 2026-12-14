@@ -103,11 +103,19 @@ export async function GET(request) {
         }
 
         if (domain && domain.length > 0 && domain !== 'all') {
-            if (domain === 'ALL_SAC') {
-                whereConditions.push(`s.selectedDomain IN ('TEC', 'LCH', 'ESO', 'IIE', 'HWB')`);
-            } else {
-                whereConditions.push('s.selectedDomain = ?');
-                queryParams.push(domain);
+            const rawDomains = domain.split(',').map(d => d.trim()).filter(Boolean);
+            const expanded = new Set<string>();
+            for (const d of rawDomains) {
+                if (d === 'ALL_SAC') {
+                    ['TEC', 'LCH', 'ESO', 'IIE', 'HWB'].forEach(x => expanded.add(x));
+                } else if (d !== 'all') {
+                    expanded.add(d);
+                }
+            }
+            const domainList = Array.from(expanded);
+            if (domainList.length > 0) {
+                whereConditions.push(`s.selectedDomain IN (${domainList.map(() => '?').join(',')})`);
+                queryParams.push(...domainList);
             }
         }
 

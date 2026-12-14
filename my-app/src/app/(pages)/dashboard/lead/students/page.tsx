@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MultiSelectFilter } from "@/components/ui/multi-select-filter";
+import { exportRowsToXlsx } from "@/lib/excelExport";
 
 export default function LeadStudents() {
     const [students, setStudents] = useState([]);
@@ -14,8 +16,10 @@ export default function LeadStudents() {
     const [searchTerm, setSearchTerm] = useState("");
     const [filters, setFilters] = useState({
         year: "",
-        category: ""
+        domains: [] as string[],
+        clubIds: [] as string[],
     });
+    const [leadClubs, setLeadClubs] = useState<{ id: string; name: string; domain: string }[]>([]);
     const [pagination, setPagination] = useState({
         page: 1,
         limit: 50,
@@ -54,7 +58,8 @@ export default function LeadStudents() {
             });
 
             if (filters.year && filters.year !== 'all') params.append('year', filters.year);
-            if (filters.category && filters.category !== 'all') params.append('category', filters.category);
+            if (filters.domains.length > 0) params.append('category', filters.domains.join(','));
+            if (filters.clubIds.length > 0) params.append('filterClubId', filters.clubIds.join(','));
 
             const response = await fetch(`/api/dashboard/lead/students?${params}`);
             const data = await response.json();
@@ -62,6 +67,9 @@ export default function LeadStudents() {
             if (data.success) {
                 setStudents(data.data.students);
                 setPagination(data.data.pagination);
+                if (Array.isArray(data.data.clubs)) {
+                    setLeadClubs(data.data.clubs);
+                }
             } else {
                 console.error('Error fetching students:', data.error);
             }
@@ -113,7 +121,8 @@ export default function LeadStudents() {
                 clubId: userData.clubId
             });
             if (filters.year && filters.year !== 'all') params.append('year', filters.year);
-            if (filters.category && filters.category !== 'all') params.append('category', filters.category);
+            if (filters.domains.length > 0) params.append('category', filters.domains.join(','));
+            if (filters.clubIds.length > 0) params.append('filterClubId', filters.clubIds.join(','));
 
             const response = await fetch(`/api/dashboard/lead/students?${params}`);
             const data = await response.json();
@@ -121,35 +130,23 @@ export default function LeadStudents() {
 
             const allStudents = data.data.students;
 
-            const ExcelJS = (await import("exceljs")).default;
-            const workbook = new ExcelJS.Workbook();
-            const sheet = workbook.addWorksheet("Students");
-            sheet.columns = [
-                { header: 'S.No', key: 'sno', width: 8 },
-                { header: 'Username', key: 'username', width: 16 },
-                { header: 'Name', key: 'name', width: 26 },
-                { header: 'Email', key: 'email', width: 30 },
-                { header: 'Phone', key: 'phone', width: 14 },
-                { header: 'Year', key: 'year', width: 8 },
-                { header: 'Branch', key: 'branch', width: 14 },
-                { header: 'Club', key: 'club', width: 22 },
-                { header: 'Domain', key: 'domain', width: 10 },
-                { header: 'Residence Type', key: 'residenceType', width: 16 },
-                { header: 'Hostel/Bus Route', key: 'residenceDetail', width: 20 },
-            ];
-
-            const headerRow = sheet.getRow(1);
-            headerRow.eachCell((cell) => {
-                cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-                cell.alignment = { horizontal: "center", vertical: "middle" };
-                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF970003" } };
-            });
-            headerRow.height = 22;
-            sheet.views = [{ state: "frozen", ySplit: 1 }];
-            sheet.autoFilter = { from: "A1", to: "K1" };
-
-            allStudents.forEach((student, index) => {
-                const row = sheet.addRow({
+            await exportRowsToXlsx({
+                sheetName: "Students",
+                fileName: `students_${new Date().toISOString().split('T')[0]}.xlsx`,
+                columns: [
+                    { header: 'S.No', key: 'sno', width: 8 },
+                    { header: 'Username', key: 'username', width: 16 },
+                    { header: 'Name', key: 'name', width: 26 },
+                    { header: 'Email', key: 'email', width: 30 },
+                    { header: 'Phone', key: 'phone', width: 14 },
+                    { header: 'Year', key: 'year', width: 8 },
+                    { header: 'Branch', key: 'branch', width: 14 },
+                    { header: 'Club', key: 'club', width: 22 },
+                    { header: 'Domain', key: 'domain', width: 10 },
+                    { header: 'Residence Type', key: 'residenceType', width: 16 },
+                    { header: 'Hostel/Bus Route', key: 'residenceDetail', width: 20 },
+                ],
+                rows: allStudents.map((student: any, index: number) => ({
                     sno: index + 1,
                     username: student.username,
                     name: student.name,
@@ -161,24 +158,8 @@ export default function LeadStudents() {
                     domain: student.selectedDomain,
                     residenceType: student.residenceType || 'N/A',
                     residenceDetail: student.residenceType === 'Hostel' ? (student.hostelName || 'N/A') : (student.busRoute || 'N/A'),
-                });
-                if (index % 2 === 1) {
-                    row.eachCell((cell) => {
-                        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF9FAFB" } };
-                    });
-                }
+                })),
             });
-
-            const buffer = await workbook.xlsx.writeBuffer();
-            const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `students_${new Date().toISOString().split('T')[0]}.xlsx`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.URL.revokeObjectURL(url);
 
             toast.success(`Downloaded ${allStudents.length} students successfully!`);
         } catch (error) {
@@ -233,7 +214,7 @@ export default function LeadStudents() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div>
                             <Label className="block text-sm font-medium mb-2">Search</Label>
                             <div className="relative">
@@ -268,30 +249,59 @@ export default function LeadStudents() {
                         </div>
 
                         <div>
-                            <Label className="block text-sm font-medium mb-2">Category</Label>
-                            <Select
-                                value={filters.category}
-                                onValueChange={(value) => setFilters({ ...filters, category: value })}
-                            >
-                                <SelectTrigger>
-                                    <SelectValue placeholder="All Categories" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All Categories</SelectItem>
-                                    <SelectItem value="TEC">Technical (TEC)</SelectItem>
-                                    <SelectItem value="LCH">Liberal Arts, Culture and Heritage (LCH)</SelectItem>
-                                    <SelectItem value="ESO">Extension & Society Outreach (ESO)</SelectItem>
-                                    <SelectItem value="IIE">Innovation, Incubation & Entrepreneurship (IIE)</SelectItem>
-                                    <SelectItem value="HWB">Health & Well-being (HWB)</SelectItem>
-                                </SelectContent>
-                            </Select>
+                            <Label className="block text-sm font-medium mb-2">Domain</Label>
+                            <MultiSelectFilter
+                                label="Domains"
+                                placeholder="All Domains"
+                                pluralLabel="domains"
+                                options={[
+                                    { value: "TEC", label: "Technical (TEC)" },
+                                    { value: "LCH", label: "Liberal Arts, Culture and Heritage (LCH)" },
+                                    { value: "ESO", label: "Extension & Society Outreach (ESO)" },
+                                    { value: "IIE", label: "Innovation, Incubation & Entrepreneurship (IIE)" },
+                                    { value: "HWB", label: "Health & Well-being (HWB)" },
+                                    { value: "MHS. CLUBS", label: "MHS. CLUBS" },
+                                    { value: "DEPT. CLUBS", label: "DEPT. CLUBS" },
+                                ].filter((opt) =>
+                                    leadClubs.length === 0 || leadClubs.some((c) => c.domain === opt.value)
+                                )}
+                                selected={filters.domains}
+                                onChange={(nextDomains) => {
+                                    const prunedClubs =
+                                        nextDomains.length > 0
+                                            ? filters.clubIds.filter((id) => {
+                                                const club = leadClubs.find((c) => c.id === id);
+                                                return club && nextDomains.includes(club.domain);
+                                            })
+                                            : filters.clubIds;
+                                    setFilters({ ...filters, domains: nextDomains, clubIds: prunedClubs });
+                                }}
+                                triggerClassName="w-full h-10"
+                            />
+                        </div>
+
+                        <div>
+                            <Label className="block text-sm font-medium mb-2">Club</Label>
+                            <MultiSelectFilter
+                                label="Clubs"
+                                placeholder="All Clubs"
+                                pluralLabel="clubs"
+                                options={(filters.domains.length > 0
+                                    ? leadClubs.filter((c) => filters.domains.includes(c.domain))
+                                    : leadClubs
+                                ).map((c) => ({ value: c.id, label: c.name, meta: c.domain }))}
+                                selected={filters.clubIds}
+                                onChange={(nextClubIds) => setFilters({ ...filters, clubIds: nextClubIds })}
+                                searchable
+                                triggerClassName="w-full h-10"
+                            />
                         </div>
                     </div>
 
                     <div className="mt-4 flex gap-2">
                         <Button
                             onClick={() => {
-                                setFilters({ year: 'all', category: 'all' });
+                                setFilters({ year: 'all', domains: [], clubIds: [] });
                                 setSearchTerm('');
                             }}
                             variant="outline"

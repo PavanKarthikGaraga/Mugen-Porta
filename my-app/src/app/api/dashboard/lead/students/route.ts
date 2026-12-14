@@ -42,12 +42,19 @@ export async function GET(request) {
         const search = searchParams.get('search')?.trim() || '';
         const year = searchParams.get('year')?.trim() || '';
         const category = searchParams.get('category')?.trim() || '';
+        const clubFilter = searchParams.get('filterClubId')?.trim() || '';
 
         const offset = exportAll ? 0 : (page - 1) * limit;
 
         try {
-            let whereConditions = [`s.clubId IN (${clubIds.map(() => '?').join(',')})`];
-            let queryParams: any[] = [...clubIds];
+            const requestedClubIds = clubFilter
+                .split(',')
+                .map((c) => c.trim())
+                .filter((c) => c && clubIds.includes(c));
+            const effectiveClubIds = requestedClubIds.length > 0 ? requestedClubIds : clubIds;
+
+            let whereConditions = [`s.clubId IN (${effectiveClubIds.map(() => '?').join(',')})`];
+            let queryParams: any[] = [...effectiveClubIds];
 
             // Build search conditions
             if (search && search.length > 0) {
@@ -60,9 +67,12 @@ export async function GET(request) {
                 queryParams.push(year);
             }
 
-            if (category && category.length > 0) {
-                whereConditions.push('s.selectedDomain = ?');
-                queryParams.push(category);
+            if (category && category.length > 0 && category !== 'all') {
+                const categories = category.split(',').map((c) => c.trim()).filter((c) => c && c !== 'all');
+                if (categories.length > 0) {
+                    whereConditions.push(`s.selectedDomain IN (${categories.map(() => '?').join(',')})`);
+                    queryParams.push(...categories);
+                }
             }
 
             const whereClause = whereConditions.length > 0 ? 'WHERE ' + whereConditions.join(' AND ') : '';
@@ -187,10 +197,16 @@ export async function GET(request) {
                 };
             });
 
+            const [leadClubRows]: any = await pool.execute(
+                `SELECT id, name, domain FROM clubs WHERE id IN (${clubIds.map(() => '?').join(',')}) ORDER BY domain, name`,
+                clubIds
+            );
+
             return NextResponse.json({
                 success: true,
                 data: {
                     students: transformedStudents,
+                    clubs: leadClubRows,
                     pagination: {
                         page,
                         limit,

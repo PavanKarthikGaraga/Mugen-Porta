@@ -27,10 +27,11 @@ export default function LeadSamamOverviewPage() {
         subtitle="Manage activities, submissions, and track student achievements."
       />
       <div className="bg-white rounded-md border border-gray-200 shadow-sm p-6">
-        {/* Lead has no Students page under SAMAM (it already has its own
-            standalone /dashboard/lead/students), so no studentsHref — the
-            leaderboard just isn't clickable, same as it always was. */}
-        <AnalyticsView analytics={analytics} analyticsLoading={analyticsLoading} />
+        <AnalyticsView
+          analytics={analytics}
+          analyticsLoading={analyticsLoading}
+          studentsHref="/dashboard/lead/samam/students"
+        />
       </div>
     </div>
   );

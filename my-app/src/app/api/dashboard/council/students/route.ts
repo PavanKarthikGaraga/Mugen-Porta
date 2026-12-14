@@ -69,20 +69,30 @@ export async function GET(request: Request) {
         const limit        = exportAll ? 100000 : Math.min(100, Math.max(1, Number.isNaN(parsedLimit) ? 50 : parsedLimit));
         const offset       = exportAll ? 0 : (page - 1) * limit;
 
-        if (domainFilter && !domains.includes(domainFilter)) {
+        const requestedDomains = domainFilter
+            .split(',')
+            .map(d => d.trim())
+            .filter(Boolean);
+        const invalidDomain = requestedDomains.find(d => !domains.includes(d));
+        if (invalidDomain) {
             return NextResponse.json({ error: 'Domain not assigned to you' }, { status: 403 });
         }
 
-        const scopedDomains = domainFilter ? [domainFilter] : domains;
+        const scopedDomains = requestedDomains.length > 0 ? requestedDomains : domains;
         const domainPh      = scopedDomains.map(() => '?').join(',');
 
-        // Validate optional club filter.
-        if (clubId) {
+        // Validate optional multi-select club filter.
+        const requestedClubs = clubId
+            .split(',')
+            .map(c => c.trim())
+            .filter(Boolean);
+        if (requestedClubs.length > 0) {
+            const clubPh = requestedClubs.map(() => '?').join(',');
             const [clubRows]: any = await pool.execute(
-                `SELECT id FROM clubs WHERE id = ? AND domain IN (${domainPh})`,
-                [clubId, ...scopedDomains]
+                `SELECT id FROM clubs WHERE id IN (${clubPh}) AND domain IN (${domainPh})`,
+                [...requestedClubs, ...scopedDomains]
             );
-            if (!(clubRows as any[]).length) {
+            if ((clubRows as any[]).length !== new Set(requestedClubs).size) {
                 return NextResponse.json({ error: 'Club not in your domain' }, { status: 403 });
             }
         }
@@ -91,7 +101,10 @@ export async function GET(request: Request) {
         const conditions: string[] = [];
         const params: any[]        = [];
 
-        if (clubId) { conditions.push('s.clubId = ?');                              params.push(clubId); }
+        if (requestedClubs.length > 0) {
+            conditions.push(`s.clubId IN (${requestedClubs.map(() => '?').join(',')})`);
+            params.push(...requestedClubs);
+        }
         if (search)  { conditions.push('(s.name LIKE ? OR s.username LIKE ?)');     params.push(`%${search}%`, `%${search}%`); }
         if (year)    { conditions.push('s.year = ?');                                params.push(year); }
         if (branch)  { conditions.push('s.branch = ?');                              params.push(branch); }
@@ -122,7 +135,7 @@ export async function GET(request: Request) {
             const [students]: any = await pool.execute(
                 `SELECT s.username, s.name, s.email, s.gender, s.year, s.branch,
                         s.phoneNumber, s.residenceType, s.hostelName, s.busRoute,
-                        s.clubId, c.name AS clubName, c.domain AS clubDomain,
+                        s.selectedDomain, s.clubId, c.name AS clubName, c.domain AS clubDomain,
                         s.campus, s.careerChoice, s.state, s.district
                  FROM students s
                  LEFT JOIN clubs c ON s.clubId = c.id

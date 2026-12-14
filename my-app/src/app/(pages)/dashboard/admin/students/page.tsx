@@ -3,6 +3,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { FiSearch, FiRefreshCw, FiDownload, FiEye, FiTrash2, FiChevronLeft, FiChevronRight, FiEdit2 } from "react-icons/fi";
 import { handleApiError, handleApiSuccess } from "@/lib/apiErrorHandler";
 import { toast } from "sonner";
+import { MultiSelectFilter } from "@/components/ui/multi-select-filter";
+import { exportRowsToXlsx } from "@/lib/excelExport";
 
 const DOMAIN_OPTIONS = [
     { value: 'TEC', label: 'TEC' },
@@ -23,7 +25,7 @@ export default function AdminStudents() {
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [filters, setFilters] = useState({
-        domain: "",
+        domain: [] as string[],
         year: "",
         branch: [] as string[],
         residenceType: "",
@@ -74,7 +76,7 @@ export default function AdminStudents() {
                 page: page.toString(),
                 limit: "50",
                 search: effectiveSearch,
-                domain: effectiveFilters.domain,
+                domain: effectiveFilters.domain.join(','),
                 year: effectiveFilters.year,
                 branch: effectiveFilters.branch.join(','),
                 residenceType: effectiveFilters.residenceType,
@@ -123,10 +125,20 @@ export default function AdminStudents() {
     }, [searchTerm]);
 
     // Helper: update a single filter field and immediately fetch.
-    // Changing domain clears the club pick so stale cross-domain clubs can't persist.
     const applyFilter = (field: string, value: string) => {
-        let next = { ...filters, [field]: value };
-        if (field === 'domain') next = { ...next, clubId: [] };
+        const next = { ...filters, [field]: value };
+        setFilters(next);
+        fetchStudents(1, searchTerm, next);
+    };
+
+    const applyDomainFilter = (nextDomains: string[]) => {
+        const prunedClubs = nextDomains.length > 0
+            ? filters.clubId.filter((id) => {
+                const club = (clubStats as any[]).find((c: any) => String(c.clubId) === id);
+                return club && nextDomains.includes(club.clubDomain);
+            })
+            : filters.clubId;
+        const next = { ...filters, domain: nextDomains, clubId: prunedClubs };
         setFilters(next);
         fetchStudents(1, searchTerm, next);
     };
@@ -278,7 +290,7 @@ export default function AdminStudents() {
             const params = new URLSearchParams({
                 all: 'true',
                 search: searchTerm,
-                domain: filters.domain,
+                domain: filters.domain.join(','),
                 year: filters.year,
                 branch: filters.branch.join(','),
                 residenceType: filters.residenceType,
@@ -296,49 +308,28 @@ export default function AdminStudents() {
 
             const allStudents = data.data.students;
 
-            const ExcelJS = (await import("exceljs")).default;
-            const workbook = new ExcelJS.Workbook();
-            const sheet = workbook.addWorksheet("Students");
-
-            const columns = [
-                { header: 'S.No', key: 'sno', width: 8 },
-                { header: 'Username', key: 'username', width: 16 },
-                { header: 'Name', key: 'name', width: 26 },
-                { header: 'Email', key: 'email', width: 30 },
-                { header: 'Gender', key: 'gender', width: 10 },
-                { header: 'Year', key: 'year', width: 8 },
-                { header: 'Branch', key: 'branch', width: 14 },
-                { header: 'Domain', key: 'domain', width: 10 },
-                { header: 'Club', key: 'club', width: 24 },
-                { header: 'Campus', key: 'campus', width: 20 },
-                { header: 'Phone', key: 'phone', width: 14 },
-                { header: 'Residence Type', key: 'residenceType', width: 16 },
-                { header: 'Hostel Name', key: 'hostelName', width: 18 },
-                { header: 'State', key: 'state', width: 16 },
-                { header: 'District', key: 'district', width: 16 },
-                { header: 'Career Choice', key: 'careerChoice', width: 24 },
-            ];
-            sheet.columns = columns;
-
-            // Header row styling
-            const headerRow = sheet.getRow(1);
-            headerRow.eachCell((cell) => {
-                cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-                cell.alignment = { horizontal: "center", vertical: "middle" };
-                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF970003" } };
-                cell.border = {
-                    top: { style: "thin", color: { argb: "FFD1D5DB" } },
-                    bottom: { style: "thin", color: { argb: "FFD1D5DB" } },
-                    left: { style: "thin", color: { argb: "FFD1D5DB" } },
-                    right: { style: "thin", color: { argb: "FFD1D5DB" } },
-                };
-            });
-            headerRow.height = 22;
-            sheet.views = [{ state: "frozen", ySplit: 1 }];
-            sheet.autoFilter = { from: "A1", to: "P1" };
-
-            allStudents.forEach((student, index) => {
-                const row = sheet.addRow({
+            await exportRowsToXlsx({
+                sheetName: "Students",
+                fileName: `students_${new Date().toISOString().split('T')[0]}.xlsx`,
+                columns: [
+                    { header: 'S.No', key: 'sno', width: 8 },
+                    { header: 'Username', key: 'username', width: 16 },
+                    { header: 'Name', key: 'name', width: 26 },
+                    { header: 'Email', key: 'email', width: 30 },
+                    { header: 'Gender', key: 'gender', width: 10 },
+                    { header: 'Year', key: 'year', width: 8 },
+                    { header: 'Branch', key: 'branch', width: 14 },
+                    { header: 'Domain', key: 'domain', width: 10 },
+                    { header: 'Club', key: 'club', width: 24 },
+                    { header: 'Campus', key: 'campus', width: 20 },
+                    { header: 'Phone', key: 'phone', width: 14 },
+                    { header: 'Residence Type', key: 'residenceType', width: 16 },
+                    { header: 'Hostel Name', key: 'hostelName', width: 18 },
+                    { header: 'State', key: 'state', width: 16 },
+                    { header: 'District', key: 'district', width: 16 },
+                    { header: 'Career Choice', key: 'careerChoice', width: 24 },
+                ],
+                rows: allStudents.map((student: any, index: number) => ({
                     sno: index + 1,
                     username: student.username,
                     name: student.name,
@@ -355,34 +346,8 @@ export default function AdminStudents() {
                     state: student.state,
                     district: student.district,
                     careerChoice: student.careerChoice || 'N/A',
-                });
-                row.eachCell((cell) => {
-                    cell.border = {
-                        top: { style: "thin", color: { argb: "FFE5E7EB" } },
-                        bottom: { style: "thin", color: { argb: "FFE5E7EB" } },
-                        left: { style: "thin", color: { argb: "FFE5E7EB" } },
-                        right: { style: "thin", color: { argb: "FFE5E7EB" } },
-                    };
-                });
-                if (index % 2 === 1) {
-                    row.eachCell((cell) => {
-                        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF9FAFB" } };
-                    });
-                }
+                })),
             });
-
-            const buffer = await workbook.xlsx.writeBuffer();
-            const blob = new Blob([buffer], {
-                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `students_${new Date().toISOString().split('T')[0]}.xlsx`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.URL.revokeObjectURL(url);
 
             toast.success(`Downloaded ${allStudents.length} students successfully!`);
         } catch (error) {
@@ -465,20 +430,17 @@ export default function AdminStudents() {
                         </select>
                     </div>
 
-                    {/* Domain Filter */}
+                    {/* Domain Filter — multi-select */}
                     <div>
-                        <select value={filters.domain} onChange={(e) => applyFilter("domain", e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500">
-                            <option value="">All Domains</option>
-                            <option value="ALL_SAC">ALL SAC</option>
-                            <option value="TEC">TEC</option>
-                            <option value="LCH">LCH</option>
-                            <option value="ESO">ESO</option>
-                            <option value="IIE">IIE</option>
-                            <option value="HWB">HWB</option>
-                            <option value="MHS. CLUBS">MHS. CLUBS</option>
-                            <option value="DEPT. CLUBS">DEPT. CLUBS</option>
-                        </select>
+                        <MultiSelectFilter
+                            label="Domains"
+                            placeholder="All Domains"
+                            pluralLabel="domains"
+                            options={DOMAIN_OPTIONS}
+                            selected={filters.domain}
+                            onChange={applyDomainFilter}
+                            triggerClassName="w-full h-[42px] border-gray-300 rounded-lg text-sm"
+                        />
                     </div>
 
                     {/* Year Filter */}
@@ -576,8 +538,8 @@ export default function AdminStudents() {
                                 >
                                     Clear selection
                                 </button>
-                                {(filters.domain
-                                    ? clubStats.filter((c: any) => c.clubDomain === filters.domain)
+                                {(filters.domain.length > 0
+                                    ? clubStats.filter((c: any) => filters.domain.includes(c.clubDomain))
                                     : clubStats
                                 ).map((club: any) => (
                                     <label key={club.clubId} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer">

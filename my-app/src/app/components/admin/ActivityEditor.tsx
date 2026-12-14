@@ -150,10 +150,11 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
 
   useEffect(() => {
     if (activityId && !initialData) {
-      fetch(`${apiPrefix}/${activityId}`)
-        .then(r => r.json())
-        .then(async r => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
+      let cancelled = false;
+      fetch(`${apiPrefix}/${encodeURIComponent(activityId)}`)
+        .then(async (r) => ({ ok: r.ok, d: await r.json().catch(() => ({})) }))
         .then(({ ok, d }) => {
+          if (cancelled) return;
           const row = d?.success && d?.data ? d.data : d;
           if (!ok || !row || (!row.code && !row.title)) {
             toast.error(d?.error || d?.message || "Failed to load activity");
@@ -164,7 +165,12 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
           }
           setLoading(false);
         })
-        .catch(() => { toast.error("Error loading activity"); setLoading(false); });
+        .catch(() => {
+          if (cancelled) return;
+          toast.error("Error loading activity");
+          setLoading(false);
+        });
+      return () => { cancelled = true; };
     }
   }, [activityId, initialData, apiPrefix]);
 

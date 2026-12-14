@@ -3,33 +3,60 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/jwt';
 import { safeMessage } from '@/lib/apiSecurity';
+import { getCouncilDomains } from '@/lib/councilScope';
+import { getFacultyClubIds } from '@/lib/facultyScope';
+import { getLeadClubIds } from '@/lib/leadScope';
 
 async function checkAdmin() {
     const cookieStore = await cookies();
     const token = cookieStore.get('tck')?.value;
     if (!token) return null;
-    const decoded = await verifyToken(token);
-    if (!decoded || (decoded.role !== 'admin' && decoded.role !== 'faculty')) return null;
+    const decoded = await verifyToken(token) as { role: string; username: string } | null;
+    if (!decoded || !['admin', 'faculty', 'council', 'lead'].includes(decoded.role)) return null;
     return decoded;
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ username: string }> }) {
     try {
-        if (!await checkAdmin()) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+        const user = await checkAdmin();
+        if (!user) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
 
         const { username } = await params;
 
-        const [profileRows, sdcRows, badgeRows, competencyRows] = await Promise.all([
-            // Full profile + student info
-            pool.execute(`
-                SELECT s.username, s.name, s.email, s.branch, s.year, s.gender, s.residenceType, c.name as clubName,
-                       sp.level, sp.level_progress, sp.next_level, sp.career_choice, sp.cgpa, sp.tagline, sp.about
-                FROM students s
-                LEFT JOIN student_profiles sp ON s.username = sp.username
-                LEFT JOIN clubs c ON s.clubId = c.id
-                WHERE s.username = ?
-            `, [username]),
+        const scopeConditions: string[] = ['s.username = ?'];
+        const scopeParams: any[] = [username];
 
+        if (user.role === 'council') {
+            const councilDomains = await getCouncilDomains(user.username);
+            if (councilDomains.length === 0) return NextResponse.json({ message: 'Student not found' }, { status: 404 });
+            scopeConditions.push(`s.clubId IN (SELECT id FROM clubs WHERE domain IN (${councilDomains.map(() => '?').join(',')}))`);
+            scopeParams.push(...councilDomains);
+        } else if (user.role === 'faculty') {
+            const facultyClubs = await getFacultyClubIds(user.username);
+            if (facultyClubs.length === 0) return NextResponse.json({ message: 'Student not found' }, { status: 404 });
+            scopeConditions.push(`s.clubId IN (${facultyClubs.map(() => '?').join(',')})`);
+            scopeParams.push(...facultyClubs);
+        } else if (user.role === 'lead') {
+            const leadClubs = await getLeadClubIds(user.username);
+            if (leadClubs.length === 0) return NextResponse.json({ message: 'Student not found' }, { status: 404 });
+            scopeConditions.push(`s.clubId IN (${leadClubs.map(() => '?').join(',')})`);
+            scopeParams.push(...leadClubs);
+        }
+
+        const [profileRows] = await pool.execute(`
+            SELECT s.username, s.name, s.email, s.branch, s.year, s.gender, s.residenceType,
+                   s.selectedDomain, c.name as clubName,
+                   sp.level, sp.level_progress, sp.next_level, sp.career_choice, sp.cgpa, sp.tagline, sp.about
+            FROM students s
+            LEFT JOIN student_profiles sp ON s.username = sp.username
+            LEFT JOIN clubs c ON s.clubId = c.id
+            WHERE ${scopeConditions.join(' AND ')}
+        `, scopeParams) as any[];
+
+        const profile = (profileRows as any[])[0];
+        if (!profile) return NextResponse.json({ message: 'Student not found' }, { status: 404 });
+
+        const [sdcRows, badgeRows, competencyRows] = await Promise.all([
             // SDC / points history
             pool.execute(`
                 SELECT t.id, t.credits as points, t.domain, t.category, t.description,
@@ -61,9 +88,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ usernam
                 ORDER BY cd.category_id, cd.sort_order
             `, [username]),
         ]) as any[];
-
-        const profile = (profileRows[0] as any[])[0];
-        if (!profile) return NextResponse.json({ message: 'Student not found' }, { status: 404 });
 
         // Aggregate stats
         const sdcList = sdcRows[0] as any[];

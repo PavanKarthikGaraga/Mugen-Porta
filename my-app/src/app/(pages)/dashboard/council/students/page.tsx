@@ -2,6 +2,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { FiSearch, FiRefreshCw, FiFilter, FiChevronLeft, FiChevronRight, FiUsers, FiEye, FiDownload, FiX } from "react-icons/fi";
 import { toast } from "sonner";
+import { MultiSelectFilter } from "@/components/ui/multi-select-filter";
+import { exportRowsToXlsx } from "@/lib/excelExport";
 
 const BRAND = "rgb(151,0,3)";
 
@@ -18,6 +20,8 @@ interface Student {
     busRoute?: string;
     clubId: string;
     clubName: string;
+    selectedDomain?: string;
+    clubDomain?: string;
     created_at: string;
     campus?: string;
     careerChoice?: string;
@@ -51,8 +55,8 @@ export default function CouncilStudentsPage() {
     const [loading, setLoading]   = useState(true);
     const [search, setSearch]     = useState("");
     const [yearFilter, setYearFilter]   = useState("");
-    const [domainFilter, setDomainFilter] = useState("");
-    const [clubFilter, setClubFilter]   = useState("");
+    const [domainFilter, setDomainFilter] = useState<string[]>([]);
+    const [clubFilter, setClubFilter]     = useState<string[]>([]);
     const [campusFilter, setCampusFilter] = useState("");
     const [branchFilter, setBranchFilter] = useState("");
     const [residenceFilter, setResidenceFilter] = useState("");
@@ -75,8 +79,8 @@ export default function CouncilStudentsPage() {
             const params = new URLSearchParams({ page: String(page), limit: "50" });
             if (search)       params.set("search", search);
             if (yearFilter)   params.set("year",   yearFilter);
-            if (domainFilter) params.set("domain", domainFilter);
-            if (clubFilter)   params.set("clubId", clubFilter);
+            if (domainFilter.length > 0) params.set("domain", domainFilter.join(","));
+            if (clubFilter.length > 0)   params.set("clubId", clubFilter.join(","));
             if (campusFilter) params.set("campus", campusFilter);
             if (branchFilter) params.set("branch", branchFilter);
             if (residenceFilter) params.set("residenceType", residenceFilter);
@@ -96,13 +100,22 @@ export default function CouncilStudentsPage() {
     useEffect(() => { fetchClubs(); }, []);
     useEffect(() => { fetchStudents(1); }, [fetchStudents]);
 
-    // Domain-wise then club-wise: picking a domain narrows the club dropdown
-    // to that domain's clubs and clears any club pick from a different one.
-    const handleDomainChange = (domain: string) => {
-        setDomainFilter(domain);
-        setClubFilter("");
+    // Domain-wise then club-wise: picking domains narrows the club dropdown
+    // to those domains' clubs and prunes any club pick from other domains.
+    const handleDomainChange = (nextDomains: string[]) => {
+        setDomainFilter(nextDomains);
+        if (nextDomains.length > 0) {
+            setClubFilter((prev) =>
+                prev.filter((id) => {
+                    const club = clubs.find((c) => String(c.id) === id);
+                    return club && nextDomains.includes(club.domain);
+                })
+            );
+        }
     };
-    const clubsInDomain = domainFilter ? clubs.filter(c => c.domain === domainFilter) : clubs;
+    const clubsInDomain = domainFilter.length > 0
+        ? clubs.filter(c => domainFilter.includes(c.domain))
+        : clubs;
     const assignedDomains = Array.from(new Set(clubs.map(c => c.domain))) as string[];
 
     const downloadExcel = async () => {
@@ -111,8 +124,8 @@ export default function CouncilStudentsPage() {
             const params = new URLSearchParams({ all: "true" });
             if (search)       params.set("search", search);
             if (yearFilter)   params.set("year",   yearFilter);
-            if (domainFilter) params.set("domain", domainFilter);
-            if (clubFilter)   params.set("clubId", clubFilter);
+            if (domainFilter.length > 0) params.set("domain", domainFilter.join(","));
+            if (clubFilter.length > 0)   params.set("clubId", clubFilter.join(","));
             if (campusFilter) params.set("campus", campusFilter);
             if (branchFilter) params.set("branch", branchFilter);
             if (residenceFilter) params.set("residenceType", residenceFilter);
@@ -123,38 +136,27 @@ export default function CouncilStudentsPage() {
             const allStudents: Student[] = d.students ?? [];
             if (allStudents.length === 0) { toast.error("No students to export"); return; }
 
-            const ExcelJS = (await import("exceljs")).default;
-            const wb = new ExcelJS.Workbook();
-            const ws = wb.addWorksheet("Students");
-            ws.columns = [
-                { header: "S.No", key: "sno", width: 8 },
-                { header: "Username", key: "username", width: 16 },
-                { header: "Name", key: "name", width: 26 },
-                { header: "Email", key: "email", width: 30 },
-                { header: "Phone", key: "phone", width: 14 },
-                { header: "Campus", key: "campus", width: 20 },
-                { header: "Year", key: "year", width: 8 },
-                { header: "Branch", key: "branch", width: 14 },
-                { header: "Club", key: "club", width: 24 },
-                { header: "Residence Type", key: "residenceType", width: 16 },
-                { header: "Hostel/Bus Route", key: "residenceDetail", width: 20 },
-                { header: "State", key: "state", width: 16 },
-                { header: "District", key: "district", width: 16 },
-                { header: "Career Choice", key: "careerChoice", width: 20 },
-            ];
-
-            const headerRow = ws.getRow(1);
-            headerRow.eachCell(cell => {
-                cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-                cell.alignment = { horizontal: "center", vertical: "middle" };
-                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF970003" } };
-            });
-            headerRow.height = 22;
-            ws.views = [{ state: "frozen", ySplit: 1 }];
-            ws.autoFilter = { from: "A1", to: "J1" };
-
-            allStudents.forEach((s, i) => {
-                const row = ws.addRow({
+            await exportRowsToXlsx({
+                sheetName: "Students",
+                fileName: `students_${new Date().toISOString().split("T")[0]}.xlsx`,
+                columns: [
+                    { header: "S.No", key: "sno", width: 8 },
+                    { header: "Username", key: "username", width: 16 },
+                    { header: "Name", key: "name", width: 26 },
+                    { header: "Email", key: "email", width: 30 },
+                    { header: "Phone", key: "phone", width: 14 },
+                    { header: "Campus", key: "campus", width: 20 },
+                    { header: "Year", key: "year", width: 8 },
+                    { header: "Branch", key: "branch", width: 14 },
+                    { header: "Domain", key: "domain", width: 12 },
+                    { header: "Club", key: "club", width: 24 },
+                    { header: "Residence Type", key: "residenceType", width: 16 },
+                    { header: "Hostel/Bus Route", key: "residenceDetail", width: 20 },
+                    { header: "State", key: "state", width: 16 },
+                    { header: "District", key: "district", width: 16 },
+                    { header: "Career Choice", key: "careerChoice", width: 20 },
+                ],
+                rows: allStudents.map((s, i) => ({
                     sno: i + 1,
                     username: s.username,
                     name: s.name,
@@ -163,25 +165,15 @@ export default function CouncilStudentsPage() {
                     campus: s.campus || "N/A",
                     year: s.year,
                     branch: s.branch || "N/A",
+                    domain: s.selectedDomain || s.clubDomain || "N/A",
                     club: s.clubName || "N/A",
                     residenceType: s.residenceType || "N/A",
                     residenceDetail: s.residenceType === "Hostel" ? (s.hostelName || "N/A") : (s.busRoute || "N/A"),
                     state: s.state || "N/A",
                     district: s.district || "N/A",
                     careerChoice: s.careerChoice || "N/A",
-                });
-                if (i % 2 === 1) {
-                    row.eachCell(cell => { cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF9FAFB" } }; });
-                }
+                })),
             });
-
-            const buf = await wb.xlsx.writeBuffer();
-            const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url; a.download = `students_${new Date().toISOString().split("T")[0]}.xlsx`;
-            document.body.appendChild(a); a.click(); a.remove();
-            URL.revokeObjectURL(url);
             toast.success(`Downloaded ${allStudents.length} students successfully!`);
         } catch {
             toast.error("Error downloading file");
@@ -236,23 +228,29 @@ export default function CouncilStudentsPage() {
                     </select>
                 </div>
 
-                {assignedDomains.length > 1 && (
-                    <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-                        <FiFilter size={12} className="text-gray-400" />
-                        <select value={domainFilter} onChange={e => handleDomainChange(e.target.value)} className="text-xs bg-transparent outline-none text-gray-700">
-                            <option value="">All Domains</option>
-                            {assignedDomains.map(d => <option key={d} value={d}>{DOMAIN_LABELS[d] || d}</option>)}
-                        </select>
-                    </div>
+                {assignedDomains.length > 0 && (
+                    <MultiSelectFilter
+                        label="Domains"
+                        placeholder="All Domains"
+                        pluralLabel="domains"
+                        options={assignedDomains.map(d => ({ value: d, label: DOMAIN_LABELS[d] || d }))}
+                        selected={domainFilter}
+                        onChange={handleDomainChange}
+                        triggerClassName="h-8 text-xs bg-gray-50 border-gray-200 rounded-lg min-w-32 max-w-48"
+                    />
                 )}
-                
-                <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-                    <FiUsers size={12} className="text-gray-400" />
-                    <select value={clubFilter} onChange={e => setClubFilter(e.target.value)} className="text-xs bg-transparent outline-none text-gray-700">
-                        <option value="">All Clubs</option>
-                        {clubsInDomain.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                    </select>
-                </div>
+
+                <MultiSelectFilter
+                    label="Clubs"
+                    placeholder="All Clubs"
+                    pluralLabel="clubs"
+                    options={clubsInDomain.map(c => ({ value: String(c.id), label: c.name, meta: c.domain }))}
+                    selected={clubFilter}
+                    onChange={setClubFilter}
+                    searchable
+                    triggerClassName="h-8 text-xs bg-gray-50 border-gray-200 rounded-lg min-w-36 max-w-52"
+                    popoverClassName="w-80"
+                />
 
                 <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
                     <FiFilter size={12} className="text-gray-400" />
