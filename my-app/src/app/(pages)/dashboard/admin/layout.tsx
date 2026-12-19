@@ -110,6 +110,7 @@ export default function AdminDashboardLayout({ children }) {
         { name: 'Career Roadmap Access', href: '/dashboard/admin/dev/career-roadmap', icon: FiMap },
         { name: 'CR Access',           href: '/dashboard/admin/dev/cr-access',       icon: FiUserCheck },
         { name: 'AI Logs',             href: '/dashboard/admin/dev/ai-logs',         icon: FiCpu },
+        { name: 'MHS Report',          href: '/dashboard/admin/dev/mhs-report',      icon: FiFileText },
     ];
 
     const iqacNavigation = [
