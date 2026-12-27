@@ -29,13 +29,14 @@ function SectionHeader({ icon: Icon, title }: { icon: any; title: string }) {
   );
 }
 
-function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${checked ? "bg-red-700" : "bg-gray-200 dark:bg-zinc-700"}`}
+      className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${checked ? "bg-brand" : "bg-gray-200 dark:bg-zinc-700"}`}
       role="switch"
+      aria-label={label}
       aria-checked={checked}
     >
       <span
@@ -143,6 +144,7 @@ export default function SettingsPage() {
         ].map((n) => (
           <SettingRow key={n.key} title={n.label} description={n.desc}>
             <Toggle
+              label={n.label}
               checked={notifications[n.key as keyof typeof notifications]}
               onChange={(v) => saveNotif(n.key, v)}
             />

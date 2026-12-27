@@ -1,8 +1,8 @@
 import React from 'react';
 import { FiX, FiCpu, FiPenTool, FiGlobe, FiZap, FiHeart } from "react-icons/fi";
 
-export const BRAND = "#111827"; // Very dark gray/almost black for premium professional look
-export const BRAND_ACCENT = "rgb(151,0,3)"; // Keep the KL red just for subtle accents
+export const BRAND = "rgb(151,0,3)"; // KL SAC red
+export const BRAND_ACCENT = BRAND;
 
 export const DOMAIN_COLORS: Record<string, string> = {
   TEC: "#0284c7", LCH: "#7c3aed", ESO: "#ea580c", IIE: "#059669", HWB: "#e11d48",
@@ -49,7 +49,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       <div className="bg-white rounded-lg shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto transform transition-all border border-gray-200" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <h2 className="text-[15px] font-semibold text-gray-900">{title}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors"><FiX size={18} /></button>
+          <button aria-label="Close" onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors"><FiX size={18} /></button>
         </div>
         <div className="p-6">{children}</div>
       </div>

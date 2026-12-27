@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/jwt';
 import { requireAuth, safeMessage } from '@/lib/apiSecurity';
 import { ensureActivitySchema } from '@/lib/dbMigrate';
+import { ACTIVITY_LEVEL_ERROR, normalizeActivityLevel } from '@/lib/samamLevels';
 
 export async function GET(request: Request) {
   try {
@@ -198,8 +199,18 @@ export async function POST(request: Request) {
     const {
       code, title, description, domain, category, sdc_credits, max_seats,
       outcomes, timeline, resources, assignments, competencies, career,
-      sdgs, ga, facultyFeedback, reflection, purpose, difficulty, level, visibility
+      sdgs, ga, facultyFeedback, reflection, purpose, visibility,
+      activity_date, start_time, end_time, venue, registration_open
     } = data;
+
+    if (!String(code || '').trim() || !String(title || '').trim()) {
+      return NextResponse.json({ success: false, error: 'Activity code and title are required' }, { status: 400 });
+    }
+
+    const samamLevel = normalizeActivityLevel(data.samam_level);
+    if (!samamLevel) {
+      return NextResponse.json({ success: false, field: 'samam_level', error: ACTIVITY_LEVEL_ERROR }, { status: 400 });
+    }
 
     if (auth.user.role === 'council') {
       const { getCouncilDomains } = await import('@/lib/councilScope');
@@ -209,13 +220,19 @@ export async function POST(request: Request) {
       }
     }
 
+    await ensureActivitySchema();
+
+    // MySQL rejects '' for DATE/TIME columns in strict mode.
+    const blankToNull = (val: any) => (val === '' || val === undefined ? null : val);
+
     const query = `
       INSERT INTO activity_catalogue (
         code, title, description, domain, category, sdc_credits, max_seats, 
         outcomes, timeline, resources, assignments, competencies, career, 
-        sdgs, ga, facultyFeedback, reflection, purpose, difficulty, level, status, visibility, created_at
+        sdgs, ga, facultyFeedback, reflection, purpose, samam_level, status, visibility,
+        activity_date, start_time, end_time, venue, registration_open, created_at
       ) VALUES (
-        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, NOW()
+        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, NOW()
       )
     `;
 
@@ -233,13 +250,18 @@ export async function POST(request: Request) {
       facultyFeedback || null,
       reflection || null,
       purpose || null,
-      difficulty || 'Beginner',
-      level || 'explorer',
-      visibility || 'club_members_only'
+      samamLevel,
+      visibility || 'club_members_only',
+      blankToNull(activity_date), blankToNull(start_time), blankToNull(end_time),
+      venue || null,
+      registration_open === undefined ? 1 : Number(registration_open)
     ]);
 
     return NextResponse.json({ success: true, insertId: result.insertId });
   } catch (error: any) {
+    if (error?.code === 'ER_DUP_ENTRY') {
+      return NextResponse.json({ success: false, field: 'code', error: 'That activity code is already in use. Use the refresh button next to the code to get the next free one.' }, { status: 409 });
+    }
     console.error("POST Activity Error:", error);
     return NextResponse.json({ success: false, error: safeMessage(error, 'Something went wrong. Please try again later.') }, { status: 500 });
   }

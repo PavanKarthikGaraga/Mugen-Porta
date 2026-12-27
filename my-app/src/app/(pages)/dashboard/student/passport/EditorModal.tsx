@@ -121,7 +121,7 @@ export default function EditorModal({ isOpen, onClose, initialData, onSave }) {
                 {/* Header */}
                 <div className="flex items-center justify-between p-5 border-b border-gray-100 bg-gray-50">
                     <h2 className="text-lg font-bold text-gray-900">Edit Excellence Passport</h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><FiX size={20} /></button>
+                    <button aria-label="Close" onClick={onClose} className="text-gray-400 hover:text-gray-600"><FiX size={20} /></button>
                 </div>
                 
                 {/* Content */}
@@ -204,7 +204,7 @@ export default function EditorModal({ isOpen, onClose, initialData, onSave }) {
                         <div className="space-y-4">
                             {(data.internships || []).map((exp: any, i: number) => (
                                 <div key={i} className="p-4 border border-gray-200 rounded-lg relative bg-gray-50">
-                                    <button onClick={() => removeArrayItem('internships', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
+                                    <button aria-label="Delete" onClick={() => removeArrayItem('internships', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
                                     <div className="grid grid-cols-2 gap-3 pr-8">
                                         <input required placeholder="Company *" value={exp.company} onChange={e => updateArray('internships', i, 'company', e.target.value)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
                                         <input required placeholder="Role *" value={exp.role} onChange={e => updateArray('internships', i, 'role', e.target.value)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
@@ -230,7 +230,7 @@ export default function EditorModal({ isOpen, onClose, initialData, onSave }) {
                         <div className="space-y-4">
                             {(data.projects || []).map((proj: any, i: number) => (
                                 <div key={i} className="p-4 border border-gray-200 rounded-lg relative bg-gray-50">
-                                    <button onClick={() => removeArrayItem('projects', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
+                                    <button aria-label="Delete" onClick={() => removeArrayItem('projects', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
                                     <div className="grid grid-cols-2 gap-3 pr-8">
                                         <input required placeholder="Project Name *" value={proj.name} onChange={e => updateArray('projects', i, 'name', e.target.value)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
                                         <input placeholder="Year" value={proj.project_year} onChange={e => updateArray('projects', i, 'project_year', e.target.value)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
@@ -257,7 +257,7 @@ export default function EditorModal({ isOpen, onClose, initialData, onSave }) {
                         <div className="space-y-4">
                             {(data.research || []).map((res: any, i: number) => (
                                 <div key={i} className="p-4 border border-gray-200 rounded-lg relative bg-gray-50">
-                                    <button onClick={() => removeArrayItem('research', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
+                                    <button aria-label="Delete" onClick={() => removeArrayItem('research', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
                                     <div className="grid grid-cols-2 gap-3 pr-8">
                                         <input required placeholder="Title *" value={res.title} onChange={e => updateArray('research', i, 'title', e.target.value)} className="col-span-2 h-9 px-3 text-sm border border-gray-200 rounded-lg" />
                                         <input placeholder="Journal/Conference" value={res.journal} onChange={e => updateArray('research', i, 'journal', e.target.value)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
@@ -283,7 +283,7 @@ export default function EditorModal({ isOpen, onClose, initialData, onSave }) {
                         <div className="space-y-4">
                             {(data.leadership || []).map((l: any, i: number) => (
                                 <div key={i} className="p-4 border border-gray-200 rounded-lg relative bg-gray-50">
-                                    <button onClick={() => removeArrayItem('leadership', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
+                                    <button aria-label="Delete" onClick={() => removeArrayItem('leadership', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
                                     <div className="grid grid-cols-2 gap-3 pr-8">
                                         <input required placeholder="Role *" value={l.role} onChange={e => updateArray('leadership', i, 'role', e.target.value)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
                                         <input required placeholder="Organisation *" value={l.organisation} onChange={e => updateArray('leadership', i, 'organisation', e.target.value)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
@@ -304,7 +304,7 @@ export default function EditorModal({ isOpen, onClose, initialData, onSave }) {
                         <div className="space-y-4">
                             {(data.community || []).map((c: any, i: number) => (
                                 <div key={i} className="p-4 border border-gray-200 rounded-lg relative bg-gray-50">
-                                    <button onClick={() => removeArrayItem('community', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
+                                    <button aria-label="Delete" onClick={() => removeArrayItem('community', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
                                     <div className="grid grid-cols-2 gap-3 pr-8">
                                         <input required placeholder="Activity Name *" value={c.activity} onChange={e => updateArray('community', i, 'activity', e.target.value)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
                                         <input type="number" placeholder="Hours Spent" value={c.hours_spent} onChange={e => updateArray('community', i, 'hours_spent', parseInt(e.target.value) || 0)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
@@ -324,7 +324,7 @@ export default function EditorModal({ isOpen, onClose, initialData, onSave }) {
                         <div className="space-y-4">
                             {(data.achievements || []).map((a: any, i: number) => (
                                 <div key={i} className="p-4 border border-gray-200 rounded-lg relative bg-gray-50">
-                                    <button onClick={() => removeArrayItem('achievements', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
+                                    <button aria-label="Delete" onClick={() => removeArrayItem('achievements', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
                                     <div className="grid grid-cols-2 gap-3 pr-8">
                                         <input placeholder="Icon (emoji, e.g. 🥇)" value={a.icon || ""} onChange={e => updateArray('achievements', i, 'icon', e.target.value)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
                                         <input required placeholder="Title *" value={a.title} onChange={e => updateArray('achievements', i, 'title', e.target.value)} className="h-9 px-3 text-sm border border-gray-200 rounded-lg" />
@@ -345,7 +345,7 @@ export default function EditorModal({ isOpen, onClose, initialData, onSave }) {
                         <div className="space-y-4">
                             {(data.timeline || []).map((t: any, i: number) => (
                                 <div key={i} className="p-4 border border-gray-200 rounded-lg relative bg-gray-50">
-                                    <button onClick={() => removeArrayItem('timeline', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
+                                    <button aria-label="Delete" onClick={() => removeArrayItem('timeline', i)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 p-1"><FiTrash2 size={14}/></button>
                                     <div className="pr-8 space-y-3">
                                         <input required placeholder="Year (e.g. 2024) *" value={t.year} onChange={e => updateArray('timeline', i, 'year', e.target.value)} className="w-1/3 h-9 px-3 text-sm border border-gray-200 rounded-lg" />
                                         <div>

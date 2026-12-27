@@ -6,9 +6,9 @@ import { safeMessage } from '@/lib/apiSecurity';
 import { ensureActivitySchema, getTableColumns, bustTableColumnCache } from '@/lib/dbMigrate';
 import { getLeadClubIds } from '@/lib/leadScope';
 import { cascadeActivityCodeChange } from '@/lib/activityCode';
+import { ACTIVITY_LEVEL_ERROR, normalizeActivityLevel } from '@/lib/samamLevels';
 
-// The ActivityEditor form always submits `difficulty` even when the user
-// never touches it. This and the other columns below were only ever added
+// The columns below were only ever added
 // by a manual, one-off /api/setup-db migration, so on a deployment where
 // that was never run, every save fails on "Unknown column" -- unconditionally,
 // regardless of activity. Self-heal by running the same idempotent migration
@@ -19,7 +19,7 @@ async function ensureActivityColumns() {
     try {
         await pool.query(`
             ALTER TABLE activity_catalogue
-            ADD COLUMN IF NOT EXISTS difficulty ENUM('Beginner', 'Intermediate', 'Advanced') DEFAULT 'Beginner',
+            ADD COLUMN IF NOT EXISTS difficulty ENUM('Beginner', 'Intermediate', 'Advanced') DEFAULT NULL,
             ADD COLUMN IF NOT EXISTS activity_pack VARCHAR(200) DEFAULT NULL,
             ADD COLUMN IF NOT EXISTS faculty_name VARCHAR(200) DEFAULT NULL,
             ADD COLUMN IF NOT EXISTS sdgs JSON DEFAULT NULL,
@@ -162,12 +162,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 // allow-list (@/app/api/activities/[id]/route.ts) so both endpoints behave
 // the same way for the same form.
 //
-// Journey level is a student-progression concept only (computed from SAMAM
-// points earned, see student_profiles.level) -- it is never mapped to or
-// stored against individual activities, so 'level'/'journey_level' is
-// deliberately not in this list.
+// The activity's level lives in 'samam_level'. The legacy 'difficulty',
+// 'level' and 'journey_level' columns are deliberately not in this list, so
+// what old activities hold there is never overwritten.
 const EDITABLE_ACTIVITY_FIELDS = new Set([
-    'code', 'title', 'description', 'domain', 'category', 'purpose', 'difficulty',
+    'code', 'title', 'description', 'domain', 'category', 'purpose', 'samam_level',
     'sdc_credits', 'max_seats', 'maxEnrollment', 'outcomes', 'learning_outcomes', 'timeline',
     'resources', 'assignments', 'competencies', 'career', 'sdgs', 'ga', 'facultyFeedback',
     'reflection', 'national_mission', 'pack', 'status', 'activity_pack',
@@ -215,6 +214,19 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         // which mysql2 rejects outright and previously surfaced here as a
         // generic 500 on every save.
         const existingColumns = await getTableColumns('activity_catalogue');
+
+        const [currentRows]: any = await pool.execute('SELECT * FROM activity_catalogue WHERE code = ?', [id]);
+        // The level is mandatory: a save must either send a valid one or leave an
+        // already-set one alone.
+        const samamLevel = normalizeActivityLevel(body.samam_level !== undefined ? body.samam_level : currentRows[0]?.samam_level);
+        if (!samamLevel) {
+            return NextResponse.json({ field: 'samam_level', error: ACTIVITY_LEVEL_ERROR }, { status: 400 });
+        }
+        body.samam_level = samamLevel;
+        if (existingColumns.size > 0 && !existingColumns.has('samam_level')) {
+            return NextResponse.json({ error: 'The database is missing the samam_level column, so the level cannot be saved.' }, { status: 500 });
+        }
+
         const fields: string[] = [];
         const values: any[] = [];
         const seenColumns = new Set<string>();

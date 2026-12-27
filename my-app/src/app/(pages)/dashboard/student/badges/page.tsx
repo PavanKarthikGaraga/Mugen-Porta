@@ -368,11 +368,11 @@ function BadgeCard({ badge, onSelect }: { badge: any, onSelect: (b: any) => void
       {/* Name */}
       <p className="text-sm font-bold text-gray-900 leading-snug">{badge.name}</p>
       {/* Domain */}
-      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: badge.bg, color: badge.color }}>
+      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: badge.bg, color: badge.color }}>
         {badge.domain}
       </span>
       {/* Issue date */}
-      <p className="text-[10px] text-gray-400">{badge.issuedOn}</p>
+      <p className="text-[11px] text-gray-400">{badge.issuedOn}</p>
     </button>
   );
 }
@@ -431,7 +431,7 @@ function BadgeModal({ badge, onClose }: { badge: any, onClose: () => void }) {
                   style={{ width: `${badge.progress || 0}%` }}
                 />
               </div>
-              <p className="text-[10px] text-gray-400 mt-1 text-right">{badge.progress || 0}%</p>
+              <p className="text-[11px] text-gray-400 mt-1 text-right">{badge.progress || 0}%</p>
             </div>
           )}
 
@@ -458,12 +458,12 @@ function BadgeModal({ badge, onClose }: { badge: any, onClose: () => void }) {
                   <FiCheckCircle size={12} className="text-emerald-500" />
                   <p className="text-xs font-semibold text-emerald-700">Verified Digital Badge</p>
                 </div>
-                <p className="text-[10px] text-gray-500 break-all">{badge.verificationId}</p>
+                <p className="text-[11px] text-gray-500 break-all">{badge.verificationId}</p>
                 <a
                   href={getVerifyUrl(badge)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-0.5 text-[10px] font-medium mt-1 hover:underline"
+                  className="inline-flex items-center gap-0.5 text-[11px] font-medium mt-1 hover:underline"
                   style={{ color: BRAND }}
                 >
                   <FiExternalLink size={9} /> Verify online
@@ -691,17 +691,17 @@ export default function BadgesPage() {
                 <div className="w-14 h-14 rounded-full flex items-center justify-center text-gray-500 bg-gray-200 border-2 border-gray-300 grayscale relative">
                   <BadgeIcon icon={badge.icon} domain={badge.domain} size={22} />
                   {badge.progress > 0 && badge.progress < 100 && (
-                    <div className="absolute -bottom-1 -right-1 bg-blue-600 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full ring-2 ring-white">
+                    <div className="absolute -bottom-1 -right-1 bg-blue-600 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full ring-2 ring-white">
                       {badge.progress}%
                     </div>
                   )}
                 </div>
                 <div className="flex flex-col items-center gap-0.5 w-full mt-1">
                   <p className="text-xs font-bold text-gray-500 leading-tight line-clamp-1 w-full">{badge.name}</p>
-                  <span className="text-[9px] font-semibold" style={{ color: rarity.ring }}>{"★".repeat(rarity.stars)} {badge.rarity}</span>
+                  <span className="text-[11px] font-semibold" style={{ color: rarity.ring }}>{"★".repeat(rarity.stars)} {badge.rarity}</span>
                 </div>
                 <div className="w-full text-center mt-1">
-                  <p className="text-[9px] text-gray-400 leading-snug line-clamp-2">{badge.requirement}</p>
+                  <p className="text-[11px] text-gray-400 leading-snug line-clamp-2">{badge.requirement}</p>
                   
                   {/* Progress Bar */}
                   <div className="w-full bg-gray-200 rounded-full h-1.5 mt-2 overflow-hidden">
@@ -711,7 +711,7 @@ export default function BadgesPage() {
                     />
                   </div>
                   {badge.type === 'milestone' && (
-                    <p className="text-[8px] text-gray-400 mt-0.5 font-medium">
+                    <p className="text-[11px] text-gray-400 mt-0.5 font-medium">
                       {badge.currentValue || 0} / {badge.targetValue || 1}
                     </p>
                   )}

@@ -178,7 +178,7 @@ export default function ClubsPage() {
                 </div>
                 <button
                     onClick={() => setShowModal(true)}
-                    className="flex items-center space-x-2 px-4 py-2 bg-red-800 text-white rounded-lg hover:bg-red-900 transition-colors"
+                    className="flex items-center space-x-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-dark transition-colors"
                 >
                     <FiPlus className="h-4 w-4" />
                     <span>Add Club</span>
@@ -314,13 +314,13 @@ export default function ClubsPage() {
                                             {club.memberLimit || '50'}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                                            <button
+                                            <button aria-label={`Edit ${club.name}`}
                                                 onClick={() => startEdit(club)}
                                                 className="text-black-800 cursor-pointer hover:text-red-900 p-1 rounded"
                                             >
                                                 <FiEdit2 className="h-4 w-4" />
                                             </button>
-                                            <button
+                                            <button aria-label={`Delete ${club.name}`}
                                                 onClick={() => handleDelete(club.id)}
                                                 className="text-red-600 cursor-pointer hover:text-black-800 p-1 rounded"
                                             >
@@ -343,7 +343,7 @@ export default function ClubsPage() {
                             <h3 className="text-lg font-medium text-gray-900">
                                 {editingClub ? 'Edit Club' : 'Add New Club'}
                             </h3>
-                            <button
+                            <button aria-label="Close"
                                 onClick={resetForm}
                                 className="text-gray-400 hover:text-gray-600 p-1 rounded"
                             >
@@ -472,10 +472,10 @@ export default function ClubsPage() {
                                             }
                                         }}
                                     />
-                                    <button
+                                    <button aria-label="Add category"
                                         type="button"
                                         onClick={addCategory}
-                                        className="px-3 py-2 bg-red-800 text-white rounded-md hover:bg-red-900 transition-colors"
+                                        className="px-3 py-2 bg-brand text-white rounded-md hover:bg-brand-dark transition-colors"
                                     >
                                         <FiTag className="h-4 w-4" />
                                     </button>
@@ -487,7 +487,7 @@ export default function ClubsPage() {
                                             className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-800 border border-gray-300"
                                         >
                                             {category}
-                                            <button
+                                            <button aria-label="Remove"
                                                 type="button"
                                                 onClick={() => removeCategory(category)}
                                                 className="ml-2 text-gray-500 hover:text-red-600 transition-colors"
@@ -508,7 +508,7 @@ export default function ClubsPage() {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex items-center space-x-2 px-4 py-2 bg-red-800 text-white rounded-md hover:bg-red-900 transition-colors"
+                                    className="flex items-center space-x-2 px-4 py-2 bg-brand text-white rounded-md hover:bg-brand-dark transition-colors"
                                 >
                                     <FiSave className="h-4 w-4" />
                                     <span>{editingClub ? 'Update' : 'Save'}</span>

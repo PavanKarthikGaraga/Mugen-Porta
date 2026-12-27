@@ -273,8 +273,8 @@ export default function SAMAMDashboardPage() {
             key={s.label}
             className="bg-white dark:bg-zinc-900/70 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl shadow-xs p-4 flex items-start justify-between gap-3 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
           >
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                 {s.label}
               </p>
               <p className="text-2xl font-black text-zinc-900 dark:text-zinc-100 tracking-tight mt-1 font-mono">
@@ -324,7 +324,7 @@ export default function SAMAMDashboardPage() {
                   />
                 </div>
                 <div className="w-full space-y-3">
-                  <p className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                  <p className="text-[11px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
                     Top Verified Competencies
                   </p>
                   {[...scoredComps]
@@ -386,7 +386,7 @@ export default function SAMAMDashboardPage() {
                         style={{ color: badge.color || BRAND }}
                       />
                     </div>
-                    <p className="text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 text-center leading-tight line-clamp-2">
+                    <p className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 text-center leading-tight line-clamp-2">
                       {badge.name}
                     </p>
                   </div>

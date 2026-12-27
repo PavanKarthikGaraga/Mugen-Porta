@@ -219,7 +219,7 @@ export default function DeptMapperPage() {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="w-full bg-red-700 hover:bg-red-800 text-white py-2 px-4 rounded-md transition-colors disabled:bg-red-400"
+                            className="w-full bg-brand hover:bg-brand-dark text-white py-2 px-4 rounded-md transition-colors disabled:bg-red-400"
                         >
                             {isSubmitting ? 'Adding...' : 'Add Mapping'}
                         </button>

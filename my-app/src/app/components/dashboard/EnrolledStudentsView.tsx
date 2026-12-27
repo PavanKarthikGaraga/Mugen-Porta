@@ -186,7 +186,7 @@ export default function EnrolledStudentsView({
         <div className="h-1" style={{ background: `linear-gradient(90deg, ${BRAND} 0%, #7C3AED 100%)` }} />
         <div className="px-4 sm:px-6 py-5 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3 min-w-0">
-            <Link
+            <Link aria-label="Back"
               href={backHref}
               className="w-9 h-9 shrink-0 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
             >
@@ -226,7 +226,7 @@ export default function EnrolledStudentsView({
                 <s.icon size={15} style={{ color: s.color }} />
               </div>
               <p className="text-2xl font-black text-gray-900">{s.value}</p>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">{s.label}</p>
+              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">{s.label}</p>
             </div>
           ))}
         </div>
@@ -244,7 +244,7 @@ export default function EnrolledStudentsView({
             className="w-full h-9 pl-9 pr-8 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-gray-400 focus:bg-white transition-all"
           />
           {search && (
-            <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+            <button aria-label="Clear search" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
               <FiX size={13} />
             </button>
           )}
@@ -362,7 +362,7 @@ export default function EnrolledStudentsView({
                 <h2 className="text-base font-bold text-gray-900 truncate">{detail.name}</h2>
                 <p className="text-xs font-mono text-gray-400 mt-0.5">{detail.student_id}</p>
               </div>
-              <button
+              <button aria-label="Close"
                 onClick={() => setDetail(null)}
                 className="w-8 h-8 shrink-0 rounded-lg bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
               >
@@ -388,7 +388,7 @@ export default function EnrolledStudentsView({
                   { label: "Status", value: detail.enrollment_status || "registered" },
                 ].map((f: any, i: number) => (
                   <div key={i} className="bg-gray-50 rounded-xl px-3 py-2.5 border border-gray-100">
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                    <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1">
                       {f.icon && <f.icon size={10} />} {f.label}
                     </p>
                     <p className="text-[13px] text-gray-900 mt-0.5 break-words">{f.value || "—"}</p>
@@ -407,7 +407,7 @@ export default function EnrolledStudentsView({
               <button
                 onClick={() => handleRemoveStudent(detail.student_id)}
                 disabled={removing === detail.student_id}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold rounded-lg bg-brand text-white hover:bg-brand-dark transition-colors disabled:opacity-50"
               >
                 <FiTrash2 size={13} /> {removing === detail.student_id ? "Removing…" : "Remove Registration"}
               </button>

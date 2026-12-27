@@ -374,7 +374,7 @@ export default function SamamAccessManager() {
               className="w-full h-9 pl-9 pr-8 text-[13px] border border-gray-200 rounded-md focus:outline-none focus:border-gray-400 transition-colors shadow-sm"
             />
             {searchQuery && (
-              <button onClick={clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              <button aria-label="Clear search" onClick={clearSearch} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                 <FiX size={13} />
               </button>
             )}
@@ -471,7 +471,7 @@ export default function SamamAccessManager() {
               </div>
               <h3 className="font-bold text-gray-900 text-sm">Revoke Access</h3>
               {showPanel && unlockedStudents.length > 0 && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
                   {unlockedStudents.length} unlocked
                 </span>
               )}
@@ -512,8 +512,8 @@ export default function SamamAccessManager() {
                     : <FiSquare size={14} className="text-gray-300" />
                   }
                 </button>
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Unlocked students</span>
-                <span className="ml-auto text-[10px] text-gray-400">{selRevoke.size} selected</span>
+                <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Unlocked students</span>
+                <span className="ml-auto text-[11px] text-gray-400">{selRevoke.size} selected</span>
               </div>
               <div className="divide-y divide-gray-50 max-h-64 overflow-y-auto">
                 {unlockedStudents.map(s => {
@@ -533,9 +533,9 @@ export default function SamamAccessManager() {
                       />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-900 truncate">{s.name}</p>
-                        <p className="text-[10px] text-gray-400">{s.username} · {s.year} Year</p>
+                        <p className="text-[11px] text-gray-400">{s.username} · {s.year} Year</p>
                       </div>
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full text-emerald-700 bg-emerald-50">Unlocked</span>
+                      <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full text-emerald-700 bg-emerald-50">Unlocked</span>
                     </label>
                   );
                 })}
@@ -577,7 +577,7 @@ export default function SamamAccessManager() {
                 const isGrant = log.action === "granted";
                 return (
                   <div key={log.id} className="flex items-start gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
-                    <span className={`mt-0.5 flex-shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    <span className={`mt-0.5 flex-shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${
                       isGrant
                         ? "bg-emerald-50 text-emerald-700"
                         : "bg-red-50 text-red-700"

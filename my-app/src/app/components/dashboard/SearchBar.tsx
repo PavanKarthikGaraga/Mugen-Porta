@@ -15,7 +15,7 @@ export default function SearchBar({ value, onChange, placeholder = "Search activ
         style={{ "--tw-ring-color": "rgb(151,0,3)" } as React.CSSProperties}
       />
       {value && (
-        <button
+        <button aria-label="Close"
           onClick={() => onChange("")}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
         >

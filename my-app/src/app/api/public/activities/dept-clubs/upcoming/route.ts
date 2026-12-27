@@ -1,6 +1,6 @@
 import pool from '@/lib/db';
 import { NextResponse } from 'next/server';
-import { ensureActivitySchema, getTableColumns } from '@/lib/dbMigrate';
+import { activityLevelColumn, ensureActivitySchema, getTableColumns } from '@/lib/dbMigrate';
 import { formatClubDomain } from '@/lib/clubFormatting';
 
 export const dynamic = 'force-dynamic';
@@ -30,6 +30,7 @@ export async function GET() {
     try {
         await ensureActivitySchema();
         const columns = await getTableColumns('activity_catalogue');
+        const levelColumn = await activityLevelColumn('ac');
         const hasDifficulty = columns.size === 0 || columns.has('difficulty');
         const hasSdgs = columns.size === 0 || columns.has('sdgs');
 
@@ -41,6 +42,7 @@ export async function GET() {
                 ac.domain,
                 ac.category,
                 c.name AS club_name,
+                ${levelColumn},
                 ${hasDifficulty ? 'ac.difficulty,' : ''}
                 ac.sdc_credits,
                 ac.max_seats,
@@ -71,7 +73,10 @@ export async function GET() {
             description:      r.description,
             domain:           r.domain,
             category:         r.club_name || r.category,
-            difficulty:       r.difficulty ?? null,
+            // One of the six SAMAM levels; null until one is chosen.
+            level:            r.samam_level ?? null,
+            // Legacy, only for older activities that have no level yet.
+            difficulty:       r.samam_level ? null : r.difficulty ?? null,
             sdc_credits:      r.sdc_credits,
             max_seats:        r.max_seats,
             activity_date:    r.activity_date,

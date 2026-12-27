@@ -26,8 +26,8 @@ export default function BadgeCard({ badge }) {
         <BadgeIcon icon={icon} domain={domain} size={28} />
       </div>
       <p className="text-xs font-semibold text-gray-800 leading-tight">{name}</p>
-      <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${config.label}`}>{rarity}</span>
-      <p className="text-[10px] text-gray-400">{earnedOn}</p>
+      <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${config.label}`}>{rarity}</span>
+      <p className="text-[11px] text-gray-400">{earnedOn}</p>
     </div>
   );
 }

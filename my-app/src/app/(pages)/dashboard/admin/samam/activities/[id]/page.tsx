@@ -8,6 +8,7 @@ import {
   FiZap, FiEdit3, FiAward, FiMessageSquare, FiFlag, FiDownload, FiExternalLink, FiTrendingUp
 } from "react-icons/fi";
 import { DOMAINS } from "@/app/Data/activities-mock";
+import { LevelBadge } from "@/components/ui/level-badge";
 
 const BRAND = "rgb(151,0,3)";
 
@@ -18,12 +19,6 @@ const TABS = [
   { id: "attendance",  label: "Attendance",  icon: FiCheckCircle },
   { id: "timeline",    label: "Timeline",    icon: FiCalendar },
 ];
-
-const DIFFICULTY_COLOR = {
-  Beginner:     { bg: "#ECFDF5", color: "#059669" },
-  Intermediate: { bg: "#FFFBEB", color: "#D97706" },
-  Advanced:     { bg: "#FEF2F2", color: "#DC2626" },
-};
 
 export default function AdminActivityDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -48,7 +43,6 @@ export default function AdminActivityDetailPage({ params }: { params: Promise<{ 
   if (!activity) return notFound();
 
   const domain = DOMAINS[activity.domain] || DOMAINS.TEC;
-  const diff   = DIFFICULTY_COLOR[activity.difficulty] || DIFFICULTY_COLOR.Beginner;
   const fillPct = Math.round(((activity.participant_count || 0) / (activity.max_seats || 1)) * 100);
 
   return (
@@ -76,13 +70,11 @@ export default function AdminActivityDetailPage({ params }: { params: Promise<{ 
 
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap gap-1.5 mb-2">
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: domain.bg, color: domain.color }}>
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: domain.bg, color: domain.color }}>
                   {domain.name}
                 </span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: diff.bg, color: diff.color }}>
-                  {activity.difficulty}
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                <LevelBadge activity={activity} staff />
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
                   {activity.code}
                 </span>
               </div>
@@ -102,14 +94,14 @@ export default function AdminActivityDetailPage({ params }: { params: Promise<{ 
 
           <div className="mt-6 flex flex-wrap gap-6 p-4 bg-gray-50/50 rounded-xl border border-gray-100/50">
             <div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">SAMAM Points</p>
+              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">SAMAM Points</p>
               <p className="font-bold text-gray-900 flex items-center gap-1.5">
                 <span className="w-5 h-5 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs"><FiAward/></span>
                 {activity.sdc_credits || activity.points}
               </p>
             </div>
             <div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Enrolled</p>
+              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Enrolled</p>
               <div className="flex items-center gap-2">
                 <p className="font-semibold text-gray-700 flex items-center gap-1.5">
                   <FiUser className="text-gray-400"/> {activity.participant_count || 0} / {activity.max_seats || '∞'}
@@ -165,7 +157,7 @@ export default function AdminActivityDetailPage({ params }: { params: Promise<{ 
                   <ul className="space-y-2">
                     {activity.learning_outcomes.map((lo, i) => (
                       <li key={i} className="flex items-start gap-2.5 text-sm text-gray-600">
-                        <span className="w-5 h-5 rounded bg-gray-50 border border-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-400 mt-0.5 flex-shrink-0">{i+1}</span>
+                        <span className="w-5 h-5 rounded bg-gray-50 border border-gray-200 flex items-center justify-center text-[11px] font-bold text-gray-400 mt-0.5 flex-shrink-0">{i+1}</span>
                         <span className="pt-0.5">{lo}</span>
                       </li>
                     ))}

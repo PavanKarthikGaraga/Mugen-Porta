@@ -180,7 +180,7 @@ export default function RegenerateReportsPage() {
                         <button
                             onClick={startProcessing}
                             disabled={isProcessing}
-                            className="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg disabled:opacity-50"
+                            className="bg-brand hover:bg-brand-dark text-white font-medium py-2 px-4 rounded-lg disabled:opacity-50"
                         >
                             {isProcessing ? 'Processing...' : 'Start Bulk Regeneration'}
                         </button>

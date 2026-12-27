@@ -748,7 +748,7 @@ export default function CareerRoadmapPage() {
           {/* Right — what they get. Single column here so the longer lines
               ("Top universities for Masters / PhD") don't wrap awkwardly. */}
           <div className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-100 dark:border-zinc-800 p-5 space-y-3.5">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Your roadmap includes</p>
+            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Your roadmap includes</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-y-3 gap-x-4">
               {([
                 [FiTrendingUp, "Top career paths ranked by fit"],
@@ -838,25 +838,25 @@ export default function CareerRoadmapPage() {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2 flex-wrap">
                 {q.section && (
-                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400 uppercase tracking-widest">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400 uppercase tracking-widest">
                     {q.section}
                   </span>
                 )}
                 <span
-                  className="text-[10px] font-bold px-2 py-1 rounded-md text-white uppercase tracking-wider"
+                  className="text-[11px] font-bold px-2 py-1 rounded-md text-white uppercase tracking-wider"
                   style={{ backgroundColor: BRAND }}
                 >
                   Q{currentQ + 1}
                 </span>
                 {isMulti && (
-                  <span className="text-[10px] font-semibold px-2 py-1 rounded-md bg-gray-50 dark:bg-zinc-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-zinc-700">
+                  <span className="text-[11px] font-semibold px-2 py-1 rounded-md bg-gray-50 dark:bg-zinc-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-zinc-700">
                     Choose {q.max ? `up to ${q.max}` : "any"} &nbsp;·&nbsp; {selectedCount} selected
                   </span>
                 )}
               </div>
               <button
                 onClick={() => setIsVoiceEnabled(v => !v)}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold border transition-colors ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors ${
                   isVoiceEnabled
                     ? "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-400 dark:border-red-800"
                     : "bg-gray-50 text-gray-500 border-gray-200 dark:bg-zinc-800 dark:text-gray-400 dark:border-zinc-700"
@@ -905,7 +905,7 @@ export default function CareerRoadmapPage() {
                     </button>
                   ))}
                 </div>
-                <div className="flex justify-between text-[10px] text-gray-400 font-medium px-2">
+                <div className="flex justify-between text-[11px] text-gray-400 font-medium px-2">
                   <span>1 — Very unsure</span>
                   <span>5 — Extremely confident</span>
                 </div>
@@ -1045,16 +1045,16 @@ export default function CareerRoadmapPage() {
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div className="space-y-3 flex-1 min-w-0">
                 <div className="flex flex-wrap gap-2">
-                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-lg text-white" style={{ backgroundColor: domColor }}>
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg text-white" style={{ backgroundColor: domColor }}>
                     {roadmap.primaryDomain} · {DOMAIN_LABELS[roadmap.primaryDomain] || roadmap.primaryDomain}
                   </span>
                   {studentInfo?.branch && (
-                    <span className="text-[10px] font-semibold px-2.5 py-1 rounded-lg border border-gray-200 dark:border-zinc-700 text-gray-500 dark:text-gray-400 bg-white dark:bg-zinc-900">
+                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-gray-200 dark:border-zinc-700 text-gray-500 dark:text-gray-400 bg-white dark:bg-zinc-900">
                       {studentInfo.branch}
                     </span>
                   )}
                   {roadmap.careerDirection && (
-                    <span className="text-[10px] font-semibold px-2.5 py-1 rounded-lg border border-gray-200 dark:border-zinc-700 text-gray-500 dark:text-gray-400 bg-white dark:bg-zinc-900">
+                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-gray-200 dark:border-zinc-700 text-gray-500 dark:text-gray-400 bg-white dark:bg-zinc-900">
                       {roadmap.careerDirection}
                     </span>
                   )}
@@ -1073,7 +1073,7 @@ export default function CareerRoadmapPage() {
               </div>
               <div className="flex flex-col items-end gap-1 flex-shrink-0">
                 {generatedAt && (
-                  <span className="text-[10px] text-gray-400 dark:text-gray-600">
+                  <span className="text-[11px] text-gray-400 dark:text-gray-600">
                     Generated {new Date(generatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </span>
                 )}
@@ -1082,7 +1082,7 @@ export default function CareerRoadmapPage() {
                     <FiRefreshCw size={11} /> Retake
                   </button>
                 ) : (
-                  <span className="text-[10px] text-gray-400 dark:text-gray-600 max-w-[160px] text-right">
+                  <span className="text-[11px] text-gray-400 dark:text-gray-600 max-w-[160px] text-right">
                     You&apos;ve used your roadmap generation. Ask an admin for re-analyze access.
                   </span>
                 )}
@@ -1109,7 +1109,7 @@ export default function CareerRoadmapPage() {
                 return (
                   <div key={cp.title} className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-100 dark:border-zinc-800 shadow-sm p-5 space-y-3 flex flex-col">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold px-2 py-1 rounded-md text-white" style={{ backgroundColor: rc }}>{rl}</span>
+                      <span className="text-[11px] font-bold px-2 py-1 rounded-md text-white" style={{ backgroundColor: rc }}>{rl}</span>
                       <span className="text-2xl font-extrabold" style={{ color: rc }}>
                         {cp.relevanceScore}<span className="text-xs font-normal text-gray-400">%</span>
                       </span>
@@ -1143,7 +1143,7 @@ export default function CareerRoadmapPage() {
                 return (
                   <div key={c.clubName} className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-100 dark:border-zinc-800 shadow-sm p-5 space-y-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-[9px] font-bold px-2 py-0.5 rounded-md text-white flex-shrink-0" style={{ backgroundColor: cc }}>{c.domain}</span>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md text-white flex-shrink-0" style={{ backgroundColor: cc }}>{c.domain}</span>
                       <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{c.clubName}</p>
                     </div>
                     <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{c.reason}</p>
@@ -1175,7 +1175,7 @@ export default function CareerRoadmapPage() {
                       <div className="w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "rgba(151,0,3,0.08)" }}>
                         <Icon size={12} style={{ color: BRAND }} />
                       </div>
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">{label}</p>
+                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">{label}</p>
                     </div>
                     <p className="text-sm font-semibold text-gray-900 dark:text-white leading-snug">{val}</p>
                   </div>
@@ -1227,7 +1227,7 @@ export default function CareerRoadmapPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 border-t border-gray-100 dark:border-zinc-800">
                   {roadmap.mbti.workStyleStrengths?.length > 0 && (
                     <div className="pt-3">
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-2">Work Style Strengths</p>
+                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2">Work Style Strengths</p>
                       <div className="flex flex-wrap gap-1.5">
                         {roadmap.mbti.workStyleStrengths.map((s: string) => (
                           <span key={s} className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900">{s}</span>
@@ -1237,7 +1237,7 @@ export default function CareerRoadmapPage() {
                   )}
                   {roadmap.mbti.growthAreas?.length > 0 && (
                     <div className="pt-3">
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-2">Growth Areas</p>
+                      <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2">Growth Areas</p>
                       <div className="flex flex-wrap gap-1.5">
                         {roadmap.mbti.growthAreas.map((s: string) => (
                           <span key={s} className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border border-amber-100 dark:border-amber-900">{s}</span>
@@ -1266,7 +1266,7 @@ export default function CareerRoadmapPage() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-sm font-bold text-gray-900 dark:text-white">{t.theme}</p>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: color + "18", color }}>{t.domain}</span>
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: color + "18", color }}>{t.domain}</span>
                       </div>
                       {t.description && <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mt-1">{t.description}</p>}
                     </div>
@@ -1414,7 +1414,7 @@ export default function CareerRoadmapPage() {
                       {/* Card */}
                       <div className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-100 dark:border-zinc-800 shadow-sm overflow-hidden">
                         <div className="px-4 py-3" style={{ backgroundColor: sc + "0e", borderBottom: `2px solid ${sc}28` }}>
-                          <p className="text-[9px] font-bold uppercase tracking-widest mb-0.5" style={{ color: sc }}>
+                          <p className="text-[11px] font-bold uppercase tracking-widest mb-0.5" style={{ color: sc }}>
                             {stage.stage}{stage.timeframe ? ` · ${stage.timeframe}` : ""}
                           </p>
                           <p className="text-sm font-bold text-gray-900 dark:text-white leading-snug">{stage.focus}</p>
@@ -1422,10 +1422,10 @@ export default function CareerRoadmapPage() {
                         <div className="p-4 space-y-3">
                           {stage.topics?.length > 0 && (
                             <div>
-                              <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">Topics</p>
+                              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Topics</p>
                               <div className="flex flex-wrap gap-1">
                                 {stage.topics.map((t: string) => (
-                                  <span key={t} className="text-[10px] font-medium px-1.5 py-0.5 rounded-md" style={{ backgroundColor: sc + "12", color: sc }}>
+                                  <span key={t} className="text-[11px] font-medium px-1.5 py-0.5 rounded-md" style={{ backgroundColor: sc + "12", color: sc }}>
                                     {t}
                                   </span>
                                 ))}
@@ -1434,7 +1434,7 @@ export default function CareerRoadmapPage() {
                           )}
                           {stage.goals?.length > 0 && (
                             <div>
-                              <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">Goals</p>
+                              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Goals</p>
                               <ul className="space-y-1.5">
                                 {stage.goals.map((g: string) => (
                                   <li key={g} className="flex items-start gap-1.5 text-xs text-gray-600 dark:text-gray-300 leading-snug">
@@ -1447,10 +1447,10 @@ export default function CareerRoadmapPage() {
                           )}
                           {stage.skills?.length > 0 && (
                             <div>
-                              <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">Key Skills</p>
+                              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">Key Skills</p>
                               <div className="flex flex-wrap gap-1">
                                 {stage.skills.map((s: string) => (
-                                  <span key={s} className="text-[10px] font-medium px-1.5 py-0.5 rounded-md border border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-zinc-900">
+                                  <span key={s} className="text-[11px] font-medium px-1.5 py-0.5 rounded-md border border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-zinc-900">
                                     {s}
                                   </span>
                                 ))}
@@ -1459,7 +1459,7 @@ export default function CareerRoadmapPage() {
                           )}
                           {stage.samamTip && (
                             <div className="border-l-2 border-blue-300 dark:border-blue-700 pl-2.5">
-                              <p className="text-[10px] text-blue-600 dark:text-blue-400 italic leading-relaxed">{stage.samamTip}</p>
+                              <p className="text-[11px] text-blue-600 dark:text-blue-400 italic leading-relaxed">{stage.samamTip}</p>
                             </div>
                           )}
                         </div>
@@ -1489,7 +1489,7 @@ export default function CareerRoadmapPage() {
                       {r.subfields?.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 pt-0.5">
                           {r.subfields.map((sf: string) => (
-                            <span key={sf} className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-400">
+                            <span key={sf} className="text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-400">
                               {sf}
                             </span>
                           ))}
@@ -1527,7 +1527,7 @@ export default function CareerRoadmapPage() {
                 >
                   <Icon size={12} /> {label}
                   {count > 0 && (
-                    <span className={`text-[10px] font-bold ml-1 px-1 rounded ${activeProjectTab === key ? "bg-white/20" : "bg-gray-100 dark:bg-zinc-800"}`}>
+                    <span className={`text-[11px] font-bold ml-1 px-1 rounded ${activeProjectTab === key ? "bg-white/20" : "bg-gray-100 dark:bg-zinc-800"}`}>
                       {count}
                     </span>
                   )}
@@ -1542,7 +1542,7 @@ export default function CareerRoadmapPage() {
                 <div key={p.title} className="bg-white dark:bg-zinc-950 rounded-xl border border-gray-100 dark:border-zinc-800 shadow-sm p-4 space-y-2.5">
                   <div className="flex items-start gap-2.5">
                     <p className="text-sm font-bold text-gray-900 dark:text-white leading-snug flex-1">{p.title}</p>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border flex-shrink-0 mt-0.5 ${DIFFICULTY_STYLE[p.difficulty] || DIFFICULTY_STYLE.Intermediate}`}>
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border flex-shrink-0 mt-0.5 ${DIFFICULTY_STYLE[p.difficulty] || DIFFICULTY_STYLE.Intermediate}`}>
                       {p.difficulty}
                     </span>
                   </div>
@@ -1550,7 +1550,7 @@ export default function CareerRoadmapPage() {
                   {p.tools?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
                       {p.tools.map((t: string) => (
-                        <span key={t} className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400">
+                        <span key={t} className="text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-gray-600 dark:text-gray-400">
                           {t}
                         </span>
                       ))}
@@ -1645,11 +1645,11 @@ export default function CareerRoadmapPage() {
                   </div>
                   <div className="flex gap-2 pt-0.5">
                     <div className="flex-1 rounded-lg bg-green-50 dark:bg-green-950 border border-green-100 dark:border-green-900 px-2.5 py-1.5 space-y-0.5">
-                      <p className="text-[9px] font-bold text-green-600 dark:text-green-400 uppercase tracking-wide">India (INR)</p>
+                      <p className="text-[11px] font-bold text-green-600 dark:text-green-400 uppercase tracking-wide">India (INR)</p>
                       <p className="text-[12px] font-semibold text-green-700 dark:text-green-300">{m.avgPackageINR}</p>
                     </div>
                     <div className="flex-1 rounded-lg bg-blue-50 dark:bg-blue-950 border border-blue-100 dark:border-blue-900 px-2.5 py-1.5 space-y-0.5">
-                      <p className="text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wide">Abroad (USD)</p>
+                      <p className="text-[11px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wide">Abroad (USD)</p>
                       <p className="text-[12px] font-semibold text-blue-700 dark:text-blue-300">{m.avgPackageUSD}</p>
                     </div>
                   </div>
@@ -1674,9 +1674,9 @@ export default function CareerRoadmapPage() {
                   <div key={s.skill} className="flex items-center justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate">{s.skill}</p>
-                      <p className="text-[10px] text-gray-400 mt-0.5">{s.timeframe}</p>
+                      <p className="text-[11px] text-gray-400 mt-0.5">{s.timeframe}</p>
                     </div>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md border flex-shrink-0 ${PRIORITY_STYLE[s.priority] || PRIORITY_STYLE.Medium}`}>
+                    <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-md border flex-shrink-0 ${PRIORITY_STYLE[s.priority] || PRIORITY_STYLE.Medium}`}>
                       {s.priority}
                     </span>
                   </div>

@@ -617,7 +617,7 @@ ${actPages.map((pageHtml, index) => {
                         <button 
                             onClick={handleFetchData}
                             disabled={loading || !monthInput}
-                            className="bg-red-700 hover:bg-red-800 text-white px-6 py-2 rounded-lg flex items-center gap-2 transition-colors disabled:opacity-50"
+                            className="bg-brand hover:bg-brand-dark text-white px-6 py-2 rounded-lg flex items-center gap-2 transition-colors disabled:opacity-50"
                         >
                             <FiRefreshCw className={loading ? "animate-spin" : ""} />
                             {loading ? 'Fetching...' : 'Fetch Data'}
@@ -638,7 +638,7 @@ ${actPages.map((pageHtml, index) => {
                         <div className="flex gap-3">
                             <button
                                 onClick={downloadPDF}
-                                className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+                                className="bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
                             >
                                 <FiFileText />
                                 Download PDF

@@ -238,7 +238,7 @@ export default function DatabaseQueryPage() {
                             <button
                                 onClick={executeQuery}
                                 disabled={loading || !query.trim()}
-                                className="flex items-center space-x-2 px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                className="flex items-center space-x-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                             >
                                 <FiPlay className="h-4 w-4" />
                                 <span>{loading ? 'Executing...' : 'Execute Query'}</span>
@@ -275,7 +275,7 @@ export default function DatabaseQueryPage() {
                                         {results.data && results.data.length > 0 && (
                                             <button
                                                 onClick={downloadResults}
-                                                className="flex items-center space-x-2 px-3 py-1 bg-black text-white rounded text-sm hover:bg-gray-800 transition-colors"
+                                                className="flex items-center space-x-2 px-3 py-1 bg-brand text-white rounded text-sm hover:bg-brand-dark transition-colors"
                                             >
                                                 <FiDownload className="h-3 w-3" />
                                                 <span>Download CSV</span>

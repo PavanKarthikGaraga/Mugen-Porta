@@ -9,6 +9,7 @@ import {
 } from "react-icons/fi";
 import { DOMAINS } from "@/app/Data/activities-mock";
 import { formatActivityDate, formatTimeRange } from "@/lib/formatSchedule";
+import { LevelBadge } from "@/components/ui/level-badge";
 import EnrollModal from "./EnrollModal";
 
 const BRAND = "rgb(151,0,3)";
@@ -19,12 +20,6 @@ const DOMAIN_ICON: Record<string, React.ElementType> = {
   ESO: FiHeart,
   IIE: FiZap,
   HWB: FiActivity,
-};
-
-const DIFFICULTY_CONFIG: Record<string, { cls: string }> = {
-  Beginner:     { cls: "text-emerald-700 bg-emerald-50 border-emerald-200" },
-  Intermediate: { cls: "text-amber-700 bg-amber-50 border-amber-200" },
-  Advanced:     { cls: "text-red-700 bg-red-50 border-red-200" },
 };
 
 export default function CatalogueCard({ activity, bookmarked = false, onBookmark, isEnrolled = false, listMode = false }: any) {
@@ -38,7 +33,6 @@ export default function CatalogueCard({ activity, bookmarked = false, onBookmark
   const max = activity.maxEnrollment || 0;
   const fillPct = max > 0 ? Math.min(100, Math.round((enrolled / max) * 100)) : 0;
   const isFull = max > 0 && enrolled >= max;
-  const diffConf = DIFFICULTY_CONFIG[activity.difficulty] || DIFFICULTY_CONFIG.Beginner;
   const isRegistrationOpen = activity.registration_open !== 0;
   const isCompleted = activity.status === 'completed' || activity.approval_status === 'completed' || !!activity.is_attendance_locked;
 
@@ -81,10 +75,8 @@ export default function CatalogueCard({ activity, bookmarked = false, onBookmark
           {/* Main info */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-              <span className="text-[10px] font-mono text-gray-400">{activity.code}</span>
-              <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${diffConf.cls}`}>
-                {activity.difficulty}
-              </span>
+              <span className="text-[11px] font-mono text-gray-400">{activity.code}</span>
+              <LevelBadge activity={activity} />
             </div>
             <h3 className="text-sm font-bold text-gray-900 leading-tight group-hover:text-red-800 transition-colors truncate">
               {activity.name}
@@ -145,7 +137,7 @@ export default function CatalogueCard({ activity, bookmarked = false, onBookmark
                 {isCompleted ? "Completed" : localEnrolled ? "✓" : isFull ? "Full" : "Enroll"}
               </button>
               {!isRegistrationOpen && !isCompleted && !isFull && !localEnrolled && (
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-gray-900 text-white text-[10px] rounded-lg opacity-0 invisible peer-hover:opacity-100 peer-hover:visible transition-all whitespace-nowrap z-50 pointer-events-none shadow-sm">
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-gray-900 text-white text-[11px] rounded-lg opacity-0 invisible peer-hover:opacity-100 peer-hover:visible transition-all whitespace-nowrap z-50 pointer-events-none shadow-sm">
                   Registrations not open yet
                   <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
                 </div>
@@ -195,19 +187,17 @@ export default function CatalogueCard({ activity, bookmarked = false, onBookmark
         {/* Badges row */}
         <div className="flex items-center gap-1.5 flex-wrap">
           <span
-            className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+            className="text-[11px] font-bold px-2 py-0.5 rounded-full"
             style={{ color: domain.color, backgroundColor: domain.bg }}
           >
             {activity.domain}
           </span>
-          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${diffConf.cls}`}>
-            {activity.difficulty}
-          </span>
+          <LevelBadge activity={activity} />
         </div>
 
         {/* Code + Title */}
         <div>
-          <p className="text-[10px] font-mono text-gray-400 mb-0.5">{activity.code}</p>
+          <p className="text-[11px] font-mono text-gray-400 mb-0.5">{activity.code}</p>
           <h3 className="text-sm font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-red-800 transition-colors">
             {activity.name}
           </h3>
@@ -264,7 +254,7 @@ export default function CatalogueCard({ activity, bookmarked = false, onBookmark
                 }}
               />
             </div>
-            <p className="text-[9px] text-gray-400">
+            <p className="text-[11px] text-gray-400">
               {isFull
                 ? "No seats available"
                 : `${max - enrolled} seat${max - enrolled !== 1 ? "s" : ""} remaining`}
@@ -294,7 +284,7 @@ export default function CatalogueCard({ activity, bookmarked = false, onBookmark
                 : isFull ? "Full" : "Enroll"}
             </button>
             {!isRegistrationOpen && !isCompleted && !isFull && !localEnrolled && (
-              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-gray-900 text-white text-[10px] rounded-lg opacity-0 invisible peer-hover:opacity-100 peer-hover:visible transition-all whitespace-nowrap z-50 pointer-events-none shadow-sm">
+              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-gray-900 text-white text-[11px] rounded-lg opacity-0 invisible peer-hover:opacity-100 peer-hover:visible transition-all whitespace-nowrap z-50 pointer-events-none shadow-sm">
                 Registrations not open yet
                 <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
               </div>

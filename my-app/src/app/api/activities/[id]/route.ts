@@ -3,19 +3,19 @@ import pool from '@/lib/db';
 import { requireAuth, safeMessage } from '@/lib/apiSecurity';
 import { ensureActivitySchema, getTableColumns, bustTableColumnCache } from '@/lib/dbMigrate';
 import { cascadeActivityCodeChange } from '@/lib/activityCode';
+import { ACTIVITY_LEVEL_ERROR, normalizeActivityLevel } from '@/lib/samamLevels';
 
 // Columns callers are allowed to modify via PUT. Anything not in this list
 // (e.g. `id`, `badge_id`, `created_at`) is silently ignored, so a caller can
 // never use this endpoint to repoint a badge or forge an id via mass
 // assignment, even though the endpoint is admin-gated.
-// Journey level is a student-progression concept only (computed from SAMAM
-// points earned, see student_profiles.level) -- it is never mapped to or
-// stored against individual activities, so 'level'/'journey_level' is
-// deliberately not in this list.
+// The activity's level lives in 'samam_level'. The legacy 'difficulty',
+// 'level' and 'journey_level' columns are deliberately not in this list, so
+// what old activities hold there is never overwritten.
 // 'code' IS editable -- see the cascade rename below, which also re-points
 // every other table that references it as a plain string.
 const EDITABLE_ACTIVITY_FIELDS = new Set([
-    'code', 'title', 'description', 'domain', 'category', 'purpose', 'difficulty',
+    'code', 'title', 'description', 'domain', 'category', 'purpose', 'samam_level',
     'sdc_credits', 'max_seats', 'maxEnrollment', 'outcomes', 'learning_outcomes', 'timeline', 'resources', 'assignments',
     'competencies', 'career', 'sdgs', 'ga', 'facultyFeedback', 'reflection',
     'national_mission', 'pack', 'status', 'activity_pack', 'faculty_name', 'hours', 'graduate_attributes',
@@ -26,9 +26,7 @@ const EDITABLE_ACTIVITY_FIELDS = new Set([
 // rejects '' for DATE/TIME columns in strict mode.
 const NULLABLE_WHEN_BLANK = new Set(['activity_date', 'start_time', 'end_time']);
 
-// The ActivityEditor form always submits `difficulty` even when the user
-// never touches it -- it's tracked in form state with a default value from
-// mount. This and the other columns below were only ever added by a manual,
+// The columns below were only ever added by a manual,
 // one-off /api/setup-db migration, so on any deployment where that was never
 // triggered, saving fails outright on "Unknown column" the moment one is
 // included -- which is unconditionally, on every save, regardless of
@@ -40,7 +38,7 @@ async function ensureActivityColumns() {
     try {
         await pool.query(`
             ALTER TABLE activity_catalogue
-            ADD COLUMN IF NOT EXISTS difficulty ENUM('Beginner', 'Intermediate', 'Advanced') DEFAULT 'Beginner',
+            ADD COLUMN IF NOT EXISTS difficulty ENUM('Beginner', 'Intermediate', 'Advanced') DEFAULT NULL,
             ADD COLUMN IF NOT EXISTS activity_pack VARCHAR(200) DEFAULT NULL,
             ADD COLUMN IF NOT EXISTS faculty_name VARCHAR(200) DEFAULT NULL,
             ADD COLUMN IF NOT EXISTS sdgs JSON DEFAULT NULL,
@@ -158,6 +156,23 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     }
 
     const existingColumns = await getTableColumns('activity_catalogue');
+
+    const [currentRows]: any = await pool.query('SELECT * FROM activity_catalogue WHERE code = ?', [id]);
+    if (currentRows.length === 0) {
+      return NextResponse.json({ success: false, error: 'Activity not found' }, { status: 404 });
+    }
+    // The level is mandatory: a save must either send a valid one or leave an
+    // already-set one alone.
+    const samamLevel = normalizeActivityLevel(data.samam_level !== undefined ? data.samam_level : currentRows[0].samam_level);
+    if (!samamLevel) {
+      return NextResponse.json({ success: false, field: 'samam_level', error: ACTIVITY_LEVEL_ERROR }, { status: 400 });
+    }
+    data.samam_level = samamLevel;
+    // Unknown columns are skipped below; losing a mandatory field silently
+    // would be worse than an error.
+    if (existingColumns.size > 0 && !existingColumns.has('samam_level')) {
+      return NextResponse.json({ success: false, error: 'The database is missing the samam_level column, so the level cannot be saved.' }, { status: 500 });
+    }
 
     // The user might send partial updates, so we only update the fields provided.
     // Only columns in the explicit allow-list can be written - this blocks

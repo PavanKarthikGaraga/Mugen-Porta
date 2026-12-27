@@ -156,7 +156,7 @@ export default function CompetenciesPage() {
                 >
                   <CategoryIcon id={c.id} />
                   <span className="text-xs font-bold">{c.avg}%</span>
-                  <span className="text-[10px] opacity-75">{c.title.split(" ")[0]}</span>
+                  <span className="text-[11px] opacity-75">{c.title.split(" ")[0]}</span>
                 </button>
               ))}
             </div>
@@ -225,7 +225,7 @@ export default function CompetenciesPage() {
                     <CategoryIcon id={c.id} />
                     {c.title}
                     <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? "text-white" : "text-gray-500 bg-gray-100"}`}
+                      className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? "text-white" : "text-gray-500 bg-gray-100"}`}
                       style={isActive ? { backgroundColor: cColor } : {}}
                     >
                       {avg}%
@@ -282,12 +282,12 @@ export default function CompetenciesPage() {
                           <div key={comp.id} className="flex items-start justify-between gap-2 p-2.5 rounded-lg border border-dashed border-gray-200 dark:border-zinc-700">
                             <div className="min-w-0">
                               <p className="text-xs font-medium text-gray-600 dark:text-gray-400 truncate">{comp.name}</p>
-                              <p className="text-[10px] text-gray-400">{comp.opportunityCount} activit{comp.opportunityCount === 1 ? "y" : "ies"} available</p>
+                              <p className="text-[11px] text-gray-400">{comp.opportunityCount} activit{comp.opportunityCount === 1 ? "y" : "ies"} available</p>
                             </div>
                             {comp.suggestions?.[0] && (
                               <Link
                                 href={`/dashboard/student/activity-catalogue/${comp.suggestions[0].code}`}
-                                className="flex-shrink-0 text-[10px] font-semibold px-2 py-1 rounded-md bg-gray-50 dark:bg-zinc-800 text-gray-500 hover:text-gray-800 transition-colors whitespace-nowrap"
+                                className="flex-shrink-0 text-[11px] font-semibold px-2 py-1 rounded-md bg-gray-50 dark:bg-zinc-800 text-gray-500 hover:text-gray-800 transition-colors whitespace-nowrap"
                               >
                                 Start
                               </Link>
@@ -336,10 +336,10 @@ export default function CompetenciesPage() {
               <div key={s.label} className="bg-white dark:bg-zinc-900 rounded-xl border border-gray-100 dark:border-zinc-800 shadow-sm p-4">
                 <div className="flex items-center gap-1.5 text-gray-400 mb-1.5">
                   <s.icon size={13} />
-                  <p className="text-[10px] uppercase tracking-wide font-semibold">{s.label}</p>
+                  <p className="text-[11px] uppercase tracking-wide font-semibold">{s.label}</p>
                 </div>
                 <p className="text-sm font-bold text-gray-900 dark:text-white leading-snug truncate" title={String(s.value)}>{s.value}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">{s.sub}</p>
+                <p className="text-[11px] text-gray-400 mt-0.5">{s.sub}</p>
               </div>
             ))}
           </div>
@@ -357,7 +357,7 @@ export default function CompetenciesPage() {
                     <div className="flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-300">
                       <CategoryIcon id={c.id} />
                       {c.title}
-                      <span className="text-[10px] text-gray-400">({c.scoredCount} competenc{c.scoredCount === 1 ? "y" : "ies"})</span>
+                      <span className="text-[11px] text-gray-400">({c.scoredCount} competenc{c.scoredCount === 1 ? "y" : "ies"})</span>
                     </div>
                     <span className="text-xs font-bold text-gray-700 dark:text-gray-200">
                       {c.scoredCount > 0 ? `${c.avg}%` : "—"}
@@ -396,10 +396,10 @@ export default function CompetenciesPage() {
                       <div key={c.id} className="flex items-center gap-3">
                         <p className="text-xs text-gray-700 dark:text-gray-300 flex-1 min-w-0 truncate">{c.name}</p>
                         <div className="flex items-center gap-2 flex-shrink-0">
-                          <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-200">
+                          <span className="text-[11px] font-semibold text-gray-700 dark:text-gray-200">
                             {c.activityCount}
                           </span>
-                          <span className="text-[10px] text-gray-400">of {c.opportunityCount}</span>
+                          <span className="text-[11px] text-gray-400">of {c.opportunityCount}</span>
                           <div className="w-20 h-1.5 bg-gray-100 dark:bg-zinc-700 rounded-full overflow-hidden">
                             <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: c.color || BRAND }} />
                           </div>
@@ -426,7 +426,7 @@ export default function CompetenciesPage() {
                     <div key={lvl} className={`${cfg.bg} rounded-lg p-3 flex items-center gap-3`}>
                       <div>
                         <p className="text-lg font-black" style={{ color: cfg.color }}>{count}</p>
-                        <p className="text-[10px] font-semibold" style={{ color: cfg.color }}>{lvl}</p>
+                        <p className="text-[11px] font-semibold" style={{ color: cfg.color }}>{lvl}</p>
                       </div>
                     </div>
                   );
@@ -474,7 +474,7 @@ function CompetencyRow({ comp, expanded, setExpanded }: {
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">{comp.name}</span>
             <span
-              className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0 ${lc.bg}`}
+              className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0 ${lc.bg}`}
               style={{ color: lc.color }}
             >
               {comp.level}
@@ -482,12 +482,12 @@ function CompetencyRow({ comp, expanded, setExpanded }: {
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             {comp.trend > 0 && (
-              <span className="flex items-center gap-0.5 text-[9px] text-emerald-600">
+              <span className="flex items-center gap-0.5 text-[11px] text-emerald-600">
                 <FiTrendingUp size={9} />+{comp.trend}%
               </span>
             )}
             {comp.trend < 0 && (
-              <span className="flex items-center gap-0.5 text-[9px] text-red-500">
+              <span className="flex items-center gap-0.5 text-[11px] text-red-500">
                 <FiTrendingDown size={9} />{comp.trend}%
               </span>
             )}
@@ -504,12 +504,12 @@ function CompetencyRow({ comp, expanded, setExpanded }: {
           />
         </div>
         <div className="flex items-center justify-between mt-1.5 gap-2">
-          <p className="text-[10px] text-gray-500">
+          <p className="text-[11px] text-gray-500">
             {comp.activityCount} activit{comp.activityCount === 1 ? "y" : "ies"}
             {comp.badgeCount ? ` · ${comp.badgeCount} badge${comp.badgeCount === 1 ? "" : "s"}` : ""}
           </p>
           {lc.next && (
-            <p className="text-[10px] text-gray-400">
+            <p className="text-[11px] text-gray-400">
               {toNext > 0 ? `${toNext}% to ${lc.next}` : `Ready for ${lc.next}`}
             </p>
           )}
@@ -520,12 +520,12 @@ function CompetencyRow({ comp, expanded, setExpanded }: {
         <div className="px-3 pb-3 pt-1 border-t border-gray-50 dark:border-zinc-800 bg-gray-50/50 dark:bg-zinc-800/30 space-y-3">
           {comp.evidence?.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">What built this</p>
+              <p className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">What built this</p>
               <div className="flex flex-wrap gap-1">
                 {comp.evidence.map((ev: any, i: number) => {
                   const t = EVIDENCE_TYPE[ev.type] || EVIDENCE_TYPE.activity;
                   return (
-                    <span key={i} className={`text-[9px] font-medium px-1.5 py-0.5 rounded ${t.bg} ${t.text}`}>
+                    <span key={i} className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${t.bg} ${t.text}`}>
                       <FiLink size={8} className="inline mr-0.5" />
                       {ev.title.length > 32 ? ev.title.slice(0, 31) + "…" : ev.title}
                     </span>
@@ -537,7 +537,7 @@ function CompetencyRow({ comp, expanded, setExpanded }: {
 
           {comp.suggestions?.length > 0 ? (
             <div>
-              <p className="text-[10px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">
+              <p className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-1.5">
                 Activities that build this ({comp.opportunityCount} available)
               </p>
               <div className="space-y-1">
@@ -549,9 +549,9 @@ function CompetencyRow({ comp, expanded, setExpanded }: {
                   >
                     <div className="min-w-0">
                       <p className="text-[11px] font-medium text-gray-800 dark:text-gray-200 truncate group-hover:text-gray-900">{s.title}</p>
-                      <p className="text-[9px] font-mono text-gray-400">
+                      <p className="text-[11px] font-mono text-gray-400">
                         {s.code}{s.credits ? ` · ${s.credits} pts` : ""}
-                        {s.difficulty ? ` · ${s.difficulty}` : ""}
+                        {s.level ? ` · ${s.level}` : ""}
                       </p>
                     </div>
                     <FiPlusCircle size={13} className="text-gray-300 group-hover:text-gray-600 flex-shrink-0" />
@@ -560,7 +560,7 @@ function CompetencyRow({ comp, expanded, setExpanded }: {
               </div>
             </div>
           ) : (
-            <p className="text-[10px] text-gray-500">
+            <p className="text-[11px] text-gray-500">
               {comp.opportunityCount > 0
                 ? "You're already enrolled in every catalogue activity that builds this."
                 : "No catalogue activity currently lists this competency."}

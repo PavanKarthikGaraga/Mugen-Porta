@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { ACTIVITIES } from '@/app/Data/activities-mock';
 import { requireAuth, safeMessage } from '@/lib/apiSecurity';
+import { ensureActivitySchema } from '@/lib/dbMigrate';
+import { normalizeActivityLevel } from '@/lib/samamLevels';
 
 export async function POST(request) {
   const auth = await requireAuth(['admin']);
@@ -9,6 +11,7 @@ export async function POST(request) {
 
   let connection;
   try {
+    await ensureActivitySchema();
     connection = await pool.getConnection();
     await connection.beginTransaction();
 
@@ -18,7 +21,7 @@ export async function POST(request) {
       const {
         code, name, description, domain, pack, sdc_credits, maxEnrollment, enrolledCount,
         outcomes, timeline, resources, assignments, competencies, career, sdgs, ga,
-        facultyFeedback, reflection, purpose, difficulty, level
+        facultyFeedback, reflection, purpose, level
       } = activity;
 
       // Make sure we have fallbacks for required strings to avoid MySQL strict mode errors
@@ -28,9 +31,9 @@ export async function POST(request) {
         INSERT INTO activity_catalogue (
           code, title, description, domain, category, sdc_credits, max_seats, 
           enrolledCount, outcomes, timeline, resources, assignments, 
-          competencies, career, sdgs, ga, facultyFeedback, reflection, purpose, difficulty, level, status, created_at
+          competencies, career, sdgs, ga, facultyFeedback, reflection, purpose, samam_level, status, created_at
         ) VALUES (
-          ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW()
+          ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW()
         )
         ON DUPLICATE KEY UPDATE
           title = VALUES(title),
@@ -51,8 +54,7 @@ export async function POST(request) {
           facultyFeedback = VALUES(facultyFeedback),
           reflection = VALUES(reflection),
           purpose = VALUES(purpose),
-          difficulty = VALUES(difficulty),
-          level = VALUES(level)
+          samam_level = COALESCE(samam_level, VALUES(samam_level))
       `;
 
       await connection.query(query, [
@@ -75,8 +77,7 @@ export async function POST(request) {
         facultyFeedback || null,
         reflection || null,
         purpose || null,
-        difficulty || 'Beginner',
-        level || 'explorer'
+        normalizeActivityLevel(level)
       ]);
       
       inserted++;

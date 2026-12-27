@@ -111,7 +111,7 @@ export default function FacultyProfilePage() {
                     {!editing ? (
                         <button
                             onClick={() => setEditing(true)}
-                            className="flex items-center space-x-2 px-4 py-2 bg-red-800 text-white rounded-lg hover:bg-red-900 transition-colors"
+                            className="flex items-center space-x-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-dark transition-colors"
                         >
                             <FiEdit2 className="h-4 w-4" />
                             <span>Edit Profile</span>
@@ -127,7 +127,7 @@ export default function FacultyProfilePage() {
                             </button>
                             <button
                                 onClick={handleCancel}
-                                className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                                className="flex items-center space-x-2 px-4 py-2 border border-gray-200 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
                             >
                                 <FiX className="h-4 w-4" />
                                 <span>Cancel</span>

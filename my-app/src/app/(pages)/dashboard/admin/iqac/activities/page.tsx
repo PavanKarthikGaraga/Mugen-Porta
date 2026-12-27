@@ -142,7 +142,7 @@ export default function IqacActivitiesPage() {
                 </div>
                 <button
                     onClick={handleAddNew}
-                    className="flex items-center space-x-2 bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-lg transition-colors shadow-sm"
+                    className="flex items-center space-x-2 bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg transition-colors shadow-sm"
                 >
                     {showForm ? 'List Activities' : 'Add Activity'}
                 </button>
@@ -188,7 +188,7 @@ export default function IqacActivitiesPage() {
                             <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
                                 Cancel
                             </button>
-                            <button disabled={submitting} type="submit" className="bg-red-700 text-white px-6 py-2 rounded-md hover:bg-red-800 disabled:opacity-50">
+                            <button disabled={submitting} type="submit" className="bg-brand text-white px-6 py-2 rounded-md hover:bg-brand-dark disabled:opacity-50">
                                 {submitting ? (editingId ? 'Updating...' : 'Creating...') : (editingId ? 'Update Activity' : 'Create Activity')}
                             </button>
                         </div>

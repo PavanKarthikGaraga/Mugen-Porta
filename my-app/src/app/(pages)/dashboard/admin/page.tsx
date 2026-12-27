@@ -77,7 +77,7 @@ function Sparkline({ trend }: { trend: TrendDay[] }) {
       </svg>
       <div className="flex justify-between mt-1">
         {trend.map((d, i) => (
-          <span key={i} className="text-[9px] text-gray-400">{new Date(d.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+          <span key={i} className="text-[11px] text-gray-400">{new Date(d.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
         ))}
       </div>
     </div>
@@ -194,7 +194,7 @@ export default function AdminOverviewPage() {
               <FiFilter size={13} />
               Filters
               {activeFiltersCount > 0 && (
-                <span className="w-4 h-4 rounded-full text-white flex items-center justify-center text-[10px] font-bold" style={{ backgroundColor: BRAND }}>
+                <span className="w-4 h-4 rounded-full text-white flex items-center justify-center text-[11px] font-bold" style={{ backgroundColor: BRAND }}>
                   {activeFiltersCount}
                 </span>
               )}
@@ -611,7 +611,7 @@ export default function AdminOverviewPage() {
                     <div className="w-7 h-7 rounded-lg mx-auto mb-1.5 flex items-center justify-center text-xs font-bold text-white" style={{ backgroundColor: BRAND }}>
                       {(club.clubName || "?").charAt(0).toUpperCase()}
                     </div>
-                    <div className="text-[10px] font-medium text-gray-600 truncate leading-tight">{club.clubName || "No Club"}</div>
+                    <div className="text-[11px] font-medium text-gray-600 truncate leading-tight">{club.clubName || "No Club"}</div>
                     <div className="text-base font-bold text-gray-900 mt-0.5">{club.memberCount || 0}</div>
                   </div>
                 ))}

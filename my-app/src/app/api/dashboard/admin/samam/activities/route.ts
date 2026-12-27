@@ -6,6 +6,7 @@ import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/jwt';
 import { safeMessage } from '@/lib/apiSecurity';
 import { ensureActivitySchema } from '@/lib/dbMigrate';
+import { ACTIVITY_LEVEL_ERROR, normalizeActivityLevel } from '@/lib/samamLevels';
 
 import { getLeadClubIds } from '@/lib/leadScope';
 
@@ -101,7 +102,7 @@ export async function GET(request: Request) {
         const [rows] = await pool.execute(`
             SELECT id, code, title, description, domain, category,
                    sdc_credits as points, max_seats as max_participants, status,
-                   difficulty, activity_pack, faculty_name, sdgs, hours,
+                   samam_level, difficulty, activity_pack, faculty_name, sdgs, hours,
                    activity_date, start_time, end_time, venue, registration_open,
                    approval_status, rejection_note,
                    created_at, poster_url,
@@ -129,13 +130,18 @@ export async function POST(request: Request) {
         const body = await request.json();
         const {
             code, title, description, domain, category, points, max_participants, status,
-            difficulty, activity_pack, faculty_name, sdgs, hours,
+            activity_pack, faculty_name, sdgs, hours,
             purpose, learning_outcomes, competencies, graduate_attributes, resources, assignments, timeline,
             activity_date, start_time, end_time, venue, registration_open, visibility
         } = body;
 
         if (!title || !domain || !points || !code) {
             return NextResponse.json({ message: 'Code, title, domain and points are required' }, { status: 400 });
+        }
+
+        const samamLevel = normalizeActivityLevel(body.samam_level);
+        if (!samamLevel) {
+            return NextResponse.json({ field: 'samam_level', message: ACTIVITY_LEVEL_ERROR }, { status: 400 });
         }
 
         if (user.role === 'council') {
@@ -157,14 +163,14 @@ export async function POST(request: Request) {
         const [result] = await pool.execute(`
             INSERT INTO activity_catalogue
             (code, title, description, domain, category, sdc_credits, max_seats, status,
-             difficulty, activity_pack, faculty_name, sdgs, hours,
+             samam_level, activity_pack, faculty_name, sdgs, hours,
              purpose, outcomes, competencies, ga, resources, assignments, timeline,
              activity_date, start_time, end_time, venue, registration_open, visibility,
              created_by, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
         `, [
             code, title, description || '', domain, category || 'event', points, max_participants || null, status || 'upcoming',
-            difficulty || 'Beginner', activity_pack || null, faculty_name || null,
+            samamLevel, activity_pack || null, faculty_name || null,
             safeJson(sdgs), hours || 0.0,
             purpose || null, safeJson(learning_outcomes), safeJson(competencies), safeJson(graduate_attributes),
             safeJson(resources), safeJson(assignments), safeJson(timeline),

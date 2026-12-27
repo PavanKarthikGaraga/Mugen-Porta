@@ -380,7 +380,7 @@ export default function StudentManager({
                   {selectedStudent.username} • {selectedStudent.branch}
                 </p>
               </div>
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => {
                   setSelectedStudent(null);

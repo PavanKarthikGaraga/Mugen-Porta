@@ -339,7 +339,7 @@ export default function CouncilStudentsPage() {
                         <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between">
                             <span className="text-xs text-gray-500">Page {pagination.page} of {pagination.pages} ({pagination.total} total)</span>
                             <div className="flex gap-2">
-                                <button onClick={() => fetchStudents(pagination.page - 1)} disabled={pagination.page <= 1 || loading} className="p-1.5 rounded border border-gray-200 disabled:opacity-40 hover:bg-gray-50">
+                                <button aria-label="Previous page" onClick={() => fetchStudents(pagination.page - 1)} disabled={pagination.page <= 1 || loading} className="p-1.5 rounded border border-gray-200 disabled:opacity-40 hover:bg-gray-50">
                                     <FiChevronLeft size={14} />
                                 </button>
                                 <button onClick={() => fetchStudents(pagination.page + 1)} disabled={pagination.page >= pagination.pages || loading} className="p-1.5 rounded border border-gray-200 disabled:opacity-40 hover:bg-gray-50">
@@ -357,7 +357,7 @@ export default function CouncilStudentsPage() {
                     <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col">
                         <div className="p-5 border-b border-gray-100 flex justify-between items-center">
                             <h3 className="text-lg font-bold text-gray-900">Student Details</h3>
-                            <button onClick={() => setSelectedStudent(null)} className="text-gray-400 hover:text-gray-600">
+                            <button aria-label="Close" onClick={() => setSelectedStudent(null)} className="text-gray-400 hover:text-gray-600">
                                 <FiX size={20} />
                             </button>
                         </div>

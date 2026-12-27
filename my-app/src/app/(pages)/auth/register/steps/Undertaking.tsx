@@ -1,4 +1,4 @@
-export default function Undertaking({ formData, updateFormData }) {
+export default function Undertaking({ formData, updateFormData, errors }) {
     const handleCheckboxChange = (field) => {
         updateFormData({
             [field]: !formData[field]
@@ -6,10 +6,9 @@ export default function Undertaking({ formData, updateFormData }) {
     };
 
     return (
-        <div className="p-6 md:p-8  max-w-none">
-            <h2 className="text-2xl font-bold mb-6 text-center">Undertaking</h2>
+        <div>
             
-            <div className="bg-gray-50 p-6 rounded-lg border mb-6">
+            <div className="mb-6 rounded-xl bg-gray-50 p-4 sm:p-6">
                 <h3 className="text-lg font-semibold mb-4 text-gray-800">Declaration of Understanding and Commitment</h3>
                 
                 <div className="space-y-4 text-gray-700 leading-relaxed text-sm">
@@ -27,36 +26,28 @@ export default function Undertaking({ formData, updateFormData }) {
                 </div>
             </div>
 
-            <div className="space-y-4 border-t border-gray-200 pt-6">
-                <div className="flex items-start space-x-3">
+            <div id="field-agreedToTerms">
+                <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors has-[:checked]:border-brand has-[:checked]:bg-brand-soft ${errors.agreedToTerms ? "border-red-500" : "border-gray-200 hover:border-gray-300"}`}>
                     <input
                         type="checkbox"
-                        id="agreedToTerms"
+                        id="input-agreedToTerms"
                         checked={formData.agreedToTerms || false}
                         onChange={() => handleCheckboxChange('agreedToTerms')}
-                        className="mt-1 w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        aria-invalid={errors.agreedToTerms ? true : undefined}
+                        aria-describedby={errors.agreedToTerms ? "input-agreedToTerms-error" : undefined}
+                        className="mt-0.5 h-5 w-5 shrink-0"
                     />
-                    <label htmlFor="agreedToTerms" className="text-gray-700 leading-relaxed text-sm">
+                    <span className="text-sm leading-relaxed text-gray-700">
                         <span className="font-semibold">I agree to all the terms, conditions, rules, and project commitments</span> mentioned above 
                         and understand that violation of any terms may result in penalties or termination from the SAC program. I commit to completing 
                         my selected projects with originality and dedication within the specified timeline.
-                    </label>
-                </div>
+                    </span>
+                </label>
+                {errors.agreedToTerms && <p id="input-agreedToTerms-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">{errors.agreedToTerms}</p>}
             </div>
-
-            {!formData.agreedToTerms && (
-                <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mt-4">
-                    <p className="text-sm">
-                        <strong>Note:</strong> You must agree to all terms, conditions, and commitments to proceed with your SAC registration.
-                    </p>
-                </div>
-            )}
-
-            <div className="mt-6 text-center bg-blue-50 p-4 rounded-lg border border-blue-200">
-                <p className="text-blue-800 text-sm">
-                    By clicking &ldquo;Proceed,&rdquo; I confirm my acceptance of this undertaking and my commitment to the KL University Student Activity Center.
-                </p>
-            </div>
+            <p className="mt-4 text-sm text-gray-500">
+                By clicking &ldquo;Next,&rdquo; I confirm my acceptance of this undertaking and my commitment to the KL University Student Activity Center.
+            </p>
         </div>
     );
 }

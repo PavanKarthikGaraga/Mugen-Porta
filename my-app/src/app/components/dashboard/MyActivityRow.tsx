@@ -67,9 +67,9 @@ export default function MyActivityRow({ activity, tabKey }: any) {
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                <span className="text-[10px] font-mono text-gray-400">{activity?.code}</span>
+                <span className="text-[11px] font-mono text-gray-400">{activity?.code}</span>
                 <span
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
+                  className="text-[11px] font-bold px-1.5 py-0.5 rounded-md"
                   style={{ color: domain.color, backgroundColor: domain.bg }}
                 >
                   {domainCode}
@@ -79,7 +79,7 @@ export default function MyActivityRow({ activity, tabKey }: any) {
                 {activity?.name}
               </h4>
               {activity?.category && (
-                <p className="text-[10px] text-gray-400 mt-0.5 truncate">{activity.category}</p>
+                <p className="text-[11px] text-gray-400 mt-0.5 truncate">{activity.category}</p>
               )}
               {hasSchedule && (
                 <div className="flex items-center gap-3 mt-1.5 flex-wrap text-[11px] text-gray-500">
@@ -90,7 +90,7 @@ export default function MyActivityRow({ activity, tabKey }: any) {
               )}
             </div>
 
-            <span className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border flex-shrink-0 flex items-center gap-1.5 ${config.cls}`}>
+            <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border flex-shrink-0 flex items-center gap-1.5 ${config.cls}`}>
               <span className={`w-1.5 h-1.5 rounded-full ${config.dot}`} />
               {config.label}
             </span>
@@ -119,7 +119,7 @@ export default function MyActivityRow({ activity, tabKey }: any) {
           {/* Assignment progress dots */}
           {totalAssignments > 0 && (
             <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-              <span className="text-[10px] font-medium text-gray-500">
+              <span className="text-[11px] font-medium text-gray-500">
                 {submittedCount}/{totalAssignments} tasks
               </span>
               <div className="flex gap-1">
@@ -134,7 +134,7 @@ export default function MyActivityRow({ activity, tabKey }: any) {
                 ))}
               </div>
               {submittedCount === totalAssignments && totalAssignments > 0 && (
-                <span className="text-[10px] font-semibold text-emerald-600 flex items-center gap-0.5">
+                <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-0.5">
                   <FiCheckCircle size={9} /> All done
                 </span>
               )}
@@ -144,7 +144,7 @@ export default function MyActivityRow({ activity, tabKey }: any) {
           {/* Faculty feedback */}
           {activity?.facultyFeedback && (
             <div className="mt-2.5 px-3 py-2 bg-blue-50 border border-blue-100 rounded-xl">
-              <p className="text-[10px] font-bold text-blue-600 mb-0.5">Faculty Feedback</p>
+              <p className="text-[11px] font-bold text-blue-600 mb-0.5">Faculty Feedback</p>
               <p className="text-xs text-blue-800 line-clamp-2 leading-relaxed">
                 {activity.facultyFeedback}
               </p>
@@ -155,12 +155,12 @@ export default function MyActivityRow({ activity, tabKey }: any) {
           {(activity?.badgeEarned || activity?.certificateReady) && (
             <div className="flex gap-2 mt-2.5 flex-wrap">
               {activity?.badgeEarned && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
                   <FiAward size={10} /> {activity.badge || "Badge Earned"}
                 </span>
               )}
               {activity?.certificateReady && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <FiCheckCircle size={10} /> Certificate Ready
                 </span>
               )}

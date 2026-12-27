@@ -215,7 +215,7 @@ export default function AnalyticsPage() {
               />
               <div className="absolute inset-0 m-auto w-32 h-32 bg-white dark:bg-zinc-900 rounded-full shadow-lg flex flex-col items-center justify-center">
                 <span className="text-2xl font-black text-gray-900 dark:text-white">{totalPoints}</span>
-                <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Total Pts</span>
+                <span className="text-[11px] uppercase font-bold text-gray-400 tracking-wider">Total Pts</span>
               </div>
             </div>
           </div>
@@ -253,7 +253,7 @@ export default function AnalyticsPage() {
                   <span className="text-2xl">{cat.icon}</span>
                   <div>
                     <h3 className="font-bold text-gray-900 dark:text-white text-sm">{cat.title}</h3>
-                    <p className="text-[10px] text-gray-500 uppercase tracking-wider">{cat.competencies?.length || 0} skills</p>
+                    <p className="text-[11px] text-gray-500 uppercase tracking-wider">{cat.competencies?.length || 0} skills</p>
                   </div>
                 </div>
                 <div className="space-y-4 mt-4">

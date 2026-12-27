@@ -208,7 +208,7 @@ export default function CareerPage() {
                 <div key={c.id} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border bg-gray-50 border-gray-100">
                   <span className="text-sm">{c.icon}</span>
                   <span className="text-xs font-bold text-gray-700">{c.avg}%</span>
-                  <span className="text-[10px] text-gray-500">{c.title}</span>
+                  <span className="text-[11px] text-gray-500">{c.title}</span>
                 </div>
               ))}
             </div>
@@ -220,7 +220,7 @@ export default function CareerPage() {
                     <div className="flex items-center justify-between mb-1">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-xs font-medium text-gray-800 truncate">{comp.name}</span>
-                        <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0 ${lc.bg}`} style={{ color: lc.color }}>
+                        <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full flex-shrink-0 ${lc.bg}`} style={{ color: lc.color }}>
                           {comp.level}
                         </span>
                       </div>
@@ -283,17 +283,17 @@ export default function CareerPage() {
           <>
             <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
               {rolesGeneratedAt && (
-                <p className="text-[10px] text-gray-400">
+                <p className="text-[11px] text-gray-400">
                   Generated {new Date(rolesGeneratedAt).toLocaleString()}
                 </p>
               )}
               {!canRerunAnalysis && (
-                <p className="text-[10px] text-amber-600 flex items-center gap-1">
+                <p className="text-[11px] text-amber-600 flex items-center gap-1">
                   <FiLock size={10} /> Attain/gain more competencies or skills to use the analysis again
                 </p>
               )}
               {hasCachedButStale && (
-                <p className="text-[10px] text-emerald-600 flex items-center gap-1">
+                <p className="text-[11px] text-emerald-600 flex items-center gap-1">
                   <Sparkles size={10} /> New competencies detected — update your analysis
                 </p>
               )}
@@ -307,7 +307,7 @@ export default function CareerPage() {
                     </RingProgress>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-gray-900">{r.role}</p>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 inline-block mt-1">
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 inline-block mt-1">
                         {r.domain}
                       </span>
                     </div>
@@ -315,20 +315,20 @@ export default function CareerPage() {
                   <p className="text-xs text-gray-600 leading-relaxed mt-3">{r.rationale}</p>
                   {r.keyStrengths.length > 0 && (
                     <div className="mt-3">
-                      <p className="text-[10px] font-semibold text-emerald-700 uppercase tracking-wide mb-1">Key Strengths</p>
+                      <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wide mb-1">Key Strengths</p>
                       <div className="flex flex-wrap gap-1">
                         {r.keyStrengths.map((s, si) => (
-                          <span key={si} className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">{s}</span>
+                          <span key={si} className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">{s}</span>
                         ))}
                       </div>
                     </div>
                   )}
                   {r.growthAreas.length > 0 && (
                     <div className="mt-2">
-                      <p className="text-[10px] font-semibold text-amber-700 uppercase tracking-wide mb-1">Growth Areas</p>
+                      <p className="text-[11px] font-semibold text-amber-700 uppercase tracking-wide mb-1">Growth Areas</p>
                       <div className="flex flex-wrap gap-1">
                         {r.growthAreas.map((s, si) => (
-                          <span key={si} className="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100">{s}</span>
+                          <span key={si} className="text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100">{s}</span>
                         ))}
                       </div>
                     </div>
@@ -376,7 +376,7 @@ export default function CareerPage() {
         ) : fitAnalysis ? (
           <div className="space-y-5">
             {fitFromCache && (
-              <p className="text-[10px] text-gray-400 flex items-center gap-1">
+              <p className="text-[11px] text-gray-400 flex items-center gap-1">
                 <FiClock size={10} /> Showing saved analysis for this role — gain new competencies to refresh it
               </p>
             )}
@@ -385,13 +385,13 @@ export default function CareerPage() {
               <div className="flex-1 text-center sm:text-left">
                 <div className="flex items-center gap-2 justify-center sm:justify-start flex-wrap">
                   <p className="text-base font-bold text-gray-900">{fitAnalysis.role}</p>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${(VERDICT_CONFIG[fitAnalysis.verdict] || VERDICT_CONFIG["Developing Fit"]).bg} ${(VERDICT_CONFIG[fitAnalysis.verdict] || VERDICT_CONFIG["Developing Fit"]).text} ${(VERDICT_CONFIG[fitAnalysis.verdict] || VERDICT_CONFIG["Developing Fit"]).border}`}>
+                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${(VERDICT_CONFIG[fitAnalysis.verdict] || VERDICT_CONFIG["Developing Fit"]).bg} ${(VERDICT_CONFIG[fitAnalysis.verdict] || VERDICT_CONFIG["Developing Fit"]).text} ${(VERDICT_CONFIG[fitAnalysis.verdict] || VERDICT_CONFIG["Developing Fit"]).border}`}>
                     {fitAnalysis.verdict}
                   </span>
                 </div>
                 <p className="text-xs text-gray-600 leading-relaxed mt-2">{fitAnalysis.summary}</p>
                 {fitAnalysis.timeframeMonths != null && (
-                  <p className="text-[10px] text-gray-400 flex items-center gap-1 mt-2 justify-center sm:justify-start">
+                  <p className="text-[11px] text-gray-400 flex items-center gap-1 mt-2 justify-center sm:justify-start">
                     <FiClock size={10} /> Estimated ~{fitAnalysis.timeframeMonths} month{fitAnalysis.timeframeMonths === 1 ? "" : "s"} of focused effort to become a strong candidate
                   </p>
                 )}
@@ -436,7 +436,7 @@ export default function CareerPage() {
                   {fitAnalysis.improvementPlan.map((step, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <div
-                        className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0 mt-0.5"
+                        className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold text-white flex-shrink-0 mt-0.5"
                         style={{ backgroundColor: BRAND }}
                       >
                         {i + 1}

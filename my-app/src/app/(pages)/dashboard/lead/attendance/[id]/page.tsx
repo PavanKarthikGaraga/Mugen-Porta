@@ -120,7 +120,7 @@ export default function LeadAttendanceDetailPage({ params }: { params: Promise<{
         <div className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Link href="/dashboard/lead/attendance" className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
+              <Link aria-label="Back" href="/dashboard/lead/attendance" className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
                 <FiArrowLeft size={14} />
               </Link>
               <div>
@@ -157,7 +157,7 @@ export default function LeadAttendanceDetailPage({ params }: { params: Promise<{
               { label: "Verified at",   value: submission.verified_at ? new Date(submission.verified_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—" },
             ].map(({ label, value }) => (
               <div key={label}>
-                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{label}</p>
+                <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">{label}</p>
                 <p className="text-sm font-medium text-gray-800 mt-0.5">{value}</p>
               </div>
             ))}
@@ -203,7 +203,7 @@ export default function LeadAttendanceDetailPage({ params }: { params: Promise<{
             <p className={`text-sm font-semibold ${submission.status === "rejected" ? "text-red-800" : "text-emerald-800"}`}>
               Reviewer Notes
             </p>
-            <p className={`text-xs mt-1 ${submission.status === "rejected" ? "text-red-700" : "text-emerald-700"}`}>"{submission.faculty_notes}"</p>
+            <p className={`text-xs mt-1 ${submission.status === "rejected" ? "text-red-700" : "text-emerald-700"}`}>&ldquo;{submission.faculty_notes}&rdquo;</p>
           </div>
         </div>
       )}
@@ -230,7 +230,7 @@ export default function LeadAttendanceDetailPage({ params }: { params: Promise<{
           <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead>
-              <tr className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider border-b border-gray-100">
+              <tr className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider border-b border-gray-100">
                 <th className="px-5 py-3">#</th>
                 <th className="px-5 py-3">Student Name</th>
                 <th className="px-5 py-3">ID</th>

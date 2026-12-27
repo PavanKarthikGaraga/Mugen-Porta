@@ -226,7 +226,7 @@ function RecordCard({
                 <button
                   onClick={() => onReview(rec.activity_code, "rejected")}
                   disabled={isReviewing}
-                  className="px-3 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg disabled:opacity-50 whitespace-nowrap"
+                  className="px-3 py-2 text-xs font-semibold text-white bg-brand hover:bg-brand-dark rounded-lg disabled:opacity-50 whitespace-nowrap"
                 >
                   {isReviewing ? "Rejecting…" : "Confirm Reject"}
                 </button>
@@ -361,7 +361,7 @@ function GroupedView({
             >
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-semibold text-gray-800">{club}</span>
-                <span className="text-[10px] font-bold text-white px-1.5 py-0.5 rounded" style={{ backgroundColor: domainColor }}>
+                <span className="text-[11px] font-bold text-white px-1.5 py-0.5 rounded" style={{ backgroundColor: domainColor }}>
                   {domain}
                 </span>
                 <span className="text-[11px] text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
@@ -705,7 +705,7 @@ export default function AttendanceRecords({ role }: { role: "admin" | "faculty" 
                     key={d}
                     onClick={() => setDomainFilter(d)}
                     className={`px-2.5 py-1 text-[11px] font-semibold rounded-full transition-colors ${
-                      domainFilter === d ? "bg-gray-800 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      domainFilter === d ? "bg-brand text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                     }`}
                   >
                     {label}
@@ -782,7 +782,7 @@ export default function AttendanceRecords({ role }: { role: "admin" | "faculty" 
                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Badge</p>
                            <p className="text-sm font-bold text-gray-900 line-clamp-1">{previewData.badgeName}</p>
                            {previewData.willGenerateBadge && (
-                               <p className="text-[10px] text-emerald-600 font-semibold mt-0.5 flex items-center gap-1">
+                               <p className="text-[11px] text-emerald-600 font-semibold mt-0.5 flex items-center gap-1">
                                   <FiInfo size={10} /> Auto-generating new badge
                                </p>
                            )}

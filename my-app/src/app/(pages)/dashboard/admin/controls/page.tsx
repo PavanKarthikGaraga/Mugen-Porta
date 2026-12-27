@@ -253,7 +253,7 @@ export default function ControlsPage() {
                         <Button
                             onClick={handleProxyLogin}
                             disabled={proxyLoading}
-                            className="w-full bg-blue-600 hover:bg-blue-700"
+                            className="w-full"
                         >
                             {proxyLoading ? 'Logging in...' : 'Proxy Login'}
                         </Button>
@@ -295,7 +295,7 @@ export default function ControlsPage() {
                         <Button
                             onClick={handleSendTestEmail}
                             disabled={emailLoading}
-                            className="w-full bg-blue-600 hover:bg-blue-700"
+                            className="w-full"
                         >
                             {emailLoading ? 'Sending...' : 'Send Test Email'}
                         </Button>

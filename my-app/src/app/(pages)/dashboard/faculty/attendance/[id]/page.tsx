@@ -183,7 +183,7 @@ export default function FacultyAttendanceDetailPage({ params }: { params: Promis
         <div className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Link href="/dashboard/faculty/attendance" className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
+              <Link aria-label="Back" href="/dashboard/faculty/attendance" className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
                 <FiArrowLeft size={14} />
               </Link>
               <div>
@@ -220,7 +220,7 @@ export default function FacultyAttendanceDetailPage({ params }: { params: Promis
               { label: "Verified at",   value: submission.verified_at ? new Date(submission.verified_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—" },
             ].map(({ label, value }) => (
               <div key={label}>
-                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{label}</p>
+                <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">{label}</p>
                 <p className="text-sm font-medium text-gray-800 mt-0.5">{value}</p>
               </div>
             ))}
@@ -332,7 +332,7 @@ export default function FacultyAttendanceDetailPage({ params }: { params: Promis
           <FiCheckCircle size={20} className="text-emerald-600 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-semibold text-emerald-800">Attendance Verified</p>
-            {submission.faculty_notes && <p className="text-xs text-emerald-700 mt-1">"{submission.faculty_notes}"</p>}
+            {submission.faculty_notes && <p className="text-xs text-emerald-700 mt-1">&ldquo;{submission.faculty_notes}&rdquo;</p>}
             {submission.scanned_copy_url && (
               <a href={submission.scanned_copy_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline">
                 <FiExternalLink size={12} /> View Scanned Copy
@@ -353,7 +353,7 @@ export default function FacultyAttendanceDetailPage({ params }: { params: Promis
           <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-sm">
             <thead>
-              <tr className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider border-b border-gray-100">
+              <tr className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider border-b border-gray-100">
                 <th className="px-5 py-3">#</th>
                 <th className="px-5 py-3">Student Name</th>
                 <th className="px-5 py-3">ID</th>

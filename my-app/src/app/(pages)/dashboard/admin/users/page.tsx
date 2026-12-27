@@ -473,7 +473,7 @@ export default function UsersPage() {
                 </div>
                 <Button
                     onClick={() => setShowModal(true)}
-                    className="bg-red-800 hover:bg-red-900"
+                    className=""
                 >
                     <FiPlus className="h-4 w-4 mr-2" />
                     <span>Add User</span>
@@ -675,7 +675,7 @@ export default function UsersPage() {
                                     : 'Add New User'
                                 }
                             </h3>
-                            <button
+                            <button aria-label="Close"
                                 onClick={resetForm}
                                 className="text-gray-400 hover:text-gray-600 p-1 rounded"
                             >
@@ -830,7 +830,7 @@ export default function UsersPage() {
                                             <button
                                                 type="button"
                                                 onClick={addDomainAssignment}
-                                                className="px-3 py-2 bg-red-800 text-white rounded-md hover:bg-red-900 transition-colors"
+                                                className="px-3 py-2 bg-brand text-white rounded-md hover:bg-brand-dark transition-colors"
                                             >
                                                 <FiPlus className="h-4 w-4" />
                                             </button>
@@ -845,7 +845,7 @@ export default function UsersPage() {
                                                     className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-purple-100 text-purple-800 border border-purple-300"
                                                 >
                                                     {DOMAIN_LABEL[domain] || domain}
-                                                    <button
+                                                    <button aria-label="Remove"
                                                         type="button"
                                                         onClick={() => removeDomainAssignment(domain)}
                                                         className="ml-2 text-purple-600 hover:text-purple-800 transition-colors"
@@ -954,7 +954,7 @@ export default function UsersPage() {
                                         <button
                                             type="button"
                                             onClick={addChildClubAssignment}
-                                            className="px-3 py-2 bg-red-800 text-white rounded-md hover:bg-red-900 transition-colors"
+                                            className="px-3 py-2 bg-brand text-white rounded-md hover:bg-brand-dark transition-colors"
                                         >
                                             <FiPlus className="h-4 w-4" />
                                         </button>
@@ -971,7 +971,7 @@ export default function UsersPage() {
                                                     className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800 border border-blue-300"
                                                 >
                                                     {club?.name || id}
-                                                    <button
+                                                    <button aria-label="Remove"
                                                         type="button"
                                                         onClick={() => removeChildClubAssignment(id)}
                                                         className="ml-2 text-blue-600 hover:text-blue-800 transition-colors"
@@ -1006,7 +1006,7 @@ export default function UsersPage() {
                                         <button
                                             type="button"
                                             onClick={addClubAssignment}
-                                            className="px-3 py-2 bg-red-800 text-white rounded-md hover:bg-red-900 transition-colors"
+                                            className="px-3 py-2 bg-brand text-white rounded-md hover:bg-brand-dark transition-colors"
                                         >
                                             <FiPlus className="h-4 w-4" />
                                         </button>
@@ -1020,7 +1020,7 @@ export default function UsersPage() {
                                                     className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800 border border-blue-300"
                                                 >
                                                     {club ? club.name : clubId}
-                                                    <button
+                                                    <button aria-label="Remove"
                                                         type="button"
                                                         onClick={() => removeClubAssignment(clubId)}
                                                         className="ml-2 text-blue-600 hover:text-blue-800 transition-colors"
@@ -1044,7 +1044,7 @@ export default function UsersPage() {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex items-center space-x-2 px-4 py-2 bg-red-800 text-white rounded-md hover:bg-red-900 transition-colors"
+                                    className="flex items-center space-x-2 px-4 py-2 bg-brand text-white rounded-md hover:bg-brand-dark transition-colors"
                                 >
                                     <FiSave className="h-4 w-4" />
                                     <span>
@@ -1070,7 +1070,7 @@ export default function UsersPage() {
                             <h3 className="text-lg font-medium text-gray-900">
                                 Default Password Generated
                             </h3>
-                            <button
+                            <button aria-label="Close"
                                 onClick={() => setShowPassword(false)}
                                 className="text-gray-400 hover:text-gray-600 p-1 rounded"
                             >
@@ -1099,7 +1099,7 @@ export default function UsersPage() {
                             <div className="flex justify-end mt-4">
                                 <button
                                     onClick={() => setShowPassword(false)}
-                                    className="px-4 py-2 bg-red-800 text-white rounded-md hover:bg-red-900 transition-colors"
+                                    className="px-4 py-2 bg-brand text-white rounded-md hover:bg-brand-dark transition-colors"
                                 >
                                     Got it
                                 </button>

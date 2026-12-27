@@ -7,10 +7,29 @@
  * and any of them may be NULL on activities created before scheduling existed.
  */
 
+/**
+ * YYYY-MM-DD for a DATE column value, or "" if there isn't one.
+ *
+ * mysql2 turns a DATE into midnight in the server's own timezone, so on a
+ * server running in IST "14 Aug" reaches the browser as
+ * "2026-08-13T18:30:00.000Z". Cutting the first ten characters off that gave
+ * the day before, and saving the form then wrote the wrong day back. Reading
+ * it in India time is right for a server in either UTC or IST.
+ */
+export function toISTDateString(value: any): string {
+    if (!value) return '';
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(d);
+}
+
 export function formatActivityDate(value: any): string | null {
-    if (!value) return null;
-    const raw = typeof value === 'string' ? value.slice(0, 10) : value;
-    const d = new Date(typeof raw === 'string' ? `${raw}T00:00:00` : raw);
+    const raw = toISTDateString(value);
+    if (!raw) return null;
+    const d = new Date(`${raw}T00:00:00`);
     if (isNaN(d.getTime())) return null;
     return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }

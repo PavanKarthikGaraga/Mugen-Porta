@@ -215,7 +215,7 @@ export default function ImageCropper({ src, type, onConfirm, onCancel }: Props) 
               Drag to reposition · Scroll or pinch to zoom
             </p>
           </div>
-          <button
+          <button aria-label="Close"
             onClick={onCancel}
             className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 transition-colors"
           >

@@ -1,6 +1,6 @@
 import pool from '@/lib/db';
 import { NextResponse } from 'next/server';
-import { ensureActivityReportsTable, getTableColumns } from '@/lib/dbMigrate';
+import { activityLevelColumn, ensureActivityReportsTable, getTableColumns } from '@/lib/dbMigrate';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -34,6 +34,7 @@ export async function GET() {
     try {
         await ensureActivityReportsTable();
         const columns = await getTableColumns('activity_reports');
+        const levelColumn = await activityLevelColumn('ac');
         const hasPdf = columns.has('report_pdf_url');
 
         const [rows]: any = await pool.execute(`
@@ -43,6 +44,7 @@ export async function GET() {
                 ac.description,
                 ac.domain,
                 ac.category,
+                ${levelColumn},
                 ac.difficulty,
                 ac.sdc_credits,
                 ac.activity_date,
@@ -94,7 +96,10 @@ export async function GET() {
                 description:    r.description,
                 domain:         r.domain,
                 category:       r.category,
-                difficulty:     r.difficulty,
+                // One of the six SAMAM levels; null until one is chosen.
+                level:          r.samam_level ?? null,
+                // Legacy, only for older activities that have no level yet.
+                difficulty:     r.samam_level ? null : r.difficulty ?? null,
                 sdc_credits:    r.sdc_credits,
                 activity_date:  r.activity_date,
                 start_time:     r.start_time,

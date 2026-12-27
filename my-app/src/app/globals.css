@@ -36,6 +36,10 @@ body {
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-soft: var(--brand-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -56,13 +60,17 @@ body {
 
 :root {
   --radius: 0.625rem;
+  /* KL SAC red, rgb(151,0,3). Use `bg-brand` / `text-brand` etc. */
+  --brand: #970003;
+  --brand-dark: #7a0002;
+  --brand-soft: #fdf2f2;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: var(--brand);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -71,9 +79,10 @@ body {
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: var(--brand);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -81,7 +90,7 @@ body {
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
@@ -90,24 +99,28 @@ body {
 }
 
 .dark {
+  --brand: #c8232a;
+  --brand-dark: #a51219;
+  --brand-soft: rgba(220, 38, 38, 0.14);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: var(--brand);
+  --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: #f87171;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -115,7 +128,7 @@ body {
   --chart-5: oklch(0.645 0.246 16.439);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
@@ -134,6 +147,50 @@ body {
 
 button:hover{
   cursor: pointer;
+}
+button:disabled:hover {
+  cursor: not-allowed;
+}
+
+/* Plain checkboxes, radios and sliders use the brand colour too. */
+input[type="checkbox"], input[type="radio"], input[type="range"] {
+  accent-color: var(--brand);
+}
+
+/* Plain dropdowns look the same in every browser. Ones that draw their own
+   arrow already set `appearance-none`. */
+select:not([multiple]):not(.appearance-none) {
+  appearance: none;
+  padding-right: 2rem;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+}
+
+/* Keyboard focus is always visible. Zero specificity, so a component's own
+   focus style still wins. */
+:where(a, button, summary, [role="tab"], [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* iOS zooms the page when a focused field is smaller than 16px. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ═══ Dark theme surface mapping ═══════════════════════════════════════════
@@ -207,6 +264,7 @@ button:hover{
 .dark .bg-purple-50   { background-color: rgba(168, 85, 247, 0.14); }
 .dark .bg-indigo-50   { background-color: rgba(99, 102, 241, 0.14); }
 .dark .bg-orange-50   { background-color: rgba(249, 115, 22, 0.14); }
+.dark .bg-pink-50     { background-color: rgba(236, 72, 153, 0.14); }
 .dark .bg-cyan-50     { background-color: rgba(6, 182, 212, 0.14); }
 .dark .bg-red-50\/40, .dark .bg-red-50\/30 { background-color: rgba(220, 38, 38, 0.10); }
 .dark .hover\:bg-red-50:hover     { background-color: rgba(220, 38, 38, 0.20); }
@@ -222,6 +280,7 @@ button:hover{
 .dark .text-blue-700, .dark .text-blue-800, .dark .text-blue-600      { color: #93c5fd; }
 .dark .text-amber-700, .dark .text-amber-800, .dark .text-amber-600   { color: #fcd34d; }
 .dark .text-purple-700, .dark .text-purple-800                        { color: #d8b4fe; }
+.dark .text-pink-700                                                  { color: #f9a8d4; }
 .dark .text-indigo-700, .dark .text-indigo-600                        { color: #a5b4fc; }
 .dark .text-orange-700, .dark .text-orange-600                        { color: #fdba74; }
 .dark .hover\:text-red-700:hover     { color: #fca5a5; }
@@ -237,6 +296,8 @@ button:hover{
 .dark .border-green-100, .dark .border-green-200     { border-color: rgba(34, 197, 94, 0.35); }
 .dark .border-blue-100, .dark .border-blue-200       { border-color: rgba(59, 130, 246, 0.35); }
 .dark .border-amber-100, .dark .border-amber-200     { border-color: rgba(245, 158, 11, 0.35); }
+.dark .border-purple-200                             { border-color: rgba(168, 85, 247, 0.35); }
+.dark .border-pink-200                               { border-color: rgba(236, 72, 153, 0.35); }
 .dark .border-indigo-200                             { border-color: rgba(99, 102, 241, 0.35); }
 
 /* ── Form controls ── */

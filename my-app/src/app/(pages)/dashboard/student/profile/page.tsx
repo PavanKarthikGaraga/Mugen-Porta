@@ -244,7 +244,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <p className="text-[10px] text-gray-400 leading-relaxed">
+          <p className="text-[11px] text-gray-400 leading-relaxed">
             Name, ID, branch and email come from your official student record. Contact the SAC office if any of these are wrong.
           </p>
         </div>
@@ -273,7 +273,7 @@ export default function ProfilePage() {
                   placeholder="A short introduction — your interests, what you're working towards."
                   className={`${inputClass} resize-none`}
                 />
-                <p className="text-[10px] text-gray-400 text-right">{form.about.length}/1000</p>
+                <p className="text-[11px] text-gray-400 text-right">{form.about.length}/1000</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
@@ -361,7 +361,7 @@ export default function ProfilePage() {
                         className={`${inputClass} pl-9 ${invalid ? "border-red-300 dark:border-red-800" : ""}`}
                       />
                     </div>
-                    {invalid && <p className="text-[10px] text-red-500 mt-1">Enter a full URL starting with https://</p>}
+                    {invalid && <p className="text-[11px] text-red-500 mt-1">Enter a full URL starting with https://</p>}
                   </div>
                 );
               })}

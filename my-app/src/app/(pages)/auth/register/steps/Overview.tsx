@@ -1,9 +1,9 @@
 export default function Overview({ formData, updateFormData }) {
     return (
-        <div className="bg-white p-5 md:p-6 max-w-none">
+        <div>
             {/* Header / Goal */}
             <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold text-red-800 mb-2">AY 2026–27 Goal</h2>
+                <h2 className="text-2xl font-bold text-brand mb-2">AY 2026–27 Goal</h2>
                 <h3 className="text-xl font-semibold text-gray-800 mb-4">Student Achievement Ecosystem</h3>
                 <p className="text-gray-700 text-sm leading-relaxed max-w-3xl mx-auto mb-3">
                     To build a dynamic Student Achievement Ecosystem that empowers every student to discover their potential, develop future-ready competencies, create meaningful outcomes, and achieve excellence through innovation, leadership, entrepreneurship, community engagement, creativity, and lifelong learning.
@@ -29,22 +29,22 @@ export default function Overview({ formData, updateFormData }) {
                             <tbody className="divide-y divide-gray-200">
                                 <tr>
                                     <td className="px-4 py-3 font-semibold">Y23</td>
-                                    <td className="px-4 py-3 text-red-700 font-medium">Inspire</td>
+                                    <td className="px-4 py-3 text-brand font-medium">Inspire</td>
                                     <td className="px-4 py-3 text-gray-600">Become mentors who transfer knowledge, strengthen student communities, and leave a lasting legacy of excellence.</td>
                                 </tr>
                                 <tr>
                                     <td className="px-4 py-3 font-semibold">Y24</td>
-                                    <td className="px-4 py-3 text-red-700 font-medium">Elevate</td>
+                                    <td className="px-4 py-3 text-brand font-medium">Elevate</td>
                                     <td className="px-4 py-3 text-gray-600">Strengthen competencies, pursue excellence, and transform experience into impactful achievements.</td>
                                 </tr>
                                 <tr>
                                     <td className="px-4 py-3 font-semibold">Y25</td>
-                                    <td className="px-4 py-3 text-red-700 font-medium">Ignite</td>
+                                    <td className="px-4 py-3 text-brand font-medium">Ignite</td>
                                     <td className="px-4 py-3 text-gray-600">Convert knowledge into action by solving real-world problems through innovation, entrepreneurship, and community engagement.</td>
                                 </tr>
                                 <tr>
                                     <td className="px-4 py-3 font-semibold">Y26</td>
-                                    <td className="px-4 py-3 text-red-700 font-medium">Discover</td>
+                                    <td className="px-4 py-3 text-brand font-medium">Discover</td>
                                     <td className="px-4 py-3 text-gray-600">Explore interests, identify strengths, develop competencies, and begin the journey toward lifelong achievement.</td>
                                 </tr>
                             </tbody>
@@ -60,25 +60,25 @@ export default function Overview({ formData, updateFormData }) {
                 <div>
                     <h3 className="text-lg font-bold mb-4 text-gray-800 border-b pb-2">Three SAC Pillars</h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
-                            <h4 className="font-bold text-red-800 mb-2">1. Discover & Develop</h4>
-                            <p className="text-sm text-gray-600 mb-3 line-clamp-4 hover:line-clamp-none">
+                        <div className="bg-white p-4 rounded-xl border border-gray-200">
+                            <h4 className="font-bold text-brand mb-2">1. Discover & Develop</h4>
+                            <p className="text-sm text-gray-600 mb-3">
                                 Helping students explore their interests, identify hidden talents, build competencies, and continuously learn through clubs, skill hubs, workshops, cultural activities, sports, and professional development.
                             </p>
                             <div className="text-xs font-semibold text-gray-800 mb-1">Focus Areas:</div>
                             <p className="text-xs text-gray-500">Passion Discovery, Skill Development, Competency Building, Talent Enhancement</p>
                         </div>
-                        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
-                            <h4 className="font-bold text-red-800 mb-2">2. Create & Innovate</h4>
-                            <p className="text-sm text-gray-600 mb-3 line-clamp-4 hover:line-clamp-none">
+                        <div className="bg-white p-4 rounded-xl border border-gray-200">
+                            <h4 className="font-bold text-brand mb-2">2. Create & Innovate</h4>
+                            <p className="text-sm text-gray-600 mb-3">
                                 Providing opportunities to convert ideas into projects, research, products, startups, performances, intellectual property, and technology solutions.
                             </p>
                             <div className="text-xs font-semibold text-gray-800 mb-1">Focus Areas:</div>
                             <p className="text-xs text-gray-500">Innovation, Entrepreneurship, Research, Product Development, Creative Excellence</p>
                         </div>
-                        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
-                            <h4 className="font-bold text-red-800 mb-2">3. Lead & Transform</h4>
-                            <p className="text-sm text-gray-600 mb-3 line-clamp-4 hover:line-clamp-none">
+                        <div className="bg-white p-4 rounded-xl border border-gray-200">
+                            <h4 className="font-bold text-brand mb-2">3. Lead & Transform</h4>
+                            <p className="text-sm text-gray-600 mb-3">
                                 Empowering students to lead teams, mentor peers, create social impact, participate in national missions, and build sustainable communities through service learning and leadership.
                             </p>
                             <div className="text-xs font-semibold text-gray-800 mb-1">Focus Areas:</div>
@@ -88,27 +88,27 @@ export default function Overview({ formData, updateFormData }) {
                 </div>
 
                 {/* Student Achievement Framework */}
-                <div className="bg-blue-50 p-5 rounded-lg border border-blue-100">
-                    <h3 className="text-lg font-bold mb-4 text-blue-900 border-b border-blue-200 pb-2">Student Achievement Framework (Activity Structure)</h3>
+                <div className="rounded-xl border border-gray-200 p-5">
+                    <h3 className="text-lg font-bold mb-4 text-gray-900 border-b border-gray-200 pb-2">Student Achievement Framework (Activity Structure)</h3>
                     <div className="space-y-3">
-                        <div className="flex gap-3">
-                            <div className="font-bold text-blue-800 whitespace-nowrap">Phase 1 — Discover:</div>
+                        <div className="sm:flex sm:gap-3">
+                            <div className="text-sm font-bold text-gray-900 whitespace-nowrap sm:w-40 sm:shrink-0">Phase 1 — Discover:</div>
                             <div className="text-sm text-gray-700">Students identify their interests, strengths, aspirations, and preferred achievement pathway.</div>
                         </div>
-                        <div className="flex gap-3">
-                            <div className="font-bold text-blue-800 whitespace-nowrap">Phase 2 — Learn:</div>
+                        <div className="sm:flex sm:gap-3">
+                            <div className="text-sm font-bold text-gray-900 whitespace-nowrap sm:w-40 sm:shrink-0">Phase 2 — Learn:</div>
                             <div className="text-sm text-gray-700">Acquire knowledge through structured learning, expert sessions, certifications, mentoring, and guided practice.</div>
                         </div>
-                        <div className="flex gap-3">
-                            <div className="font-bold text-blue-800 whitespace-nowrap">Phase 3 — Practice:</div>
+                        <div className="sm:flex sm:gap-3">
+                            <div className="text-sm font-bold text-gray-900 whitespace-nowrap sm:w-40 sm:shrink-0">Phase 3 — Practice:</div>
                             <div className="text-sm text-gray-700">Apply learning through regular participation, team collaboration, hands-on activities, and competency-building exercises.</div>
                         </div>
-                        <div className="flex gap-3">
-                            <div className="font-bold text-blue-800 whitespace-nowrap">Phase 4 — Create:</div>
+                        <div className="sm:flex sm:gap-3">
+                            <div className="text-sm font-bold text-gray-900 whitespace-nowrap sm:w-40 sm:shrink-0">Phase 4 — Create:</div>
                             <div className="text-sm text-gray-700">Develop tangible outcomes such as projects, research, performances, publications, prototypes, events, startups, or community initiatives.</div>
                         </div>
-                        <div className="flex gap-3">
-                            <div className="font-bold text-blue-800 whitespace-nowrap">Phase 5 — Achieve:</div>
+                        <div className="sm:flex sm:gap-3">
+                            <div className="text-sm font-bold text-gray-900 whitespace-nowrap sm:w-40 sm:shrink-0">Phase 5 — Achieve:</div>
                             <div className="text-sm text-gray-700">Outcomes are evaluated based on innovation, quality, relevance, leadership, and measurable impact. Students receive achievement points, competency badges, learning credits, rankings, and institutional recognition.</div>
                         </div>
                     </div>

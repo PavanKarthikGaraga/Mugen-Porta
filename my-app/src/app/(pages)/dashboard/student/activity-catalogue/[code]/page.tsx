@@ -11,9 +11,10 @@ import {
 } from "react-icons/fi";
 import { toast } from "sonner";
 import { DOMAINS, SDG_MAP } from "@/app/Data/activities-mock";
-import { formatActivityDate, formatTimeRange } from "@/lib/formatSchedule";
+import { formatActivityDate, formatTimeRange, toISTDateString } from "@/lib/formatSchedule";
 import ProgressCard from "@/app/components/dashboard/ProgressCard";
 import EnrollModal from "@/app/components/dashboard/EnrollModal";
+import { LevelBadge } from "@/components/ui/level-badge";
 
 const BRAND = "rgb(151,0,3)";
 
@@ -25,12 +26,6 @@ const TABS = [
   { id: "discussion",  label: "Discussion",  icon: FiMessageSquare },
   { id: "reflection",  label: "Reflection",  icon: FiEdit3 },
 ];
-
-const DIFFICULTY_COLOR = {
-  Beginner:     { bg: "#ECFDF5", color: "#059669" },
-  Intermediate: { bg: "#FFFBEB", color: "#D97706" },
-  Advanced:     { bg: "#FEF2F2", color: "#DC2626" },
-};
 
 function Section({ title, children }: { title: string, children: React.ReactNode }) {
   return (
@@ -271,7 +266,6 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
   if (!activity) return notFound();
 
   const domain = DOMAINS[activity.domain] || DOMAINS.TEC;
-  const diff   = DIFFICULTY_COLOR[activity.difficulty] || DIFFICULTY_COLOR.Beginner;
   const currentEnrolled = enrolledCount || activity.enrolledCount || 0;
   const maxSeats = activity.maxEnrollment || activity.max_seats || 0;
   const scheduleDate = formatActivityDate(activity.activity_date);
@@ -284,7 +278,7 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
   // opens the page, so don't offer "Enroll Now" (the API refuses it too).
   const isPast = (() => {
     if (!activity.activity_date) return false;
-    const d = new Date(String(activity.activity_date).slice(0, 10) + "T00:00:00");
+    const d = new Date(toISTDateString(activity.activity_date) + "T00:00:00");
     if (isNaN(d.getTime())) return false;
     const today = new Date(); today.setHours(0, 0, 0, 0);
     return d.getTime() < today.getTime();
@@ -317,13 +311,11 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
 
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap gap-1.5 mb-2">
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: domain.bg, color: domain.color }}>
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: domain.bg, color: domain.color }}>
                   {domain.name}
                 </span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: diff.bg, color: diff.color }}>
-                  {activity.difficulty}
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                <LevelBadge activity={activity} />
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
                   {activity.code}
                 </span>
               </div>
@@ -447,7 +439,7 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
                 <ul className="space-y-2">
                   {activity.outcomes.map((o, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
-                      <span className="mt-0.5 flex-shrink-0 w-4 h-4 rounded-full text-white text-[9px] flex items-center justify-center font-bold" style={{ backgroundColor: BRAND }}>
+                      <span className="mt-0.5 flex-shrink-0 w-4 h-4 rounded-full text-white text-[11px] flex items-center justify-center font-bold" style={{ backgroundColor: BRAND }}>
                         {i + 1}
                       </span>
                       {o}
@@ -469,7 +461,7 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
                             {i + 1}
                           </div>
                           <div className="flex-1 min-w-0 pt-0.5">
-                            {timeText && <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">{timeText}</p>}
+                            {timeText && <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">{timeText}</p>}
                             <p className="text-sm text-gray-700 leading-relaxed font-medium">{topicText}</p>
                           </div>
                         </li>
@@ -762,7 +754,7 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
                     <div>
                       <div className="flex items-center gap-2 mb-0.5">
                         <p className="text-xs font-semibold text-gray-900">{msg.user}</p>
-                        <p className="text-[10px] text-gray-400">{msg.time}</p>
+                        <p className="text-[11px] text-gray-400">{msg.time}</p>
                       </div>
                       <p className="text-xs text-gray-700 leading-relaxed">{msg.message}</p>
                     </div>

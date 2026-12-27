@@ -19,6 +19,12 @@ export async function ensureActivitySchema() {
     await addColumnIfMissing('activity_catalogue', 'submitted_by', 'VARCHAR(100) DEFAULT NULL');
     await addColumnIfMissing('activity_catalogue', 'rejection_note', 'TEXT DEFAULT NULL');
 
+    // One of the six SAMAM levels (see ACTIVITY_LEVELS in samamLevels.ts).
+    // Deliberately nullable with no default: activities created before this
+    // existed keep their old `difficulty` and show as "level not set" until
+    // someone picks one.
+    await addColumnIfMissing('activity_catalogue', 'samam_level', 'VARCHAR(20) DEFAULT NULL');
+
     // Scheduling + venue, shown to students in the catalogue and My Activities.
     await addColumnIfMissing('activity_catalogue', 'activity_date', 'DATE DEFAULT NULL');
     await addColumnIfMissing('activity_catalogue', 'start_time', 'TIME DEFAULT NULL');
@@ -70,7 +76,22 @@ export async function ensureActivitySchema() {
         await pool.query(`ALTER TABLE students MODIFY COLUMN username VARCHAR(20) NOT NULL`);
     } catch (e: any) {}
 
+    bustTableColumnCache('activity_catalogue');
     _done = true;
+}
+
+/**
+ * SELECT expression for an activity's level. Read-only feeds use this so they
+ * keep working on a database where the column couldn't be added yet.
+ */
+export async function activityLevelColumn(alias = ''): Promise<string> {
+    try {
+        await ensureActivitySchema();
+    } catch (e) {
+        console.error('Activity schema migration failed (continuing):', e);
+    }
+    const columns = await getTableColumns('activity_catalogue');
+    return columns.has('samam_level') ? `${alias ? `${alias}.` : ''}samam_level` : 'NULL AS samam_level';
 }
 
 let _notificationsDone = false;

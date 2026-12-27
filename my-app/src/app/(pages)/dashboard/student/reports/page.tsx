@@ -323,9 +323,9 @@ export default function StudentReports() {
 
 
             {/* Main Layout */}
-            <div className="flex gap-6 ">
+            <div className="flex flex-col gap-6 lg:flex-row">
                 {/* Sidebar - Left */}
-                <Card className="w-80 flex-shrink-0 h-full">
+                <Card className="h-full w-full lg:w-80 lg:shrink-0">
                     <CardHeader>
                         <CardTitle>All Days</CardTitle>
                     </CardHeader>
@@ -365,7 +365,7 @@ export default function StudentReports() {
                 </Card>
 
                 {/* Main Content - Right */}
-                <Card className="flex-1 h-full">
+                <Card className="h-full min-w-0 flex-1">
                     <CardContent className="p-6">
                         {selectedData && (
                             <div>

@@ -539,7 +539,7 @@ export default function SDGsMapper({ role }: { role: "admin" | "analytics" }) {
                     ) : (
                         <div className="bg-white h-full rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
                             <div className="p-5 border-b border-gray-100 text-white relative overflow-hidden" style={{ backgroundColor: SDG_COLORS[selectedSDG]?.bg || '#374151' }}>
-                                <button 
+                                <button aria-label="Close"
                                     onClick={() => setSelectedSDG(null)}
                                     className="absolute top-4 right-4 text-white/70 hover:text-white bg-black/10 hover:bg-black/20 p-1.5 rounded-full backdrop-blur-sm transition-all"
                                 >
@@ -566,15 +566,15 @@ export default function SDGsMapper({ role }: { role: "admin" | "analytics" }) {
                                         <div key={act.code} className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
                                             <div className="flex justify-between items-start mb-2 gap-2">
                                                 <h4 className="text-sm font-bold text-gray-900 line-clamp-2">{act.title}</h4>
-                                                <span className="text-[10px] font-mono font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded flex-shrink-0">
+                                                <span className="text-[11px] font-mono font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded flex-shrink-0">
                                                     {act.code}
                                                 </span>
                                             </div>
                                             <div className="flex flex-wrap gap-1.5 mb-3">
-                                                <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-700 bg-purple-50 border border-purple-100 px-2 py-0.5 rounded-full">
+                                                <span className="text-[11px] font-semibold uppercase tracking-wider text-purple-700 bg-purple-50 border border-purple-100 px-2 py-0.5 rounded-full">
                                                     {act.domain}
                                                 </span>
-                                                <span className="text-[10px] font-semibold uppercase tracking-wider text-orange-700 bg-orange-50 border border-orange-100 px-2 py-0.5 rounded-full">
+                                                <span className="text-[11px] font-semibold uppercase tracking-wider text-orange-700 bg-orange-50 border border-orange-100 px-2 py-0.5 rounded-full">
                                                     {act.category}
                                                 </span>
                                             </div>
@@ -600,11 +600,11 @@ export default function SDGsMapper({ role }: { role: "admin" | "analytics" }) {
 
                                             <div className="flex items-center justify-between mb-3 bg-gray-50 rounded-lg p-2 border border-gray-100">
                                                 <div className="flex flex-col items-center flex-1 border-r border-gray-200 last:border-0">
-                                                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-0.5">Enrolled</span>
+                                                    <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-0.5">Enrolled</span>
                                                     <span className="text-sm font-black text-gray-900">{act.total_enrolled || 0}</span>
                                                 </div>
                                                 <div className="flex flex-col items-center flex-1">
-                                                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-0.5">Present</span>
+                                                    <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-0.5">Present</span>
                                                     <span className="text-sm font-black text-emerald-600">{act.students_present || 0}</span>
                                                 </div>
                                             </div>

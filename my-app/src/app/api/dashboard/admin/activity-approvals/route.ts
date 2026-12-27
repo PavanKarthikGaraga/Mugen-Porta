@@ -12,7 +12,7 @@ export async function GET() {
         await ensureActivitySchema();
         const [rows]: any = await pool.execute(`
             SELECT ac.id, ac.code, ac.title, ac.description, ac.domain, ac.category,
-                   ac.sdc_credits, ac.max_seats, ac.difficulty, ac.submitted_by,
+                   ac.sdc_credits, ac.max_seats, ac.samam_level, ac.difficulty, ac.submitted_by,
                    ac.rejection_note, ac.approval_status, ac.created_at,
                    l.name as lead_name,
                    c.name as club_name

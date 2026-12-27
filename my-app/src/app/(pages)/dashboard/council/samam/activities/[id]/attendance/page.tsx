@@ -123,7 +123,7 @@ export default function ActivityAttendancePage({ params }: { params: Promise<{ i
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       <div className="flex justify-between items-center bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
         <div className="flex items-center gap-4">
-          <Link href="/dashboard/council/samam/activities" className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
+          <Link aria-label="Back" href="/dashboard/council/samam/activities" className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
             <FiArrowLeft />
           </Link>
           <div>
@@ -175,7 +175,7 @@ export default function ActivityAttendancePage({ params }: { params: Promise<{ i
                   <button onClick={() => setVerifyMode(false)} className="px-4 py-2 text-sm text-gray-600 bg-white border rounded hover:bg-gray-50">
                     Back to All
                   </button>
-                  <button onClick={handleSave} disabled={saving} className="px-4 py-2 text-sm text-white bg-red-700 rounded hover:bg-red-800 flex items-center gap-2">
+                  <button onClick={handleSave} disabled={saving} className="px-4 py-2 text-sm text-white bg-brand rounded hover:bg-brand-dark flex items-center gap-2">
                     {saving ? "Saving..." : <><FiSave /> Save Final Attendance</>}
                   </button>
                 </>

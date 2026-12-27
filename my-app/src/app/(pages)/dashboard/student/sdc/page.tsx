@@ -133,7 +133,7 @@ export default function SDCPage() {
                   <span className="text-xs font-semibold text-gray-800">{y.year}</span>
                   <span className="text-xs font-bold" style={{ color: BRAND }}>{y.total} pts</span>
                 </div>
-                <div className="grid grid-cols-2 gap-1 text-[10px] text-gray-500">
+                <div className="grid grid-cols-2 gap-1 text-[11px] text-gray-500">
                   {y.sem1 !== undefined && <span className="bg-gray-50 rounded px-2 py-0.5">Sem 1: {y.sem1}</span>}
                   {y.sem2 !== null && y.sem2 !== undefined ? <span className="bg-gray-50 rounded px-2 py-0.5">Sem 2: {y.sem2}</span>
                     : <span className="bg-gray-50 rounded px-2 py-0.5 text-gray-300">Sem 2: ongoing</span>}
@@ -201,7 +201,7 @@ export default function SDCPage() {
               <thead>
                 <tr className="border-b border-gray-100">
                   {["Date","Activity","Domain","Type","Points"].map((h) => (
-                    <th key={h} className="py-2 px-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                    <th key={h} className="py-2 px-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                       {h}
                     </th>
                   ))}
@@ -213,7 +213,7 @@ export default function SDCPage() {
                     <td className="py-2.5 px-3 text-gray-400 whitespace-nowrap">{row.date}</td>
                     <td className="py-2.5 px-3 text-gray-800 font-medium">{row.activity}</td>
                     <td className="py-2.5 px-3">
-                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">{row.domain}</span>
+                      <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">{row.domain}</span>
                     </td>
                     <td className="py-2.5 px-3 text-gray-500">{row.type}</td>
                     <td className="py-2.5 px-3">

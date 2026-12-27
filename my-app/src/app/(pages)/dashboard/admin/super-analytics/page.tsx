@@ -171,7 +171,7 @@ export default function SuperAnalyticsDashboard() {
                 <div className="p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                     <div>
                         <div className="flex items-center gap-4 mb-3">
-                            <Link href="/dashboard/admin" className="p-2.5 bg-gray-50 rounded-full hover:bg-gray-100 transition-colors text-gray-500 hover:text-gray-900 border border-gray-200 shadow-sm">
+                            <Link aria-label="Back" href="/dashboard/admin" className="p-2.5 bg-gray-50 rounded-full hover:bg-gray-100 transition-colors text-gray-500 hover:text-gray-900 border border-gray-200 shadow-sm">
                                 <FiArrowLeft />
                             </Link>
                             <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">Super Analytics</h1>

@@ -58,7 +58,7 @@ function Skeleton() {
 function DataCount({ label, items }: { label: string; items: any[] }) {
   if (!items || items.length === 0) return null;
   return (
-    <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-medium">
+    <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-medium">
       {items.length} {label}
     </span>
   );
@@ -254,10 +254,10 @@ export default function PassportApprovals({ role }: { role: "admin" | "faculty" 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-semibold text-gray-900">{req.student_name || req.username}</span>
-                        <span className="text-[10px] font-mono text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">{req.username}</span>
+                        <span className="text-[11px] font-mono text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">{req.username}</span>
                         {meta && (
                           <span
-                            className="text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"
+                            className="text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"
                             style={{ backgroundColor: meta.bg, color: meta.color }}
                           >
                             {meta.icon} {meta.label}
@@ -307,13 +307,13 @@ export default function PassportApprovals({ role }: { role: "admin" | "faculty" 
               <div className="flex items-center gap-2">
                 {STATUS_META[selectedReq.status] && (
                   <span
-                    className="text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1"
+                    className="text-[11px] font-bold px-2 py-1 rounded-full flex items-center gap-1"
                     style={{ backgroundColor: STATUS_META[selectedReq.status].bg, color: STATUS_META[selectedReq.status].color }}
                   >
                     {STATUS_META[selectedReq.status].icon} {STATUS_META[selectedReq.status].label}
                   </span>
                 )}
-                <button onClick={() => setSelectedReq(null)} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
+                <button aria-label="Close" onClick={() => setSelectedReq(null)} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                   <FiX size={16} />
                 </button>
               </div>
@@ -392,9 +392,9 @@ export default function PassportApprovals({ role }: { role: "admin" | "faculty" 
                       {passportData.projects.map((p: any, i: number) => (
                         <div key={i} className="text-xs text-gray-700 border-l-2 border-gray-200 pl-3 mb-2">
                           <p className="font-semibold">{p.title || p.name}</p>
-                          {p.tech_stack && <p className="text-[10px] text-blue-600 mt-0.5">{p.tech_stack}</p>}
-                          {p.description && <p className="text-gray-500 text-[10px] mt-0.5">{p.description}</p>}
-                          {p.github_url && <p className="text-[10px] text-blue-500 mt-0.5 break-all">{p.github_url}</p>}
+                          {p.tech_stack && <p className="text-[11px] text-blue-600 mt-0.5">{p.tech_stack}</p>}
+                          {p.description && <p className="text-gray-500 text-[11px] mt-0.5">{p.description}</p>}
+                          {p.github_url && <p className="text-[11px] text-blue-500 mt-0.5 break-all">{p.github_url}</p>}
                         </div>
                       ))}
                     </div>
@@ -410,8 +410,8 @@ export default function PassportApprovals({ role }: { role: "admin" | "faculty" 
                       {passportData.internships.map((p: any, i: number) => (
                         <div key={i} className="text-xs text-gray-700 border-l-2 border-gray-200 pl-3 mb-2">
                           <p className="font-semibold">{p.company || p.organization}</p>
-                          {p.role && <p className="text-[10px] text-gray-500">{p.role}{p.duration ? ` · ${p.duration}` : ''}</p>}
-                          {p.description && <p className="text-gray-500 text-[10px] mt-0.5">{p.description}</p>}
+                          {p.role && <p className="text-[11px] text-gray-500">{p.role}{p.duration ? ` · ${p.duration}` : ''}</p>}
+                          {p.description && <p className="text-gray-500 text-[11px] mt-0.5">{p.description}</p>}
                         </div>
                       ))}
                     </div>
@@ -427,8 +427,8 @@ export default function PassportApprovals({ role }: { role: "admin" | "faculty" 
                       {passportData.research.map((p: any, i: number) => (
                         <div key={i} className="text-xs text-gray-700 border-l-2 border-gray-200 pl-3 mb-2">
                           <p className="font-semibold">{p.title}</p>
-                          {p.publication && <p className="text-[10px] text-gray-500">{p.publication}{p.year ? ` · ${p.year}` : ''}</p>}
-                          {p.description && <p className="text-gray-500 text-[10px] mt-0.5">{p.description}</p>}
+                          {p.publication && <p className="text-[11px] text-gray-500">{p.publication}{p.year ? ` · ${p.year}` : ''}</p>}
+                          {p.description && <p className="text-gray-500 text-[11px] mt-0.5">{p.description}</p>}
                         </div>
                       ))}
                     </div>
@@ -444,8 +444,8 @@ export default function PassportApprovals({ role }: { role: "admin" | "faculty" 
                       {passportData.leadership.map((p: any, i: number) => (
                         <div key={i} className="text-xs text-gray-700 border-l-2 border-gray-200 pl-3 mb-2">
                           <p className="font-semibold">{p.title || p.role}</p>
-                          {p.organization && <p className="text-[10px] text-gray-500">{p.organization}{p.duration ? ` · ${p.duration}` : ''}</p>}
-                          {p.description && <p className="text-gray-500 text-[10px] mt-0.5">{p.description}</p>}
+                          {p.organization && <p className="text-[11px] text-gray-500">{p.organization}{p.duration ? ` · ${p.duration}` : ''}</p>}
+                          {p.description && <p className="text-gray-500 text-[11px] mt-0.5">{p.description}</p>}
                         </div>
                       ))}
                     </div>
@@ -461,8 +461,8 @@ export default function PassportApprovals({ role }: { role: "admin" | "faculty" 
                       {passportData.community.map((p: any, i: number) => (
                         <div key={i} className="text-xs text-gray-700 border-l-2 border-gray-200 pl-3 mb-2">
                           <p className="font-semibold">{p.activity || p.title}</p>
-                          {p.organization && <p className="text-[10px] text-gray-500">{p.organization}{p.duration ? ` · ${p.duration}` : ''}</p>}
-                          {p.description && <p className="text-gray-500 text-[10px] mt-0.5">{p.description}</p>}
+                          {p.organization && <p className="text-[11px] text-gray-500">{p.organization}{p.duration ? ` · ${p.duration}` : ''}</p>}
+                          {p.description && <p className="text-gray-500 text-[11px] mt-0.5">{p.description}</p>}
                         </div>
                       ))}
                     </div>
@@ -478,8 +478,8 @@ export default function PassportApprovals({ role }: { role: "admin" | "faculty" 
                       {passportData.achievements.map((p: any, i: number) => (
                         <div key={i} className="text-xs text-gray-700 border-l-2 border-gray-200 pl-3 mb-2">
                           <p className="font-semibold">{p.title || p.name}</p>
-                          {p.issuer && <p className="text-[10px] text-gray-500">{p.issuer}{p.year ? ` · ${p.year}` : ''}</p>}
-                          {p.description && <p className="text-gray-500 text-[10px] mt-0.5">{p.description}</p>}
+                          {p.issuer && <p className="text-[11px] text-gray-500">{p.issuer}{p.year ? ` · ${p.year}` : ''}</p>}
+                          {p.description && <p className="text-gray-500 text-[11px] mt-0.5">{p.description}</p>}
                         </div>
                       ))}
                     </div>

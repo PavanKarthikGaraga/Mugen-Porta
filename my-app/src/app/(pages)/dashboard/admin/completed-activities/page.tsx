@@ -361,7 +361,7 @@ export default function CompletedActivitiesPage() {
             onClick={() => setSelectedDomain("ALL")}
             className={`px-3 py-1.5 text-[12px] font-medium rounded-full border transition-colors ${
               selectedDomain === "ALL"
-                ? "bg-gray-900 text-white border-gray-900"
+                ? "bg-brand text-white border-brand"
                 : "text-gray-600 border-gray-200 hover:bg-gray-50"
             }`}
           >
@@ -371,7 +371,7 @@ export default function CompletedActivitiesPage() {
             onClick={() => setSelectedDomain("ALL_SAC")}
             className={`px-3 py-1.5 text-[12px] font-medium rounded-full border transition-colors ${
               selectedDomain === "ALL_SAC"
-                ? "bg-gray-900 text-white border-gray-900"
+                ? "bg-brand text-white border-brand"
                 : "text-gray-600 border-gray-200 hover:bg-gray-50"
             }`}
           >
@@ -423,13 +423,13 @@ export default function CompletedActivitiesPage() {
         <div className="inline-flex rounded-lg border border-gray-200 overflow-hidden text-[12px] font-medium">
           <button
             onClick={() => setGroupByClub(true)}
-            className={`px-3 py-2 transition-colors ${groupByClub ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50"}`}
+            className={`px-3 py-2 transition-colors ${groupByClub ? "bg-brand text-white" : "text-gray-600 hover:bg-gray-50"}`}
           >
             Group by club
           </button>
           <button
             onClick={() => setGroupByClub(false)}
-            className={`px-3 py-2 border-l border-gray-200 transition-colors ${!groupByClub ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-50"}`}
+            className={`px-3 py-2 border-l border-gray-200 transition-colors ${!groupByClub ? "bg-brand text-white" : "text-gray-600 hover:bg-gray-50"}`}
           >
             Flat list
           </button>

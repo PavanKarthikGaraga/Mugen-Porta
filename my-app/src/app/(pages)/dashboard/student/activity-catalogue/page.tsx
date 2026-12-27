@@ -9,12 +9,15 @@ import {
 import { toast } from "sonner";
 import { DOMAINS } from "@/app/Data/activities-mock";
 import CatalogueCard from "@/app/components/dashboard/CatalogueCard";
+import { ACTIVITY_LEVELS } from "@/lib/samamLevels";
 
 const BRAND = "rgb(151,0,3)";
 const PAGE_SIZE = 24;
+// Older activities whose level hasn't been chosen yet.
+const LEVEL_NOT_SET = "Level not set";
 
 const EMPTY_FILTERS: Record<string, string> = {
-  domain: "", difficulty: "", pack: "", sdg: "", status: "",
+  domain: "", level: "", pack: "", sdg: "", status: "",
 };
 
 const DOMAIN_META: Record<string, { name: string; short: string; Icon: React.ElementType }> = {
@@ -171,7 +174,7 @@ export default function ActivityCataloguePage() {
             && !a.code?.toLowerCase().includes(q)
             && !a.purpose?.toLowerCase().includes(q)) return false;
       if (activeFilters.domain && a.domain !== activeFilters.domain) return false;
-      if (activeFilters.difficulty && a.difficulty !== activeFilters.difficulty) return false;
+      if (activeFilters.level && (a.samam_level || LEVEL_NOT_SET) !== activeFilters.level) return false;
       if (activeFilters.pack && a.category !== activeFilters.pack) return false;
       if (activeFilters.status) {
         const isFull = a.maxEnrollment > 0 && a.enrolledCount >= a.maxEnrollment;
@@ -239,7 +242,7 @@ export default function ActivityCataloguePage() {
               ].map((s) => (
                 <div key={s.label} className="text-right">
                   <p className="text-xl font-bold text-gray-900" style={s.color ? { color: s.color } : {}}>{s.value}</p>
-                  <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">{s.label}</p>
+                  <p className="text-[11px] text-gray-400 uppercase tracking-wider font-semibold">{s.label}</p>
                 </div>
               ))}
             </div>
@@ -264,7 +267,7 @@ export default function ActivityCataloguePage() {
                 className="w-full h-10 pl-9 pr-8 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-gray-400 focus:bg-white transition-all"
               />
               {search && (
-                <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                <button aria-label="Clear search" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                   <FiX size={13} />
                 </button>
               )}
@@ -295,7 +298,7 @@ export default function ActivityCataloguePage() {
               <FiFilter size={13} />
               Filters
               {activeChips.length > 0 && (
-                <span className="w-5 h-5 text-[10px] font-bold flex items-center justify-center rounded-full bg-white" style={{ color: BRAND }}>
+                <span className="w-5 h-5 text-[11px] font-bold flex items-center justify-center rounded-full bg-white" style={{ color: BRAND }}>
                   {activeChips.length}
                 </span>
               )}
@@ -303,6 +306,8 @@ export default function ActivityCataloguePage() {
 
             {/* Saved toggle */}
             <button
+              aria-label="Saved only"
+              aria-pressed={savedOnly}
               onClick={() => { setSavedOnly((s) => !s); setVisible(PAGE_SIZE); }}
               className={`flex items-center gap-1.5 h-10 px-3.5 text-[13px] font-semibold rounded-xl border transition-all ${
                 savedOnly ? "text-white border-transparent shadow-sm" : "bg-gray-50 border-gray-200 text-gray-600 hover:bg-gray-100"
@@ -313,7 +318,7 @@ export default function ActivityCataloguePage() {
               <span className="hidden sm:inline">Saved</span>
               {bookmarks.size > 0 && (
                 <span
-                  className="w-5 h-5 text-[10px] font-bold flex items-center justify-center rounded-full"
+                  className="w-5 h-5 text-[11px] font-bold flex items-center justify-center rounded-full"
                   style={savedOnly ? { backgroundColor: "rgba(255,255,255,0.3)", color: "#fff" } : { backgroundColor: "#FEE2E2", color: BRAND }}
                 >
                   {bookmarks.size}
@@ -385,9 +390,9 @@ export default function ActivityCataloguePage() {
                   placeholder: "All categories",
                 },
                 {
-                  label: "Difficulty", key: "difficulty",
-                  opts: ["Beginner", "Intermediate", "Advanced"].map((d) => ({ value: d, label: d })),
-                  placeholder: "Any difficulty",
+                  label: "Level", key: "level",
+                  opts: (activities.some((a) => !a.samam_level) ? [...ACTIVITY_LEVELS, LEVEL_NOT_SET] : ACTIVITY_LEVELS).map((l) => ({ value: l, label: l })),
+                  placeholder: "Any level",
                 },
                 {
                   label: "Availability", key: "status",
@@ -420,7 +425,7 @@ export default function ActivityCataloguePage() {
                 {activeChips.map(([key, val]) => (
                   <span key={key} className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full text-white" style={{ backgroundColor: BRAND }}>
                     {val}
-                    <button onClick={() => setFilter(key, "")} className="hover:opacity-75 ml-0.5">
+                    <button aria-label="Remove" onClick={() => setFilter(key, "")} className="hover:opacity-75 ml-0.5">
                       <FiX size={9} />
                     </button>
                   </span>
@@ -428,7 +433,7 @@ export default function ActivityCataloguePage() {
                 {savedOnly && (
                   <span className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full text-white" style={{ backgroundColor: BRAND }}>
                     Saved only
-                    <button onClick={() => setSavedOnly(false)} className="hover:opacity-75 ml-0.5"><FiX size={9} /></button>
+                    <button aria-label="Remove" onClick={() => setSavedOnly(false)} className="hover:opacity-75 ml-0.5"><FiX size={9} /></button>
                   </span>
                 )}
                 <button onClick={clearAll} className="text-[11px] font-semibold text-gray-400 hover:text-gray-700 px-1">

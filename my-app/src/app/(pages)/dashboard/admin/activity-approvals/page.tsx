@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { FiCheck, FiX, FiRefreshCw, FiClock, FiCheckCircle, FiAlertCircle, FiTrash2 } from "react-icons/fi";
 import { toast } from "sonner";
+import { LevelBadge } from "@/components/ui/level-badge";
 
 const BRAND = "rgb(151,0,3)";
 
@@ -123,7 +124,7 @@ export default function ActivityApprovalsPage() {
             <Icon size={14} style={{ color }} />
             {label}
             {count > 0 && (
-              <span className="w-5 h-5 text-[10px] font-bold rounded-full text-white flex items-center justify-center" style={{ backgroundColor: color }}>
+              <span className="w-5 h-5 text-[11px] font-bold rounded-full text-white flex items-center justify-center" style={{ backgroundColor: color }}>
                 {count}
               </span>
             )}
@@ -154,6 +155,7 @@ export default function ActivityApprovalsPage() {
                         {STATUS_CFG[activity.approval_status]?.label}
                       </span>
                       <span className="text-[11px] text-gray-400 font-mono">{activity.code}</span>
+                      <LevelBadge activity={activity} staff />
                     </div>
                     <h3 className="text-base font-bold text-gray-900">{activity.title}</h3>
 
@@ -162,7 +164,6 @@ export default function ActivityApprovalsPage() {
                       <span>Domain: <strong>{activity.domain}</strong></span>
                       <span>Category: <strong>{activity.category}</strong></span>
                       <span>Points: <strong>{activity.sdc_credits}</strong></span>
-                      {activity.difficulty && <span>Difficulty: <strong>{activity.difficulty}</strong></span>}
                     </div>
 
                     {/* Submitted by */}
@@ -219,7 +220,7 @@ export default function ActivityApprovalsPage() {
                         >
                           <FiCheck size={14} /> Approve Anyway
                         </button>
-                        <button
+                        <button aria-label="Delete"
                           onClick={() => handleDelete(activity.id, activity.title)}
                           disabled={processing === activity.id}
                           className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 text-gray-500 text-sm hover:bg-gray-50 disabled:opacity-50 transition-colors"
@@ -242,7 +243,7 @@ export default function ActivityApprovalsPage() {
           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
             <h3 className="font-bold text-gray-900 text-lg mb-1">Reject Activity</h3>
             <p className="text-sm text-gray-500 mb-4">
-              Rejecting <strong>"{rejectModal.title}"</strong>. Optionally add a note for the lead.
+              Rejecting <strong>&ldquo;{rejectModal.title}&rdquo;</strong>. Optionally add a note for the lead.
             </p>
             <textarea
               value={rejectNote}

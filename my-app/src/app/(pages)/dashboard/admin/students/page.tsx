@@ -376,7 +376,7 @@ export default function AdminStudents() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div className="flex items-center space-x-4">
                     <h1 className="text-2xl font-bold text-gray-900">Students</h1>
-                    <span className="bg-red-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+                    <span className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
                         Total Students: {pagination.total}
                     </span>
                 </div>
@@ -384,7 +384,7 @@ export default function AdminStudents() {
                     <button
                         onClick={refreshData}
                         disabled={loading}
-                        className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50"
+                        className="flex items-center space-x-2 px-4 py-2 border border-gray-200 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
                     >
                         <FiRefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
                         <span>Refresh</span>
@@ -392,7 +392,7 @@ export default function AdminStudents() {
                     <button
                         onClick={downloadExcel}
                         disabled={downloading}
-                        className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="flex items-center space-x-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                         <FiDownload className={`h-4 w-4 ${downloading ? 'animate-bounce' : ''}`} />
                         <span>{downloading ? 'Preparing…' : 'Download Excel'}</span>
@@ -778,7 +778,7 @@ export default function AdminStudents() {
                                     setShowViewModal(false);
                                     setSelectedStudent(null);
                                 }}
-                                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                                className="px-4 py-2 border border-gray-200 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
                             >
                                 Close
                             </button>
@@ -882,7 +882,7 @@ export default function AdminStudents() {
                                 <button
                                     onClick={saveStudentDomainClub}
                                     disabled={savingEdit || !editDomain}
-                                    className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="px-4 py-2 text-sm bg-brand text-white rounded-lg hover:bg-brand-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {savingEdit ? 'Saving…' : 'Save Changes'}
                                 </button>

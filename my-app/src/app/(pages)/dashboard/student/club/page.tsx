@@ -80,12 +80,12 @@ export default function ClubInfoPage() {
                     <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-1.5">
                             <span
-                                className="text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide"
+                                className="text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide"
                                 style={{ backgroundColor: domainStyle.bg, color: domainStyle.color }}
                             >
                                 {club.domain}
                             </span>
-                            <span className="text-[10px] text-gray-400 font-mono bg-gray-50 px-2 py-0.5 rounded-full">{club.id}</span>
+                            <span className="text-[11px] text-gray-400 font-mono bg-gray-50 px-2 py-0.5 rounded-full">{club.id}</span>
                         </div>
                         <h1 className="text-xl font-black text-gray-900 leading-snug">{club.name}</h1>
                         <p className="text-sm text-gray-500 mt-0.5 flex items-center gap-1">

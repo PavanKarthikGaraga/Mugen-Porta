@@ -13,9 +13,9 @@ export default function SkillGapBar({ name, required, current, color = "rgb(151,
         <span className="font-medium text-gray-800 truncate pr-2">{name}</span>
         <div className="flex items-center gap-2 flex-shrink-0">
           {met ? (
-            <span className="text-emerald-600 font-semibold text-[10px]">✓ Met</span>
+            <span className="text-emerald-600 font-semibold text-[11px]">✓ Met</span>
           ) : (
-            <span className="text-red-600 font-medium text-[10px]">Gap: {gap}%</span>
+            <span className="text-red-600 font-medium text-[11px]">Gap: {gap}%</span>
           )}
         </div>
       </div>
@@ -35,7 +35,7 @@ export default function SkillGapBar({ name, required, current, color = "rgb(151,
           title={`Required: ${required}%`}
         />
       </div>
-      <div className="flex items-center justify-between text-[9px] text-gray-400">
+      <div className="flex items-center justify-between text-[11px] text-gray-400">
         <span>Current: {current}%</span>
         <span>Required: {required}%</span>
       </div>

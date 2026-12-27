@@ -1,4 +1,5 @@
 import pool from '@/lib/db';
+import { activityLevelColumn } from '@/lib/dbMigrate';
 import { NextResponse } from 'next/server';
 import { getSessionUser, canAccessUsername, safeMessage } from '@/lib/apiSecurity';
 import {
@@ -93,8 +94,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
             catParams.push(...clubScopedCodes);
         }
 
+        const levelColumn = await activityLevelColumn();
         const [catRows]: any = await pool.execute(
-            `SELECT code, title, category, domain, sdc_credits, difficulty, competencies
+            `SELECT code, title, category, domain, sdc_credits, ${levelColumn}, competencies
              FROM activity_catalogue
              WHERE ${catConditions.join(' AND ')}
              ORDER BY sdc_credits DESC`,
@@ -102,7 +104,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
         ).catch(() => [[]]);
 
         // Build: competency name → list of activities that develop it
-        const catalogueIndex = new Map<string, { code: string; title: string; domain: string | null; credits: number | null; difficulty: string | null }[]>();
+        const catalogueIndex = new Map<string, { code: string; title: string; domain: string | null; credits: number | null; level: string | null }[]>();
         for (const r of catRows) {
             for (const raw of safeJsonArray(r.competencies)) {
                 const key = norm(raw);
@@ -113,7 +115,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
                     title: r.title,
                     domain: r.domain || r.category || null,
                     credits: r.sdc_credits ?? null,
-                    difficulty: r.difficulty || null,
+                    level: r.samam_level || null,
                 });
             }
         }

@@ -6,6 +6,8 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/jwt';
 import { safeMessage } from '@/lib/apiSecurity';
+import { ensureActivitySchema } from '@/lib/dbMigrate';
+import { ACTIVITY_LEVEL_ERROR, normalizeActivityLevel } from '@/lib/samamLevels';
 
 async function checkAdmin() {
     const cookieStore = await cookies();
@@ -86,7 +88,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         const body = await request.json();
         const {
             code, title, description, domain, category, points, max_participants, status,
-            difficulty, activity_pack, faculty_name, sdgs, hours,
+            activity_pack, faculty_name, sdgs, hours,
             purpose, learning_outcomes, competencies, graduate_attributes, resources, assignments, timeline,
             activity_date, start_time, end_time, venue, registration_open, visibility
         } = body;
@@ -98,13 +100,22 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
             }
         }
 
+        await ensureActivitySchema();
+        const [currentRows]: any = await pool.execute('SELECT samam_level FROM activity_catalogue WHERE code = ?', [id]);
+        // The level is mandatory: a save must either send a valid one or leave
+        // an already-set one alone.
+        const samamLevel = normalizeActivityLevel(body.samam_level !== undefined ? body.samam_level : currentRows[0]?.samam_level);
+        if (!samamLevel) {
+            return NextResponse.json({ field: 'samam_level', message: ACTIVITY_LEVEL_ERROR }, { status: 400 });
+        }
+
         const safeJson = (val: any) => val != null ? JSON.stringify(val) : null;
 
         const [result] = await pool.execute(`
             UPDATE activity_catalogue
             SET code = ?, title = ?, description = ?, domain = ?, category = ?,
                 sdc_credits = ?, max_seats = ?, status = ?,
-                difficulty = ?, activity_pack = ?,
+                samam_level = ?, activity_pack = ?,
                 faculty_name = ?, sdgs = ?, hours = ?,
                 purpose = ?, learning_outcomes = ?, competencies = ?,
                 graduate_attributes = ?, resources = ?, assignments = ?, timeline = ?,
@@ -113,7 +124,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         `, [
             code, title, description, domain, category,
             points, max_participants, status,
-            difficulty, activity_pack,
+            samamLevel, activity_pack,
             faculty_name, safeJson(sdgs), hours,
             purpose, safeJson(learning_outcomes), safeJson(competencies),
             safeJson(graduate_attributes), safeJson(resources), safeJson(assignments), safeJson(timeline),

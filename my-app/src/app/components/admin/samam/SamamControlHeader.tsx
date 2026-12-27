@@ -29,12 +29,12 @@ export default function SamamControlHeader({
   return (
     <>
       <div className="mb-4">
-        <h1 className="text-[16px] font-semibold text-gray-900">{title}</h1>
-        <p className="text-[12px] text-gray-500 mt-0.5">{subtitle}</p>
+        <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">{title}</h1>
+        <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-md shadow-sm mb-4 overflow-x-auto">
-        <nav className="flex items-center gap-0.5 px-3 py-1.5 min-w-max">
+      <nav aria-label={title} className="mb-5 overflow-x-auto border-b border-gray-200">
+        <div className="flex min-w-max gap-1">
           {visibleTabs.map((t) => {
             const href = `${basePath}/${t.key}`;
             const isActive = pathname === href;
@@ -42,17 +42,18 @@ export default function SamamControlHeader({
               <Link
                 key={t.key}
                 href={href}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-md text-[13px] font-medium whitespace-nowrap transition-colors ${
-                  isActive ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                aria-current={isActive ? "page" : undefined}
+                className={`-mb-px flex h-11 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 text-sm font-medium transition-colors ${
+                  isActive ? "border-brand font-semibold text-red-800" : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-900"
                 }`}
               >
-                <span className={isActive ? "text-white" : "text-gray-400"}>{t.icon}</span>
+                <span aria-hidden>{t.icon}</span>
                 {t.label}
               </Link>
             );
           })}
-        </nav>
-      </div>
+        </div>
+      </nav>
     </>
   );
 }

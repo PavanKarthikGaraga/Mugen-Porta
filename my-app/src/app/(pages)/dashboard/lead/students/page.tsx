@@ -181,7 +181,7 @@ export default function LeadStudents() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex justify-between items-center">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900">Club Students</h1>
                     <p className="text-gray-600 mt-1">Manage students in your assigned club</p>
@@ -197,7 +197,7 @@ export default function LeadStudents() {
                     </Button>
                     <Button
                         onClick={refreshData}
-                        className="bg-red-800 hover:bg-red-900"
+                        className=""
                     >
                         <FiRefreshCw className="h-4 w-4 mr-2" />
                         <span>Refresh</span>
@@ -405,7 +405,7 @@ export default function LeadStudents() {
                                 Showing {((pagination.page - 1) * pagination.limit) + 1} to {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total} students
                             </div>
                             <div className="flex items-center space-x-2">
-                                <button
+                                <button aria-label="Previous page"
                                     onClick={() => handlePageChange(pagination.page - 1)}
                                     disabled={pagination.page <= 1}
                                     className="px-3 py-1 border border-gray-300 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
@@ -415,7 +415,7 @@ export default function LeadStudents() {
                                 <span className="text-sm text-gray-700">
                                     Page {pagination.page} of {pagination.pages}
                                 </span>
-                                <button
+                                <button aria-label="Next page"
                                     onClick={() => handlePageChange(pagination.page + 1)}
                                     disabled={pagination.page >= pagination.pages}
                                     className="px-3 py-1 border border-gray-300 rounded-md text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
@@ -434,7 +434,7 @@ export default function LeadStudents() {
                     <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col">
                         <div className="p-6 border-b border-gray-200 flex justify-between items-center">
                             <h3 className="text-xl font-semibold text-gray-900">Student Details</h3>
-                            <button
+                            <button aria-label="Close"
                                 onClick={() => { setShowViewModal(false); setSelectedStudent(null); }}
                                 className="text-gray-400 hover:text-gray-500"
                             >

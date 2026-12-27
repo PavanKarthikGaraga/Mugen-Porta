@@ -53,7 +53,7 @@ export default function RingProgress({
         </div>
       </div>
       {label    && <p className="text-xs font-semibold text-gray-900">{label}</p>}
-      {sublabel && <p className="text-[10px] text-gray-400">{sublabel}</p>}
+      {sublabel && <p className="text-[11px] text-gray-400">{sublabel}</p>}
     </div>
   );
 }

@@ -87,7 +87,7 @@ function UploadSlot({
         <div className="relative inline-block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={url} alt={label} className={`rounded-lg border border-gray-200 object-cover ${aspect || "max-h-48"}`} />
-          <button
+          <button aria-label="Close"
             type="button"
             onClick={onRemove}
             className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-500 hover:text-red-600"
@@ -178,7 +178,7 @@ function BulletListInput({ value, onChange, placeholder }: { value: string; onCh
             className="flex-1 px-2 py-1.5 text-sm border-b border-gray-200 focus:outline-none focus:border-gray-400"
           />
           {items.length > 1 && (
-            <button
+            <button aria-label="Close"
               type="button"
               onClick={() => setItems(items.filter((_, i) => i !== idx))}
               className="text-gray-300 hover:text-red-500"
@@ -457,7 +457,7 @@ export default function ActivityReportFormPage({ params }: { params: Promise<{ c
       onDrop={(e) => e.preventDefault()}
     >
       <div className="flex items-center gap-4">
-        <Link href="/dashboard/lead/samam/activity-reports" className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
+        <Link aria-label="Back" href="/dashboard/lead/samam/activity-reports" className="p-2 bg-gray-100 rounded-full hover:bg-gray-200">
           <FiArrowLeft />
         </Link>
         <div>
@@ -664,7 +664,7 @@ export default function ActivityReportFormPage({ params }: { params: Promise<{ c
             <div key={idx} className="relative inline-block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.url} alt={`Gallery ${idx + 1}`} className="w-64 h-48 object-cover rounded-lg border border-gray-200" />
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setForm((p) => ({ ...p, gallery: p.gallery.filter((_, i) => i !== idx) }))}
                 className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-500 hover:text-red-600"
@@ -697,7 +697,7 @@ export default function ActivityReportFormPage({ params }: { params: Promise<{ c
             <div key={idx} className="relative inline-block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt={`Attendance sheet ${idx + 1}`} className="w-64 h-auto rounded-lg border border-gray-200" />
-              <button
+              <button aria-label="Close"
                 type="button"
                 onClick={() => setForm((p) => ({ ...p, attendanceSheets: p.attendanceSheets.filter((_, i) => i !== idx) }))}
                 className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-500 hover:text-red-600"

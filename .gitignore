@@ -3,3 +3,4 @@ package-lock.json
 CLAUDE_REFERENCE.md
 .agents
 .vscode
+.claude

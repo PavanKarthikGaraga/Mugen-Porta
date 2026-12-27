@@ -24,6 +24,27 @@ export const SAMAM_LEVELS: SamamLevel[] = [
     { id: 'fellow',       name: 'Fellow',       creditsRequired: 4500 },
 ];
 
+/**
+ * An activity's own level: which of the six SAMAM levels it is pitched at.
+ *
+ * Stored by name ("Explorer") in activity_catalogue.samam_level. It replaced
+ * the old Beginner/Intermediate/Advanced `difficulty`. The older `level` and
+ * `journey_level` columns are not used for this: every save used to fill them
+ * with "Explorer" without anyone choosing it, and journey_level's ENUM has no
+ * "Innovator". samam_level is NULL until someone picks a level, so an activity
+ * that still needs one can be told apart from a real Explorer activity.
+ */
+export const ACTIVITY_LEVELS: string[] = SAMAM_LEVELS.map(l => l.name);
+
+export const ACTIVITY_LEVEL_ERROR = `Choose the activity level: ${ACTIVITY_LEVELS.join(', ')}.`;
+
+/** Canonical level name for any casing of a level name/id, else null. */
+export function normalizeActivityLevel(value: unknown): string | null {
+    if (typeof value !== 'string') return null;
+    const v = value.trim().toLowerCase();
+    return ACTIVITY_LEVELS.find(name => name.toLowerCase() === v) ?? null;
+}
+
 export interface ResolvedLevel {
     level: string;
     nextLevel: string | null;

@@ -257,7 +257,7 @@ export default function ActivityMapperPage() {
                       <div className="flex items-center justify-between gap-1">
                         <p className="text-sm font-semibold leading-snug truncate">{club.name}</p>
                         {catCount > 0 && (
-                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
+                          <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${
                             isSelected ? "bg-white/20 text-white" : "bg-blue-100 text-blue-700"
                           }`}>
                             {catCount} cats
@@ -322,8 +322,8 @@ export default function ActivityMapperPage() {
                               <FiTag size={10} />
                               {cat}
                               {catInfo && <span className="opacity-60">({catInfo.activity_count})</span>}
-                              {isNew && <span className="bg-amber-100 text-amber-700 px-1 rounded text-[9px] font-bold">NEW</span>}
-                              <button
+                              {isNew && <span className="bg-amber-100 text-amber-700 px-1 rounded text-[11px] font-bold">NEW</span>}
+                              <button aria-label="Remove"
                                 onClick={() => removeCat(cat)}
                                 className="ml-0.5 hover:opacity-60 transition-opacity"
                               >
@@ -423,17 +423,17 @@ export default function ActivityMapperPage() {
                                 : { borderColor: "#d1d5db" }
                               }
                             >
-                              {(allOn || someOn) && <span className="text-white text-[8px] font-bold">{allOn ? "✓" : "–"}</span>}
+                              {(allOn || someOn) && <span className="text-white text-[11px] font-bold">{allOn ? "✓" : "–"}</span>}
                             </button>
 
                             <span
-                              className="text-[10px] font-bold px-2 py-0.5 rounded text-white"
+                              className="text-[11px] font-bold px-2 py-0.5 rounded text-white"
                               style={{ backgroundColor: meta.color }}
                             >
                               {domain}
                             </span>
                             <span className="text-xs font-semibold text-gray-700 flex-1">{meta.label}</span>
-                            <span className="text-[10px] text-gray-400">
+                            <span className="text-[11px] text-gray-400">
                               {(cats as any[]).filter(c => mappedCats.has(c.category)).length}/{(cats as any[]).length}
                             </span>
                             <button
@@ -469,30 +469,30 @@ export default function ActivityMapperPage() {
                                     : { borderColor: "#d1d5db" }
                                   }
                                 >
-                                  {isMapped && <span className="text-white text-[8px] font-bold">✓</span>}
+                                  {isMapped && <span className="text-white text-[11px] font-bold">✓</span>}
                                 </div>
 
                                 <div className="flex-1 min-w-0">
                                   <p className={`text-sm font-medium truncate ${isMapped ? "text-gray-900" : "text-gray-600"}`}>
                                     {catObj.category}
                                   </p>
-                                  <p className="text-[10px] text-gray-400">
+                                  <p className="text-[11px] text-gray-400">
                                     {catObj.activity_count} {catObj.activity_count === 1 ? "activity" : "activities"} in this category
                                   </p>
                                 </div>
 
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   {isNew && (
-                                    <span className="text-[9px] font-bold bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
+                                    <span className="text-[11px] font-bold bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
                                       <FiPlus size={8} />NEW
                                     </span>
                                   )}
                                   {isRemoved && (
-                                    <span className="text-[9px] font-bold bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
+                                    <span className="text-[11px] font-bold bg-red-100 text-red-600 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
                                       <FiX size={8} />REMOVE
                                     </span>
                                   )}
-                                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                                  <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full ${
                                     isMapped ? "bg-blue-200 text-blue-700" : "bg-gray-100 text-gray-500"
                                   }`}>
                                     {catObj.activity_count}

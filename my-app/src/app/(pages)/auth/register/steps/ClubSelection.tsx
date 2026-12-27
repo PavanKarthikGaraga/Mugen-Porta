@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from "react";
-import PropTypes from "prop-types";
+import React, { useState, useEffect, useCallback } from "react";
+import { FormField } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 import { toast } from "sonner";
+import { FiCheckCircle } from "react-icons/fi";
 
-export default function ClubSelection({ formData, updateFormData, onValidationChange }) {
+export default function ClubSelection({ formData, updateFormData, errors }) {
     const [clubType, setClubType] = useState(() => {
         if (formData.selectedDomain === 'DEPT. CLUBS') return 'DEPARTMENT';
         if (formData.selectedDomain === 'MHS. CLUBS') return 'MHS_DEPARTMENT';
@@ -30,28 +32,26 @@ export default function ClubSelection({ formData, updateFormData, onValidationCh
     const isMHSDept = clubType === 'MHS_DEPARTMENT';
     const isDeptClub = clubType === 'DEPARTMENT';
 
-    // Fetch clubs from unified registration API
-    useEffect(() => {
-        const fetchRegistrationData = async () => {
-            try {
-                setLoading(true);
-                const response = await fetch('/api/register-data');
-                if (response.ok) {
-                    const data = await response.json();
-                    setAvailableClubs(data.clubs || []);
-                    setClubMappings(data.mappings || []);
-                } else {
-                    console.error('Failed to fetch registration data:', response.status);
-                }
-            } catch (error) {
-                console.error('Error fetching registration data:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
+    const [loadFailed, setLoadFailed] = useState(false);
 
-        fetchRegistrationData();
+    const fetchRegistrationData = useCallback(async () => {
+        setLoading(true);
+        setLoadFailed(false);
+        try {
+            const response = await fetch('/api/register-data');
+            if (!response.ok) throw new Error(`Status ${response.status}`);
+            const data = await response.json();
+            setAvailableClubs(data.clubs || []);
+            setClubMappings(data.mappings || []);
+        } catch (error) {
+            console.error('Error fetching registration data:', error);
+            setLoadFailed(true);
+        } finally {
+            setLoading(false);
+        }
     }, []);
+
+    useEffect(() => { fetchRegistrationData(); }, [fetchRegistrationData]);
 
     const handleClubTypeChange = (type) => {
         setClubType(type);
@@ -155,118 +155,66 @@ export default function ClubSelection({ formData, updateFormData, onValidationCh
         return true;
     }, [selectedClub, selectedDomain, formData.pathway, isKLHCampus, isVaddeswaramCampus, clubType]);
 
-    // Communicate validation status to parent component
-    React.useEffect(() => {
-        if (onValidationChange) {
-            onValidationChange(canProceed);
-        }
-    }, [canProceed, onValidationChange]);
-
     return (
-        <div className="bg-white p-6 md:p-8 max-w-none">
-            <h2 className="text-2xl font-bold mb-6 text-center">
-                Club Selection
-            </h2>
-
+        <div>
             {loading ? (
-                <div className="flex justify-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <div className="space-y-4" role="status" aria-label="Loading clubs">
+                    <div className="h-16 animate-pulse rounded-lg bg-gray-100" />
+                    <div className="h-10 animate-pulse rounded-lg bg-gray-100" />
+                </div>
+            ) : loadFailed ? (
+                <div role="alert" className="rounded-xl border border-gray-200 p-6 text-center">
+                    <p className="font-semibold text-gray-900">We couldn&apos;t load the clubs</p>
+                    <p className="mt-1 text-sm text-gray-500">Check your connection and try again. Your details are kept.</p>
+                    <button type="button" onClick={fetchRegistrationData} className="mt-4 h-10 rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-700 hover:bg-gray-50">Try again</button>
                 </div>
             ) : (
                 <div className="space-y-6">
                     {/* Club Type Selection for Vaddeswaram Campus */}
                     {isVaddeswaramCampus && (
-                        <div className="mb-6">
-                            <label className="block text-lg font-semibold text-gray-800 mb-3">
-                                Select Club Type
-                            </label>
-                            <div className="flex space-x-4">
-                                <label className={`flex-1 border rounded-lg p-4 cursor-pointer transition-all ${clubType === 'SAC' ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500' : 'border-gray-300 hover:bg-gray-50'}`}>
-                                    <input 
-                                        type="radio" 
-                                        name="clubType" 
-                                        value="SAC" 
-                                        checked={clubType === 'SAC'} 
-                                        onChange={() => handleClubTypeChange('SAC')} 
-                                        className="sr-only"
-                                    />
-                                    <div className="flex items-center">
-                                        <div className={`w-5 h-5 rounded-full border flex items-center justify-center mr-3 ${clubType === 'SAC' ? 'border-blue-500' : 'border-gray-400'}`}>
-                                            {clubType === 'SAC' && <div className="w-2.5 h-2.5 rounded-full bg-blue-500"></div>}
-                                        </div>
-                                        <span className={`font-semibold ${clubType === 'SAC' ? 'text-blue-900' : 'text-gray-700'}`}>SAC - Clubs</span>
-                                    </div>
-                                </label>
-                                <label className={`flex-1 border rounded-lg p-4 cursor-pointer transition-all ${clubType === 'DEPARTMENT' ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500' : 'border-gray-300 hover:bg-gray-50'}`}>
-                                    <input 
-                                        type="radio" 
-                                        name="clubType" 
-                                        value="DEPARTMENT" 
-                                        checked={clubType === 'DEPARTMENT'} 
-                                        onChange={() => handleClubTypeChange('DEPARTMENT')} 
-                                        className="sr-only"
-                                    />
-                                    <div className="flex items-center">
-                                        <div className={`w-5 h-5 rounded-full border flex items-center justify-center mr-3 ${clubType === 'DEPARTMENT' ? 'border-blue-500' : 'border-gray-400'}`}>
-                                            {clubType === 'DEPARTMENT' && <div className="w-2.5 h-2.5 rounded-full bg-blue-500"></div>}
-                                        </div>
-                                        <span className={`font-semibold ${clubType === 'DEPARTMENT' ? 'text-blue-900' : 'text-gray-700'}`}>Engineering Dept. Clubs</span>
-                                    </div>
-                                </label>
-                                <label className={`flex-1 border rounded-lg p-4 cursor-pointer transition-all ${clubType === 'MHS_DEPARTMENT' ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500' : 'border-gray-300 hover:bg-gray-50'}`}>
-                                    <input 
-                                        type="radio" 
-                                        name="clubType" 
-                                        value="MHS_DEPARTMENT" 
-                                        checked={clubType === 'MHS_DEPARTMENT'} 
-                                        onChange={() => handleClubTypeChange('MHS_DEPARTMENT')} 
-                                        className="sr-only"
-                                    />
-                                    <div className="flex items-center">
-                                        <div className={`w-5 h-5 rounded-full border flex items-center justify-center mr-3 ${clubType === 'MHS_DEPARTMENT' ? 'border-blue-500' : 'border-gray-400'}`}>
-                                            {clubType === 'MHS_DEPARTMENT' && <div className="w-2.5 h-2.5 rounded-full bg-blue-500"></div>}
-                                        </div>
-                                        <span className={`font-semibold ${clubType === 'MHS_DEPARTMENT' ? 'text-blue-900' : 'text-gray-700'}`}>MHS Dept. Clubs</span>
-                                    </div>
-                                </label>
+                        <fieldset id={clubType ? undefined : "field-clubType"}>
+                            <legend className="mb-1.5 text-sm font-semibold text-gray-800">Club type<span className="ml-0.5 text-red-600" aria-hidden>*</span></legend>
+                            <div className="grid gap-3 sm:grid-cols-3">
+                                {[['SAC', 'SAC - Clubs'], ['DEPARTMENT', 'Engineering Dept. Clubs'], ['MHS_DEPARTMENT', 'MHS Dept. Clubs']].map(([value, label]) => (
+                                    <label key={value} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-gray-200 px-3 py-2 transition-colors hover:border-gray-300 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+                                        <input type="radio" name="clubType" value={value} checked={clubType === value} onChange={() => handleClubTypeChange(value)} className="h-4 w-4 shrink-0" />
+                                        <span className="text-sm font-semibold text-gray-900">{label}</span>
+                                    </label>
+                                ))}
                             </div>
-                        </div>
+                            {!clubType && errors.clubType && <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">{errors.clubType}</p>}
+                        </fieldset>
                     )}
 
                     {/* Domain and Club Selection - Side by Side */}
                     <div className={`grid grid-cols-1 ${isKLHCampus || (isVaddeswaramCampus && (clubType === 'DEPARTMENT' || clubType === 'MHS_DEPARTMENT')) ? '' : 'md:grid-cols-2'} gap-6`}>
                         {/* Domain Selection (Hidden for KLH and Department Clubs) */}
                         {!isKLHCampus && (!isVaddeswaramCampus || clubType === 'SAC') && (!isMHSDept) && (!isDeptClub || !isVaddeswaramCampus) && (
-                            <div>
-                                <label className="block text-lg font-semibold text-gray-800 mb-3">
-                                    Select Domain
-                                </label>
-                                <select
+                            <FormField name="selectedDomain" label="Domain" required error={errors.selectedDomain}>
+                                {(c) => (
+                                <NativeSelect {...c}
                                     value={selectedDomain}
                                     onChange={(e) => handleDomainChange(e.target.value)}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-base"
-                                >
+                                                                    >
                                     <option value="">Choose a domain...</option>
                                     {allDomains.map((domain) => (
                                         <option key={domain.id} value={domain.id}>
                                             {domain.name}
                                         </option>
                                     ))}
-                                </select>
-                            </div>
+                                </NativeSelect>
+                                )}
+                            </FormField>
                         )}
 
                         {/* Club Selection */}
                         {(selectedDomain || isKLHCampus || (isVaddeswaramCampus && (clubType === 'DEPARTMENT' || clubType === 'MHS_DEPARTMENT'))) && (
-                            <div>
-                                <label className="block text-lg font-semibold text-gray-800 mb-3">
-                                    Select Club
-                                </label>
-                                <select
+                            <FormField name="selectedClub" label="Club" required error={errors.selectedClub} hint="Clubs have member limits. Full clubs can't be chosen.">
+                                {(c) => (
+                                <NativeSelect {...c}
                                     value={selectedClub}
                                     onChange={(e) => handleClubChange(e.target.value)}
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-base"
-                                >
+                                                                    >
                                     <option value="">Choose a club...</option>
                                     {(() => {
                                         const renderOption = (club) => {
@@ -398,91 +346,38 @@ export default function ClubSelection({ formData, updateFormData, onValidationCh
                                             !club.id.startsWith('DEP')
                                         ).map(renderOption);
                                     })()}
-                                </select>
-                                <p className="mt-2 text-sm text-gray-600">
-                                    Clubs have member limits. Full clubs are disabled.
-                                </p>
-                            </div>
+                                </NativeSelect>
+                                )}
+                            </FormField>
                         )}
                     </div>
 
                     {/* Pathway Selection for SVR (ESO01) */}
                     {selectedClub === "ESO01" && (
-                        <div className="mt-6">
-                            <label className="block text-lg font-semibold text-gray-800 mb-3">
-                                Select SVR Pathway *
-                            </label>
-                            <div className="space-y-3 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
-                                {svrPathways.map((group, idx) => (
-                                    <div
-                                        key={idx}
-                                        onClick={() => updateFormData({ pathway: group.group })}
-                                        className={`p-4 border rounded-lg cursor-pointer transition-all ${
-                                            formData.pathway === group.group
-                                                ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500 shadow-sm'
-                                                : 'bg-white border-gray-200 hover:border-blue-300 hover:bg-blue-50/50'
-                                        }`}
-                                    >
-                                        <div className="flex items-start">
-                                            <div className="flex-shrink-0 h-5 w-5 rounded-full border border-gray-400 flex items-center justify-center mt-0.5 bg-white">
-                                                {formData.pathway === group.group && (
-                                                    <div className="h-2.5 w-2.5 bg-blue-600 rounded-full"></div>
-                                                )}
-                                            </div>
-                                            <div className="ml-3">
-                                                <span className={`block text-base font-bold ${formData.pathway === group.group ? 'text-blue-900' : 'text-gray-800'}`}>
-                                                    {group.group}
-                                                </span>
-                                                <div className="mt-2 text-sm text-gray-500 space-y-1">
-                                                    {group.options.map((opt, i) => (
-                                                        <div key={i} className="flex items-start">
-                                                            <span className="mr-2 text-gray-400">•</span>
-                                                            <span>{opt}</span>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                        <FormField name="pathway" label="SVR pathway" required group error={errors.pathway}>
+                            {() => (
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                    {svrPathways.map(({ group, options }) => (
+                                        <label key={group} className="flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-3 transition-colors hover:border-gray-300 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+                                            <input type="radio" name="pathway" checked={formData.pathway === group} onChange={() => updateFormData({ pathway: group })} className="mt-0.5 h-4 w-4 shrink-0" />
+                                            <span>
+                                                <span className="block text-sm font-semibold text-gray-900">{group}</span>
+                                                <span className="mt-1 block text-xs leading-relaxed text-gray-500">{options.join(' · ')}</span>
+                                            </span>
+                                        </label>
+                                    ))}
+                                </div>
+                            )}
+                        </FormField>
                     )}
 
-                    {/* Selection Summary */}
-                    {(formData.selectedClub || selectedDomain || (isVaddeswaramCampus && (clubType === 'DEPARTMENT' || clubType === 'MHS_DEPARTMENT') && formData.selectedClub)) && (
-                        <div className={`mt-6 p-4 rounded-lg border ${
-                            canProceed
-                                ? 'bg-green-50 border-green-200'
-                                : 'bg-red-50 border-red-200'
-                        }`}>
-                            <h3 className={`text-lg font-semibold mb-2 ${
-                                canProceed ? 'text-green-800' : 'text-red-800'
-                            }`}>
-                                Selection Summary
-                            </h3>
-                            <div className="space-y-2 text-sm">
-                                {isVaddeswaramCampus && clubType && (
-                                    <div><span className="font-medium">Club Type:</span> {clubType === 'SAC' ? 'SAC - Clubs' : clubType === 'DEPARTMENT' ? 'Engineering Dept. Clubs' : 'MHS Dept. Clubs'}</div>
-                                )}
-                                {selectedDomain && (!isVaddeswaramCampus || clubType === 'SAC') && (
-                                    <div><span className="font-medium">Domain:</span> {allDomains.find(d => d.id === selectedDomain)?.name}</div>
-                                )}
-                                {formData.selectedClub && (
-                                    <div><span className="font-medium">Club:</span> {availableClubs.find(c => c.id === formData.selectedClub)?.name}</div>
-                                )}
-                                {formData.selectedClub === "ESO01" && formData.pathway && (
-                                    <div><span className="font-medium">Pathway:</span> {formData.pathway}</div>
-                                )}
-                                <div className={`mt-2 font-medium ${
-                                    canProceed ? 'text-green-700' : 'text-red-700'
-                                }`}>
-                                    {canProceed
-                                        ? '✅ You can proceed with this selection'
-                                        : '❌ Please complete the required selections above'
-                                    }
-                                </div>
-                            </div>
+                    {canProceed && (
+                        <div role="status" className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                            <FiCheckCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
+                            <span>
+                                You are joining <strong>{availableClubs.find(c => c.id === formData.selectedClub)?.name}</strong>
+                                {formData.pathway ? <> on the <strong>{formData.pathway}</strong> pathway</> : null}.
+                            </span>
                         </div>
                     )}
                 </div>
@@ -490,14 +385,3 @@ export default function ClubSelection({ formData, updateFormData, onValidationCh
         </div>
     );
 }
-
-ClubSelection.propTypes = {
-    formData: PropTypes.shape({
-        selectedDomain: PropTypes.string,
-        selectedClub: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-        campus: PropTypes.string,
-        pathway: PropTypes.string
-    }).isRequired,
-    updateFormData: PropTypes.func.isRequired,
-    onValidationChange: PropTypes.func
-};

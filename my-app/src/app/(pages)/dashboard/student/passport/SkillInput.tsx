@@ -62,7 +62,7 @@ export default function SkillInput({ value = [], onChange }: SkillInputProps) {
                 {value.map((skill, index) => (
                     <span key={index} className="flex items-center gap-1 px-2 py-0.5 bg-gray-100 text-gray-700 text-xs font-medium rounded border border-gray-200">
                         {skill}
-                        <button type="button" onClick={() => removeSkill(skill)} className="text-gray-400 hover:text-red-500">
+                        <button aria-label="Remove" type="button" onClick={() => removeSkill(skill)} className="text-gray-400 hover:text-red-500">
                             <FiX size={12} />
                         </button>
                     </span>

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { requireAuth, safeMessage } from '@/lib/apiSecurity';
+import { ensureActivitySchema } from '@/lib/dbMigrate';
 
 // One-time (idempotent) demo-content seeder for activity AC-A02
 // ("Sketching & Drawing Workshop"). Run once by an admin, e.g.:
@@ -72,6 +73,7 @@ export async function POST(request: Request) {
 
     try {
         await ensureSubmissionsTable();
+        await ensureActivitySchema();
 
         const [rows]: any = await pool.execute(
             `SELECT id FROM activity_catalogue WHERE code = ? LIMIT 1`,
@@ -102,8 +104,8 @@ export async function POST(request: Request) {
         await pool.execute(
             `INSERT INTO activity_catalogue
                 (code, title, description, domain, category, sdc_credits, max_seats, status,
-                 difficulty, journey_level, purpose, resources, assignments, created_by, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+                 samam_level, purpose, resources, assignments, created_by, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
             [
                 ACTIVITY_CODE,
                 'Sketching & Drawing Workshop',
@@ -113,7 +115,6 @@ export async function POST(request: Request) {
                 20,
                 50,
                 'active',
-                'Beginner',
                 'Explorer',
                 description,
                 resourcesJson,

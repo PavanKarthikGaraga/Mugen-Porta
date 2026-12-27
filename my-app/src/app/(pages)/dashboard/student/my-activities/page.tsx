@@ -112,7 +112,7 @@ export default function MyActivitiesPage() {
             <p className="text-2xl font-black text-gray-900 leading-none">
               {loading ? <span className="text-gray-200">—</span> : s.value}
             </p>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-1">{s.label}</p>
+            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mt-1">{s.label}</p>
           </div>
         ))}
       </div>
@@ -138,7 +138,7 @@ export default function MyActivitiesPage() {
                 <Icon size={14} />
                 {tab.label}
                 <span
-                  className="text-[10px] px-2 py-0.5 rounded-full font-black"
+                  className="text-[11px] px-2 py-0.5 rounded-full font-black"
                   style={isActive
                     ? { backgroundColor: tab.bg, color: tab.color }
                     : { backgroundColor: "#F3F4F6", color: "#9CA3AF" }}
@@ -163,7 +163,7 @@ export default function MyActivitiesPage() {
                 className="w-full h-10 pl-9 pr-8 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-gray-400 focus:bg-white transition-all"
               />
               {search && (
-                <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                <button aria-label="Clear search" onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                   <FiX size={13} />
                 </button>
               )}

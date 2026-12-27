@@ -1,293 +1,162 @@
 import { useState } from "react";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { branchNames } from "../../../../Data/branches";
 import { countryCodes } from "../../../../Data/coutries";
+import type { RegisterErrors, RegisterForm } from "../validation";
 
-export default function PersonalDetails({ formData, updateFormData }) {
-    const [isOtherBranch, setIsOtherBranch] = useState(false);
+const CAMPUSES = ["KLU - Vaddeswaram", "KLH - Bachupally", "KLH - Aziz Nagar", "KLH - GBS"];
+const YEARS = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+const CAREERS = ["Placement", "Higher Education", "Entrepreneurship", "Research & Development (R&D)", "Civil Services", "Social Service / NGOs", "Overseas Career"];
 
-    // Registration IDs are entered manually — only length and digit-only are
-    // validated. Any 10 or 11-digit ID is accepted without restriction on prefixes.
-    const validateUsername = (username) => {
-        if (!username) return false;
-        return /^\d{10,11}$/.test(username);
-    };
+interface StepProps { formData: RegisterForm; updateFormData: (data: RegisterForm) => void; errors: RegisterErrors }
 
-    const validateUsernameForTyping = (username) => {
-        if (!username) return true;
-        if (username.length > 11) return false;
-        if (!/^\d*$/.test(username)) return false;
-        return true;
-    };
-
-    const isUsernameComplete = (username) => validateUsername(username);
-
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-
-        if (name === "username") {
-            if (value && !validateUsernameForTyping(value)) return;
-            const email = value ? `${value}@kluniversity.in` : "";
-            updateFormData({ [name]: value, email });
-        } else if (name === "name") {
-            if (value && !/^[A-Za-z\s]*$/.test(value)) return;
-            updateFormData({ [name]: value });
-        } else if (name === "phoneNumber") {
-            if (value && !/^\d*$/.test(value)) return;
-            if (value.length > 10) return;
-            updateFormData({ [name]: value });
-        } else if (name === "countryCode") {
-            const selectedCountry = countryCodes.find(c => c.dial_code === value);
-            updateFormData({ [name]: value, countryName: selectedCountry ? selectedCountry.name : "" });
-        } else {
-            updateFormData({ [name]: value });
-        }
-    };
-
-    const handleBranchSelect = (e) => {
-        const value = e.target.value;
-        if (value === "Other") {
-            setIsOtherBranch(true);
-            handleInputChange({ target: { name: "branch", value: "" } });
-        } else {
-            setIsOtherBranch(false);
-            handleInputChange({ target: { name: "branch", value } });
-        }
-    };
+export default function PersonalDetails({ formData, updateFormData, errors }: StepProps) {
+    const [isOtherBranch, setIsOtherBranch] = useState(
+        () => !!formData.branch && !branchNames.some((b) => b.name === formData.branch)
+    );
+    const set = (key: string) => (e: { target: { value: string } }) => updateFormData({ [key]: e.target.value });
 
     return (
-        <div className="bg-white p-6 md:p-8 max-w-none">
-            <h2 className="text-2xl font-bold mb-6 text-center">Personal Details</h2>
-
-            <div className="grid gap-6 lg:grid-cols-3 md:grid-cols-2">
-
-                {/* Campus - mandatory */}
-                <div>
-                    <label htmlFor="campus" className="block text-sm font-medium text-gray-700 mb-2">
-                        Campus *
-                    </label>
-                    <select
-                        id="campus"
-                        name="campus"
-                        className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
-                        value={formData.campus || ""}
-                        onChange={handleInputChange}
-                        required
-                    >
-                        <option value="">Select Campus</option>
-                        <option value="KLU - Vaddeswaram">KLU - Vaddeswaram</option>
-                        <option value="KLH - Bachupally">KLH - Bachupally</option>
-                        <option value="KLH - Aziz Nagar">KLH - Aziz Nagar</option>
-                        <option value="KLH - GBS">KLH - GBS</option>
-                    </select>
-                </div>
-
-                {/* Branch */}
-                <div>
-                    <label htmlFor="branch" className="block text-sm font-medium text-gray-700 mb-2">
-                        Branch *
-                    </label>
-                    <select
-                        id="branch"
-                        name="branch"
-                        className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
-                        value={isOtherBranch ? "Other" : (formData.branch || "")}
-                        onChange={handleBranchSelect}
-                        required={!isOtherBranch}
-                    >
-                        <option value="">Select Branch</option>
-                        {branchNames.map((branch) => (
-                            <option key={branch.id} value={branch.name}>{branch.name}</option>
-                        ))}
-                        <option value="Other">Other</option>
-                    </select>
-                    {isOtherBranch && (
-                        <input
-                            type="text"
-                            placeholder="Enter your branch name"
-                            className="w-full h-12 px-4 mt-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                            value={formData.branch || ""}
-                            onChange={(e) => handleInputChange({ target: { name: "branch", value: e.target.value } })}
-                            required
-                        />
-                    )}
-                </div>
-
-                {/* Gender */}
-                <div>
-                    <label htmlFor="gender" className="block text-sm font-medium text-gray-700 mb-2">
-                        Gender *
-                    </label>
-                    <select
-                        id="gender"
-                        name="gender"
-                        className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
-                        value={formData.gender || ""}
-                        onChange={handleInputChange}
-                        required
-                    >
-                        <option value="">Select Gender</option>
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
-
-                {/* Academic Year */}
-                <div>
-                    <label htmlFor="year" className="block text-sm font-medium text-gray-700 mb-2">
-                        Academic Year *
-                    </label>
-                    <select
-                        id="year"
-                        name="year"
-                        className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
-                        value={formData.year || ""}
-                        onChange={handleInputChange}
-                        required
-                    >
-                        <option value="">Select Year</option>
-                        <option value="1st">1st Year</option>
-                        <option value="2nd">2nd Year</option>
-                        <option value="3rd">3rd Year</option>
-                        <option value="4th">4th Year</option>
-                        <option value="5th">5th Year</option>
-                        <option value="6th">6th Year</option>
-                    </select>
-                </div>
-
-                {/* Username */}
-                <div className="lg:col-span-2">
-                    <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
-                        Username *
-                    </label>
-                    <input
-                        type="text"
-                        id="username"
+        <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
+            <FormField name="username" label="University ID" required error={errors.username} hint="Your 10 or 11 digit ID. You will sign in with this.">
+                {(c) => (
+                    <Input
+                        {...c}
                         name="username"
-                        placeholder="Enter your 10 or 11-digit registration ID"
-                        className={`w-full h-12 px-4 border rounded-lg focus:ring-2 focus:border-blue-500 outline-none ${
-                            formData.username && formData.username.length > 0 && !isUsernameComplete(formData.username)
-                                ? 'border-red-500 focus:ring-red-500'
-                                : 'border-gray-300 focus:ring-blue-500'
-                        }`}
-                        value={formData.username || ""}
-                        onChange={handleInputChange}
-                        pattern="^\d{10,11}$"
+                        inputMode="numeric"
+                        autoComplete="username"
                         maxLength={11}
-                        minLength={10}
-                        title="Username must be 10 or 11 digits long"
-                        required
+                        placeholder="e.g. 2400030188"
+                        value={formData.username || ""}
+                        onChange={(e) => {
+                            const value = e.target.value.trim();
+                            if (!/^\d{0,11}$/.test(value)) return;
+                            updateFormData({ username: value, email: value ? `${value}@kluniversity.in` : "" });
+                        }}
                     />
-                    {formData.username && formData.username.length > 0 && !isUsernameComplete(formData.username) ? (
-                        <p className="text-xs text-red-500 mt-1">
-                            Username must be 10 or 11 digits (currently {formData.username.length})
-                        </p>
-                    ) : (
-                        <p className="text-xs text-gray-500 mt-1">Must be 10 or 11 digits long</p>
-                    )}
-                </div>
+                )}
+            </FormField>
 
-                {/* Full Name */}
-                <div className="lg:col-span-2">
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                        Full Name *
-                    </label>
-                    <input
-                        type="text"
-                        id="name"
+            <FormField name="email" label="Email address" hint="Filled in from your ID.">
+                {(c) => <Input {...c} type="email" readOnly tabIndex={-1} className="bg-gray-50 text-gray-500" placeholder="your-id@kluniversity.in" value={formData.email || ""} />}
+            </FormField>
+
+            <FormField name="name" label="Full name" required error={errors.name} hint="As it should appear on certificates. Letters and spaces only.">
+                {(c) => (
+                    <Input
+                        {...c}
                         name="name"
-                        placeholder="Enter your full name"
-                        className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                        autoComplete="name"
+                        maxLength={100}
                         value={formData.name || ""}
-                        onChange={handleInputChange}
-                        required
+                        onChange={(e) => { if (/^[A-Za-z\s]*$/.test(e.target.value)) updateFormData({ name: e.target.value }); }}
                     />
-                </div>
+                )}
+            </FormField>
 
-                {/* Career Choice */}
-                <div className="lg:col-span-2">
-                    <label htmlFor="careerChoice" className="block text-sm font-medium text-gray-700 mb-2">
-                        Career Choice *
-                    </label>
-                    <select
-                        id="careerChoice"
-                        name="careerChoice"
-                        className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
-                        value={formData.careerChoice || ""}
-                        onChange={handleInputChange}
-                        required
-                    >
-                        <option value="">Select Career Choice</option>
-                        <option value="Placement">Placement</option>
-                        <option value="Higher Education">Higher Education</option>
-                        <option value="Entrepreneurship">Entrepreneurship</option>
-                        <option value="Research & Development (R&D)">Research & Development (R&D)</option>
-                        <option value="Civil Services">Civil Services</option>
-                        <option value="Social Service / NGOs">Social Service / NGOs</option>
-                        <option value="Overseas Career">Overseas Career</option>
-                    </select>
-                </div>
-
-                {/* Email (auto-generated) */}
-                <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                        Email Address *
-                    </label>
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="Auto-generated based on username"
-                        className="w-full h-12 px-4 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
-                        value={formData.email || ""}
-                        readOnly
-                        required
-                    />
-                    <p className="text-xs text-gray-500 mt-1">Email is auto-generated based on username</p>
-                </div>
-
-                {/* Phone Number */}
-                <div className="lg:col-span-2">
-                    <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700 mb-2">
-                        Phone Number *
-                    </label>
+            <FormField name="phoneNumber" label="Phone number" required error={errors.phoneNumber}>
+                {(c) => (
                     <div className="flex gap-2">
-                        <select
-                            name="countryCode"
-                            className="w-32 h-12 px-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
-                            value={formData.countryCode || "+91"}
-                            onChange={handleInputChange}
-                            required
-                        >
-                            {countryCodes.map((country, index) => (
-                                <option key={`${country.code}-${index}`} value={country.dial_code}>
-                                    {country.dial_code} {country.name}
-                                </option>
-                            ))}
-                        </select>
-                        <input
+                        <div className="w-28 shrink-0">
+                            <NativeSelect
+                                aria-label="Country code"
+                                name="countryCode"
+                                value={formData.countryCode || "+91"}
+                                onChange={(e) => updateFormData({
+                                    countryCode: e.target.value,
+                                    countryName: countryCodes.find((x) => x.dial_code === e.target.value)?.name || "",
+                                })}
+                            >
+                                {countryCodes.map((country, i) => (
+                                    <option key={`${country.code}-${i}`} value={country.dial_code}>{country.dial_code} {country.name}</option>
+                                ))}
+                            </NativeSelect>
+                        </div>
+                        <Input
+                            {...c}
                             type="tel"
-                            id="phoneNumber"
                             name="phoneNumber"
-                            placeholder="Enter 10-digit phone number"
-                            className="flex-1 h-12 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                            value={formData.phoneNumber || ""}
-                            onChange={handleInputChange}
-                            pattern="[0-9]{10}"
+                            inputMode="numeric"
+                            autoComplete="tel-national"
                             maxLength={10}
-                            required
+                            placeholder="10-digit number"
+                            value={formData.phoneNumber || ""}
+                            onChange={(e) => { if (/^\d{0,10}$/.test(e.target.value)) updateFormData({ phoneNumber: e.target.value }); }}
                         />
                     </div>
-                </div>
+                )}
+            </FormField>
 
-            </div>
+            <FormField name="campus" label="Campus" required error={errors.campus}>
+                {(c) => (
+                    <NativeSelect
+                        {...c}
+                        value={formData.campus || ""}
+                        // The clubs on offer depend on the campus, so an earlier pick no longer counts.
+                        onChange={(e) => updateFormData({ campus: e.target.value, selectedDomain: "", selectedClub: "", selectedClubName: "", pathway: "" })}
+                    >
+                        <option value="">Select campus</option>
+                        {CAMPUSES.map((x) => <option key={x} value={x}>{x}</option>)}
+                    </NativeSelect>
+                )}
+            </FormField>
 
-            <div className="mt-6 bg-blue-50 p-4 rounded-lg">
-                <p className="text-sm text-blue-800">
-                    <strong>Note:</strong> Fields marked with * are required. Make sure all information is accurate
-                    as it will be used for program communications and certificates.
-                </p>
-            </div>
+            <FormField name="year" label="Academic year" required error={errors.year}>
+                {(c) => (
+                    <NativeSelect {...c} value={formData.year || ""} onChange={set("year")}>
+                        <option value="">Select year</option>
+                        {YEARS.map((x) => <option key={x} value={x}>{x} Year</option>)}
+                    </NativeSelect>
+                )}
+            </FormField>
+
+            <FormField name="branch" label="Branch" required error={errors.branch}>
+                {(c) => (
+                    <div className="space-y-2">
+                        <NativeSelect
+                            {...c}
+                            value={isOtherBranch ? "Other" : (formData.branch || "")}
+                            onChange={(e) => {
+                                const other = e.target.value === "Other";
+                                setIsOtherBranch(other);
+                                updateFormData({ branch: other ? "" : e.target.value });
+                            }}
+                        >
+                            <option value="">Select branch</option>
+                            {branchNames.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}
+                            <option value="Other">Other</option>
+                        </NativeSelect>
+                        {isOtherBranch && (
+                            <Input aria-label="Branch name" autoFocus placeholder="Type your branch name" value={formData.branch || ""} onChange={set("branch")} />
+                        )}
+                    </div>
+                )}
+            </FormField>
+
+            <FormField name="gender" label="Gender" required error={errors.gender}>
+                {(c) => (
+                    <NativeSelect
+                        {...c}
+                        value={formData.gender || ""}
+                        // Hostels are listed by gender.
+                        onChange={(e) => updateFormData({ gender: e.target.value, hostelName: "" })}
+                    >
+                        <option value="">Select gender</option>
+                        {["Male", "Female", "Other"].map((x) => <option key={x} value={x}>{x}</option>)}
+                    </NativeSelect>
+                )}
+            </FormField>
+
+            <FormField name="careerChoice" label="Career choice" required error={errors.careerChoice} className="sm:col-span-2" hint="Used to suggest activities that fit your plans.">
+                {(c) => (
+                    <NativeSelect {...c} value={formData.careerChoice || ""} onChange={set("careerChoice")}>
+                        <option value="">Select career choice</option>
+                        {CAREERS.map((x) => <option key={x} value={x}>{x}</option>)}
+                    </NativeSelect>
+                )}
+            </FormField>
         </div>
     );
 }

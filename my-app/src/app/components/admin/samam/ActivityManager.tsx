@@ -5,6 +5,9 @@ import { FiSearch, FiRefreshCw, FiPlus, FiActivity, FiCheckCircle, FiAlertCircle
 import { toast } from "sonner";
 import { BRAND, DOMAIN_COLORS } from "./SharedUI";
 import { usePersistedState } from "@/lib/hooks/usePersistedState";
+import { LevelBadge } from "@/components/ui/level-badge";
+import { ACTIVITY_LEVELS } from "@/lib/samamLevels";
+import { toISTDateString } from "@/lib/formatSchedule";
 
 const DOMAIN_NAMES: Record<string, string> = {
   TEC: "TEC (Technical)",
@@ -52,6 +55,7 @@ export default function ActivityManager({
   const [selectedDomain, setSelectedDomain] = usePersistedState(`samam_activities_domain_${role}`, "");
   const [selectedCategory, setSelectedCategory] = usePersistedState(`samam_activities_category_${role}`, "");
   const [selectedStatus, setSelectedStatus] = usePersistedState(`samam_activities_status_${role}`, "");
+  const [selectedLevel, setSelectedLevel] = usePersistedState(`samam_activities_level_${role}`, "");
   const [exporting, setExporting] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
@@ -130,6 +134,7 @@ export default function ActivityManager({
         }
       }
       if (selectedCategory && (a.category || "General") !== selectedCategory) return false;
+      if (selectedLevel && (a.samam_level || "none") !== selectedLevel) return false;
       if (selectedStatus) {
         const info = getActivityStatusInfo(a);
         const isCompleted = info.label === "Completed" || info.label === "Activity Completed";
@@ -138,7 +143,7 @@ export default function ActivityManager({
       }
       return true;
     });
-  }, [filteredActivities, selectedDomain, selectedCategory, selectedStatus]);
+  }, [filteredActivities, selectedDomain, selectedCategory, selectedStatus, selectedLevel]);
 
   const groupedActivities = displayActivities.reduce((acc: any, curr: any) => {
     const domain = curr.domain || "Other";
@@ -199,6 +204,7 @@ export default function ActivityManager({
         { header: "Title", key: "title", width: 40 },
         { header: "Domain", key: "domain", width: 10 },
         { header: "Category", key: "category", width: 26 },
+        { header: "Level", key: "level", width: 14 },
         { header: "Points", key: "points", width: 9 },
         { header: "Enrolled", key: "enrolled", width: 10 },
         { header: "Max Seats", key: "max", width: 11 },
@@ -218,7 +224,7 @@ export default function ActivityManager({
       });
       header.height = 22;
       ws.views = [{ state: "frozen", ySplit: 1 }];
-      ws.autoFilter = { from: "A1", to: "N1" };
+      ws.autoFilter = { from: "A1", to: "O1" };
 
       const ordered = orderedDomainGroups.flatMap(([, categoriesObj]: [string, any]) =>
         Object.values(categoriesObj).flat() as any[]
@@ -231,10 +237,11 @@ export default function ActivityManager({
           title: a.title,
           domain: a.domain || "—",
           category: a.category || "General",
+          level: a.samam_level || "Not set",
           points: a.points ?? a.sdc_credits ?? 0,
           enrolled: a.enrolledCount || 0,
           max: a.max_participants || a.max_seats || "∞",
-          date: a.activity_date ? String(a.activity_date).slice(0, 10) : "—",
+          date: a.activity_date ? toISTDateString(a.activity_date) : "—",
           start: a.start_time ? String(a.start_time).slice(0, 5) : "—",
           end: a.end_time ? String(a.end_time).slice(0, 5) : "—",
           venue: a.venue || "—",
@@ -278,7 +285,7 @@ export default function ActivityManager({
         {/* Fixed widths: a <select> sizes itself to the selected option's
             text, so picking a long domain/category name used to widen it and
             shove the Refresh / New Activity buttons across the row. */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-3 flex-wrap">
           <select
             value={selectedDomain}
             onChange={(e) => { setSelectedDomain(e.target.value); setSelectedCategory(""); }}
@@ -307,6 +314,17 @@ export default function ActivityManager({
             <option value="active">Active</option>
             <option value="completed">Completed</option>
           </select>
+
+          <select
+            aria-label="Filter by level"
+            value={selectedLevel}
+            onChange={(e) => setSelectedLevel(e.target.value)}
+            className="h-9 px-3 text-[13px] border border-gray-200 rounded-md focus:outline-none focus:border-gray-400 transition-colors shadow-sm bg-white w-32 truncate"
+          >
+            <option value="">All Levels</option>
+            {ACTIVITY_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
+            <option value="none">Level not set</option>
+          </select>
         </div>
         <button onClick={fetchActivities}
           className="h-9 px-4 text-[13px] font-medium border border-gray-200 rounded-md text-gray-600 hover:bg-gray-50 flex items-center gap-2 transition-colors shadow-sm shrink-0">
@@ -324,7 +342,7 @@ export default function ActivityManager({
         </Link>
       </div>
 
-      <div className="bg-white rounded-md border border-gray-200 flex-1 flex flex-col">
+      <div className="pt-2">
         <div>
           {activitiesLoading ? (
             <div className="p-5 space-y-4">{[...Array(6)].map((_,i) => <div key={i} className="h-8 bg-gray-100 rounded-sm animate-pulse" />)}</div>
@@ -338,21 +356,21 @@ export default function ActivityManager({
               {orderedDomainGroups.map(([domain, categoriesObj]: [string, any]) => (
                 <div key={domain} className="space-y-6">
                   <div className="flex items-center gap-3">
-                    <h2 className="text-xl font-bold text-gray-900">{DOMAIN_NAMES[domain] || domain}</h2>
+                    <h2 className="text-lg font-bold text-gray-900">{DOMAIN_NAMES[domain] || domain}</h2>
                     <span className="text-[11px] font-medium text-gray-500 bg-gray-100 px-2.5 py-0.5 rounded-full border border-gray-200">
                       {Object.values(categoriesObj).flat().length} Activities
                     </span>
                     <div className="flex-1 border-b border-gray-200"></div>
                   </div>
                   
-                  <div className="space-y-8 pl-4">
+                  <div className="space-y-6">
                     {/* overflow-hidden + the inner scroller keep each table
                         inside its card's border. The scroll container used to
                         sit above the headings, so a table wider than the
                         viewport spilled out past the card's own border
                         instead of scrolling within it. */}
                     {Object.entries(categoriesObj).map(([category, items]: [string, any]) => (
-                      <div key={category} className="bg-white rounded-md border border-gray-200 overflow-hidden">
+                      <div key={category} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
                         <div className="bg-gray-50 px-5 py-3 border-b border-gray-200 flex justify-between items-center">
                           <h3 className="font-semibold text-gray-800 text-[14px]">{category}</h3>
                           <span className="text-[11px] font-medium text-gray-500 bg-gray-200 px-2 py-0.5 rounded-full">{items.length} Activities</span>
@@ -361,14 +379,14 @@ export default function ActivityManager({
                         {/* min-width sized for every column plus the labelled
                             action buttons, so the table scrolls horizontally
                             rather than compressing until buttons wrap. */}
-                        <table className="w-full min-w-[1020px] text-[13px]">
+                        <table className="w-full min-w-[1080px] text-[13px]">
                           <thead className="bg-gray-50/50 border-b border-gray-100">
                             <tr>
                               {/* No "Type" column — it repeated the category,
                                   which is already this card's heading and the
                                   dropdown filter, and its long values were
                                   what forced the table past the card. */}
-                              {["Code", "Title", "Points", "Enrollment", "Status", "Approval", "Actions"].map((h, i) => (
+                              {["Code", "Title", "Level", "Points", "Enrollment", "Status", "Approval", "Actions"].map((h, i) => (
                                 <th
                                   key={i}
                                   className={`px-5 py-3 font-semibold text-gray-600 whitespace-nowrap ${h === "Actions" ? "text-right" : "text-left"}`}
@@ -382,12 +400,13 @@ export default function ActivityManager({
                             {items.map((a: any) => (
                               <tr key={a.id} className="hover:bg-gray-50/50 transition-colors group">
                                 <td className="px-5 py-3">
-                                  <span className="font-mono text-[11px] text-gray-600">{a.code}</span>
+                                  <span className="whitespace-nowrap font-mono text-xs text-gray-600">{a.code}</span>
                                 </td>
                                 <td className="px-5 py-3 align-middle">
                                   <p className="font-medium text-gray-900 max-w-[320px] leading-snug">{a.title}</p>
                                   {a.description && <p className="text-[11px] text-gray-500 truncate max-w-[320px] mt-0.5">{a.description}</p>}
                                 </td>
+                                <td className="px-5 py-3"><LevelBadge activity={a} staff short /></td>
                                 <td className="px-5 py-3 font-medium text-gray-900">{a.points || a.sdc_credits}</td>
                                 <td className="px-5 py-3">
                                   <div className="flex items-center gap-1.5 text-gray-600">
@@ -399,7 +418,7 @@ export default function ActivityManager({
                                   {(() => {
                                     const info = getActivityStatusInfo(a);
                                     return (
-                                      <div className={`flex flex-col gap-0.5 text-[11px] font-medium ${info.color}`}>
+                                      <div className={`flex flex-col gap-0.5 whitespace-nowrap text-xs font-medium ${info.color}`}>
                                         <span className="flex items-center gap-1.5">
                                           {info.label === "Registrations Active" || info.subLabel === "Report Generated" ? <FiCheckCircle size={12} /> : <FiAlertCircle size={12} />}
                                           {info.label}
@@ -410,7 +429,7 @@ export default function ActivityManager({
                                   })()}
                                 </td>
                                 <td className="px-5 py-3">
-                                  <span className={`flex items-center gap-1.5 text-[11px] font-medium ${a.approval_status === 'active' ? "text-emerald-700" : a.approval_status === 'pending_approval' ? "text-amber-600" : a.approval_status === 'rejected' ? "text-red-600" : "text-emerald-700"}`}>
+                                  <span className={`flex items-center gap-1.5 text-xs font-medium ${a.approval_status === 'active' ? "text-emerald-700" : a.approval_status === 'pending_approval' ? "text-amber-600" : a.approval_status === 'rejected' ? "text-red-600" : "text-emerald-700"}`}>
                                     {a.approval_status === 'pending_approval' ? <FiAlertCircle size={12} /> : <FiCheckCircle size={12} />}
                                     {a.approval_status === 'pending_approval' ? "Pending" : a.approval_status === 'rejected' ? "Rejected" : "Approved"}
                                   </span>
@@ -470,15 +489,19 @@ export default function ActivityManager({
                                     </Link>
                                     <button
                                       onClick={() => setSelectedActivityForPoster(a)}
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-medium rounded-md border border-gray-200 text-gray-700 hover:bg-purple-50 hover:text-purple-700 hover:border-purple-200 transition-colors whitespace-nowrap"
+                                      aria-label={`Poster for ${a.title}`}
+                                      title="Poster"
+                                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700"
                                     >
-                                      <FiImage size={13} /> Poster
+                                      <FiImage size={14} aria-hidden />
                                     </button>
                                     <button
                                       onClick={() => deleteActivity(a.code)}
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-medium rounded-md border border-gray-200 text-gray-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-colors whitespace-nowrap"
+                                      aria-label={`Delete ${a.title}`}
+                                      title="Delete"
+                                      className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 text-gray-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700"
                                     >
-                                      <FiTrash2 size={13} /> Delete
+                                      <FiTrash2 size={14} aria-hidden />
                                     </button>
                                   </div>
                                 </td>
@@ -504,7 +527,7 @@ export default function ActivityManager({
                 <h3 className="font-bold text-gray-900">Activity Poster</h3>
                 <p className="text-xs text-gray-500 mt-0.5">{selectedActivityForPoster.title}</p>
               </div>
-              <button onClick={() => { setSelectedActivityForPoster(null); setPosterFile(null); }} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
+              <button aria-label="Close" onClick={() => { setSelectedActivityForPoster(null); setPosterFile(null); }} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100">
                 <FiX size={18} />
               </button>
             </div>

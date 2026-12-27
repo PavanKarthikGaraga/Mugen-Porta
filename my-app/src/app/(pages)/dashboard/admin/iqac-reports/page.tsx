@@ -40,7 +40,7 @@ function ReportCell({ r, busy, onView }: { r: IqacRow; busy: boolean; onView: (r
     <button
       onClick={() => onView(r)}
       disabled={busy}
-      className="inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-lg text-white bg-red-700 hover:bg-red-800 disabled:opacity-50 transition-colors whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded-lg text-white bg-brand hover:bg-brand-dark disabled:opacity-50 transition-colors whitespace-nowrap"
     >
       {busy ? <FiRefreshCw size={12} className="animate-spin" /> : <FiEye size={12} />}
       View Report

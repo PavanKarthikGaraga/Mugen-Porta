@@ -1,157 +1,65 @@
-export default function Confirmation({ formData, updateFormData }) {
+import { FiEdit2 } from "react-icons/fi";
+import { countryCodes } from "../../../../Data/coutries";
+import { isKLH, type RegisterForm } from "../validation";
+
+interface StepProps { formData: RegisterForm; goToStep: (step: number) => void }
+
+export default function Confirmation({ formData: f, goToStep }: StepProps) {
+    const sections: { title: string; step: number; rows: [string, string | undefined][] }[] = [
+        {
+            title: "Personal details", step: 4, rows: [
+                ["University ID", f.username], ["Full name", f.name], ["Email", f.email],
+                ["Phone", f.phoneNumber && `${f.countryCode || "+91"} ${f.phoneNumber}`],
+                ["Campus", f.campus], ["Branch", f.branch], ["Year", f.year && `${f.year} Year`],
+                ["Gender", f.gender], ["Career choice", f.careerChoice],
+            ],
+        },
+        {
+            title: "Club", step: 5, rows: [
+                ["Domain", f.selectedDomain], ["Club", f.selectedClubName || f.selectedClub],
+                ...(f.selectedClub === "ESO01" ? [["Pathway", f.pathway] as [string, string]] : []),
+            ],
+        },
+        {
+            title: "Address", step: 6, rows: [
+                ["Country", countryCodes.find((c) => c.code === f.country)?.name || f.country],
+                ["State", f.state], ["District", f.district], ["PIN code", f.pincode], ["Stay", f.residenceType],
+                ...(!isKLH(f.campus) && f.residenceType === "Hostel" ? [["Hostel", f.hostelName] as [string, string]] : []),
+                ...(!isKLH(f.campus) && f.residenceType === "Day Scholar" ? [["Bus route", f.busRoute] as [string, string]] : []),
+            ],
+        },
+    ];
+
     return (
-        <div className="bg-white p-6 md:p-8 max-w-none">
-            <h2 className="text-2xl font-bold mb-6 text-center">Confirmation</h2>
-            
-            <div className="mb-6">
-                <p className="text-gray-700 text-center leading-relaxed">
-                    Please review all the information you have provided. Make sure everything is correct 
-                    before submitting your registration.
-                </p>
-            </div>
+        <div className="space-y-5">
+            {sections.map((s) => (
+                <section key={s.title} className="rounded-xl border border-gray-200">
+                    <header className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
+                        <h2 className="text-sm font-bold text-gray-900">{s.title}</h2>
+                        <button type="button" onClick={() => goToStep(s.step)} aria-label={`Edit ${s.title.toLowerCase()}`} className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-brand hover:bg-brand-soft">
+                            <FiEdit2 size={13} aria-hidden /> Edit
+                        </button>
+                    </header>
+                    <dl className="grid gap-x-6 gap-y-3 px-4 py-4 sm:grid-cols-2">
+                        {s.rows.map(([label, value]) => (
+                            <div key={label} className="min-w-0">
+                                <dt className="text-xs text-gray-500">{label}</dt>
+                                <dd className="break-words text-sm font-medium text-gray-900">{value || "Not provided"}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+            ))}
 
-            <div className="grid gap-6 lg:grid-cols-2">
-                <div className="space-y-6">
-                    {/* Personal Information */}
-                    <div className="bg-gray-50 p-6 rounded-lg border">
-                        <h3 className="text-lg font-semibold mb-4 text-gray-800">Personal Information</h3>
-                        <div className="grid gap-3 text-sm">
-                            <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                    <p className="text-gray-600">Username:</p>
-                                    <p className="font-medium">{formData.username || "Not provided"}</p>
-                                </div>
-                                <div>
-                                    <p className="text-gray-600">Branch:</p>
-                                    <p className="font-medium">{formData.branch || "Not provided"}</p>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                    <p className="text-gray-600">Full Name:</p>
-                                    <p className="font-medium">{formData.name || "Not provided"}</p>
-                                </div>
-                                 <div>
-                                    <p className="text-gray-600">Campus:</p>
-                                    <p className="font-medium">{formData.campus || "Not provided"}</p>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                    <p className="text-gray-600">Email:</p>
-                                    <p className="font-medium">{formData.email || "Not provided"}</p>
-                                </div>
-                                <div>
-                                    <p className="text-gray-600">Phone:</p>
-                                    <p className="font-medium">{formData.countryCode} {formData.phoneNumber || "Not provided"}</p>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                    <p className="text-gray-600">Gender:</p>
-                                    <p className="font-medium">{formData.gender || "Not provided"}</p>
-                                </div>
-                                <div>
-                                    <p className="text-gray-600">Year:</p>
-                                    <p className="font-medium">{formData.year || "Not provided"}</p>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div className="col-span-2">
-                                    <p className="text-gray-600">Career Choice:</p>
-                                    <p className="font-medium">{formData.careerChoice || "Not provided"}</p>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-                <div className="space-y-6">
-                    {/* Project Selection */}
-                    <div className="bg-gray-50 p-6 rounded-lg border">
-                        <h3 className="text-lg font-semibold mb-4 text-gray-800">Project Selection</h3>
-                        <div className="grid grid-cols-2 gap-2">
-                            <div>
-                                <p className="text-sm text-gray-600">Domain:</p>
-                                <p className="font-medium">{formData.selectedDomain || "Not selected"}</p>
-                            </div>
-                            <div>
-                                <p className="text-sm text-gray-600">Club:</p>
-                                <p className="font-medium">{formData.selectedClubName || formData.selectedClub || "Not selected"}</p>
-                            </div>
-                            {formData.selectedClub === "ESO01" && (
-                                <div className="col-span-2 mt-2">
-                                    <p className="text-sm text-gray-600">Pathway:</p>
-                                    <p className="font-medium">{formData.pathway || "Not selected"}</p>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Address Information */}
-                    <div className="bg-gray-50 p-6 rounded-lg border">
-                        <h3 className="text-lg font-semibold mb-4 text-gray-800">Address Information</h3>
-                        <div className="grid gap-3 text-sm">
-                            <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                    <p className="text-gray-600">Country:</p>
-                                    <p className="font-medium">{formData.countryName || formData.country || "Not provided"}</p>
-                                </div>
-                                <div>
-                                    <p className="text-gray-600">State:</p>
-                                    <p className="font-medium">{formData.state || "Not provided"}</p>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                    <p className="text-gray-600">District:</p>
-                                    <p className="font-medium">{formData.district || "Not provided"}</p>
-                                </div>
-                                <div>
-                                    <p className="text-gray-600">PIN Code:</p>
-                                    <p className="font-medium">{formData.pincode || "Not provided"}</p>
-                                </div>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                    <p className="text-gray-600">Residence Type:</p>
-                                    <p className="font-medium">{formData.residenceType || "Not provided"}</p>
-                                </div>
-                                {formData.residenceType === "Hostel" && !["KLH - Bachupally", "KLH - Aziz Nagar", "KLH - GBS"].includes(formData.campus) && (
-                                    <div>
-                                        <p className="text-gray-600">Hostel:</p>
-                                        <p className="font-medium">{formData.hostelName || "Not provided"}</p>
-                                    </div>
-                                )}
-                                {formData.residenceType === "Day Scholar" && !["KLH - Bachupally", "KLH - Aziz Nagar", "KLH - GBS"].includes(formData.campus) && (
-                                    <div>
-                                        <p className="text-gray-600">Bus Route:</p>
-                                        <p className="font-medium">{formData.busRoute || "Not provided"}</p>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Final Confirmation */}
-            <div className="mt-8 bg-gray-50 p-6 rounded-lg border">
-                <h3 className="text-lg font-semibold mb-3 text-gray-800">Final Confirmation</h3>
-                <p className="text-sm text-gray-700 leading-relaxed mb-4">
-                    By clicking Submit Registration, you confirm that:
-                </p>
-                <ul className="text-sm text-gray-700 space-y-1 mb-4">
-                    <li>• All information provided is accurate and complete</li>
-                    <li>• You agree to participate actively in the program</li>
-                    <li>• You understand the program requirements and commitments</li>
-                    <li>• You accept the terms and conditions of the program</li>
+            <div className="rounded-xl bg-gray-50 p-4 text-sm text-gray-700">
+                <p className="font-semibold text-gray-900">By submitting, you confirm that:</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                    <li>All information provided is accurate and complete</li>
+                    <li>You agree to participate actively in the program</li>
+                    <li>You understand the program requirements and commitments</li>
+                    <li>You accept the terms and conditions of the program</li>
                 </ul>
-                <div className="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded text-sm">
-                    <strong>Important:</strong> Once submitted, you will receive a confirmation email. 
-                    The selection process will begin, and you will be notified about the results within 7-10 business days.
-                </div>
+                <p className="mt-3 text-gray-600">Once submitted, you will receive a confirmation email. The selection process will begin, and you will be notified about the results within 7-10 business days.</p>
             </div>
         </div>
     );

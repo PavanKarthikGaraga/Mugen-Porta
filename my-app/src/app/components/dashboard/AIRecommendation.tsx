@@ -21,7 +21,7 @@ export default function AIRecommendation({ rec }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <p className="text-xs font-semibold text-gray-900 leading-snug">{title}</p>
-          <span className={`flex-shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full ${config.badge}`}>
+          <span className={`flex-shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-full ${config.badge}`}>
             {config.label}
           </span>
         </div>

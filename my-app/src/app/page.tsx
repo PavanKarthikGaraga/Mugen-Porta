@@ -366,7 +366,7 @@ export default function Home() {
             </Link>
             <Link
               href="/auth/register"
-              className="inline-flex h-8 sm:h-10 items-center justify-center rounded-lg bg-red-900 px-3 sm:px-6 text-xs sm:text-sm font-semibold text-white shadow-md shadow-red-900/20 transition-all hover:bg-red-800 whitespace-nowrap"
+              className="inline-flex h-8 sm:h-10 items-center justify-center rounded-lg bg-brand px-3 sm:px-6 text-xs sm:text-sm font-semibold text-white shadow-md shadow-red-900/20 transition-all hover:bg-brand-dark whitespace-nowrap"
             >
               Get Started
             </Link>
@@ -397,7 +397,7 @@ export default function Home() {
                 <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
                   <Link
                     href="/auth/register"
-                    className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-red-900 px-7 text-base font-semibold text-white shadow-lg shadow-red-900/25 transition-all hover:bg-red-800 hover:shadow-xl hover:shadow-red-900/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-900 focus-visible:ring-offset-2"
+                    className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand px-7 text-base font-semibold text-white shadow-lg shadow-red-900/25 transition-all hover:bg-brand-dark hover:shadow-xl hover:shadow-red-900/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-900 focus-visible:ring-offset-2"
                   >
                     Start your journey
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -881,7 +881,7 @@ export default function Home() {
             <div className="flex flex-col items-center gap-6">
               <Link
                 href="/auth/register"
-                className="inline-flex h-16 items-center justify-center rounded-xl bg-red-900 px-12 text-xl font-bold text-white shadow-xl shadow-red-900/30 transition-all hover:bg-red-800 hover:-translate-y-1 hover:shadow-2xl hover:shadow-red-900/40"
+                className="inline-flex h-16 items-center justify-center rounded-xl bg-brand px-12 text-xl font-bold text-white shadow-xl shadow-red-900/30 transition-all hover:bg-brand-dark hover:-translate-y-1 hover:shadow-2xl hover:shadow-red-900/40"
               >
                 Welcome to SAMAM
                 <ArrowRight className="ml-3 h-6 w-6" />

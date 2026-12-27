@@ -251,7 +251,7 @@ export default function AdminAwardPage() {
           <button 
             type="submit"
             disabled={loadingStudent || !studentId.trim()}
-            className="px-6 py-3 bg-gray-900 text-white font-medium rounded-xl hover:bg-gray-800 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+            className="px-6 py-3 bg-brand text-white font-medium rounded-xl hover:bg-brand-dark disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
           >
             {loadingStudent ? <FiLoader className="animate-spin" /> : "Fetch Student"}
           </button>
@@ -443,7 +443,7 @@ export default function AdminAwardPage() {
 
                 {selectedActivity && (
                   <div className="p-4 rounded-xl bg-gray-50 border border-gray-200">
-                    <p className="text-[10px] font-mono text-gray-400">{selectedActivity.code}</p>
+                    <p className="text-[11px] font-mono text-gray-400">{selectedActivity.code}</p>
                     <p className="text-sm font-bold text-gray-900 mt-0.5">{selectedActivity.title}</p>
                     <p className="text-xs text-gray-500 mt-1">
                       {[selectedActivity.category, selectedActivity.domain,

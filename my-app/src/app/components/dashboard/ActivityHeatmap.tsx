@@ -28,7 +28,7 @@ export default function ActivityHeatmap({
         {months.map((m, i) => (
           <div
             key={m}
-            className="text-[9px] text-gray-400"
+            className="text-[11px] text-gray-400"
             style={{ width: `${(cols / months.length) * (cellSize + gap)}px`, flexShrink: 0 }}
           >
             {m}
@@ -61,7 +61,7 @@ export default function ActivityHeatmap({
 
       {/* Legend */}
       <div className="flex items-center gap-1.5 mt-2">
-        <span className="text-[9px] text-gray-400">Less</span>
+        <span className="text-[11px] text-gray-400">Less</span>
         {opacity.map((op, i) => (
           <div
             key={i}
@@ -73,7 +73,7 @@ export default function ActivityHeatmap({
             }}
           />
         ))}
-        <span className="text-[9px] text-gray-400">More</span>
+        <span className="text-[11px] text-gray-400">More</span>
       </div>
     </div>
   );

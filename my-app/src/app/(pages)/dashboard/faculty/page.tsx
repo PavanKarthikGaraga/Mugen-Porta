@@ -327,7 +327,7 @@ export default function FacultyOverviewPage() {
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-semibold text-gray-800 truncate">{club.name}</div>
-                      <div className="text-[10px] text-gray-400">Click to filter</div>
+                      <div className="text-[11px] text-gray-400">Click to filter</div>
                     </div>
                   </button>
                 ))}

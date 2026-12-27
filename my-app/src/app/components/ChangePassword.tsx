@@ -242,7 +242,7 @@ export default function ChangePassword({ isOpen, onClose }) {
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-red-800 hover:bg-red-900"
+                            className=""
                             disabled={loading}
                         >
                             {loading ? (

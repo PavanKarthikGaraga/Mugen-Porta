@@ -95,13 +95,13 @@ export default function LearningJourneyPage() {
                 <FiZap size={15} className="text-amber-500" />
               </div>
               <div>
-                <p className="text-[10px] text-gray-400 uppercase tracking-wider leading-none">Total SAMAM Points</p>
+                <p className="text-[11px] text-gray-400 uppercase tracking-wider leading-none">Total SAMAM Points</p>
                 <p className="text-2xl font-black text-gray-900 leading-tight">{studentCredits.toLocaleString()}</p>
               </div>
             </div>
             {nextLevel ? (
               <>
-                <div className="flex items-center justify-between text-[10px] text-gray-500 mb-1">
+                <div className="flex items-center justify-between text-[11px] text-gray-500 mb-1">
                   <span>→ {nextLevel.name}</span>
                   <span className="font-bold" style={{ color: nextLevel.color }}>
                     {nextLevel.credits_required - studentCredits > 0
@@ -160,7 +160,7 @@ export default function LearningJourneyPage() {
                   {/* Badges */}
                   {current && unlocked && (
                     <span
-                      className="absolute -top-1 -right-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center text-[8px] font-black text-white"
+                      className="absolute -top-1 -right-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center text-[11px] font-black text-white"
                       style={{ backgroundColor: stage.color }}
                     >
                       YOU
@@ -202,11 +202,11 @@ export default function LearningJourneyPage() {
 
                         {/* Status chip */}
                         {current && unlocked ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                             ✦ Current Level
                           </span>
                         ) : unlocked ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 flex items-center gap-0.5">
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 flex items-center gap-0.5">
                             <FiCheckCircle size={9} /> Unlocked
                           </span>
                         ) : null}
@@ -215,10 +215,10 @@ export default function LearningJourneyPage() {
                       {/* Required points */}
                       <div className="flex items-center gap-2 flex-shrink-0">
                         {stage.credits_required === 0 ? (
-                          <span className="text-[10px] font-semibold text-gray-400">Starting level</span>
+                          <span className="text-[11px] font-semibold text-gray-400">Starting level</span>
                         ) : (
                           <span
-                            className="text-[10px] font-bold px-2.5 py-1 rounded-xl border"
+                            className="text-[11px] font-bold px-2.5 py-1 rounded-xl border"
                             style={{
                               color: unlocked ? stage.color : "#6B7280",
                               backgroundColor: unlocked ? stage.bg : "#F9FAFB",
@@ -237,7 +237,7 @@ export default function LearningJourneyPage() {
                     {/* Progress bar — only for current level */}
                     {current && nextStage && (
                       <div className="mt-3">
-                        <div className="flex items-center justify-between text-[10px] text-gray-400 mb-1">
+                        <div className="flex items-center justify-between text-[11px] text-gray-400 mb-1">
                           <span>{studentCredits.toLocaleString()} / {nextStage.credits_required.toLocaleString()} pts</span>
                           <span className="font-bold" style={{ color: stage.color }}>{progressPct}%</span>
                         </div>
@@ -247,7 +247,7 @@ export default function LearningJourneyPage() {
                             style={{ width: `${progressPct}%`, backgroundColor: stage.color }}
                           />
                         </div>
-                        <p className="text-[10px] text-gray-400 mt-1">
+                        <p className="text-[11px] text-gray-400 mt-1">
                           {(nextStage.credits_required - studentCredits).toLocaleString()} more pts to reach <span className="font-bold" style={{ color: nextStage.color }}>{nextStage.name}</span>
                         </p>
                       </div>
@@ -255,7 +255,7 @@ export default function LearningJourneyPage() {
 
                     {/* Locked: show how many pts still needed */}
                     {!unlocked && (
-                      <p className="text-[10px] text-gray-400 mt-1.5 flex items-center gap-1">
+                      <p className="text-[11px] text-gray-400 mt-1.5 flex items-center gap-1">
                         <FiLock size={9} />
                         Earn {ptsNeeded.toLocaleString()} more pts to unlock
                       </p>

@@ -374,7 +374,7 @@ export default function SAMAMStudentDashboardLayout({ children }: { children: Re
         >
           <FiSearch size={13} className="text-zinc-400" />
           <span className="text-xs">Quick search activities, badges…</span>
-          <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-zinc-200/60 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 font-semibold">
+          <kbd className="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-zinc-200/60 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 font-semibold">
             ⌘K
           </kbd>
         </button>
@@ -413,7 +413,7 @@ export default function SAMAMStudentDashboardLayout({ children }: { children: Re
                 <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/50">
                   <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">Notifications</span>
                   {unreadCount > 0 && (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-950/60 text-[#970003] dark:text-red-300 border border-red-200/60 dark:border-red-900/40">
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-950/60 text-[#970003] dark:text-red-300 border border-red-200/60 dark:border-red-900/40">
                       {unreadCount} unread
                     </span>
                   )}
@@ -436,7 +436,7 @@ export default function SAMAMStudentDashboardLayout({ children }: { children: Re
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">{n.title}</p>
                           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-2 leading-relaxed">{linkifyText(n.message)}</p>
-                          <p className="text-[10px] text-zinc-400 mt-1">
+                          <p className="text-[11px] text-zinc-400 mt-1">
                             {new Date(n.time || n.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                           </p>
                         </div>
@@ -539,7 +539,7 @@ export default function SAMAMStudentDashboardLayout({ children }: { children: Re
 
               return (
                 <div key={group.title} className="space-y-0.5">
-                  <div className="px-3 pb-1 text-[10px] font-bold tracking-wider uppercase text-zinc-400 dark:text-zinc-500 select-none">
+                  <div className="px-3 pb-1 text-[11px] font-bold tracking-wider uppercase text-zinc-400 dark:text-zinc-500 select-none">
                     {group.title}
                   </div>
                   {visibleItems.map((item) => {
@@ -570,7 +570,7 @@ export default function SAMAMStudentDashboardLayout({ children }: { children: Re
 
                         {item.badge && (
                           <span className={`
-                            text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wide
+                            text-[11px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wide
                             ${item.badgeType === "emerald" ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/40" : ""}
                             ${item.badgeType === "purple" ? "bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 border border-purple-200/50 dark:border-purple-800/40" : ""}
                             ${item.badgeType === "blue" ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 border border-blue-200/50 dark:border-blue-800/40" : ""}
@@ -590,7 +590,7 @@ export default function SAMAMStudentDashboardLayout({ children }: { children: Re
           <div className="p-3 border-t border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/30">
             <div className="text-[11px] text-zinc-400 dark:text-zinc-500 px-1 flex flex-col gap-1">
               <span>KL University SAC</span>
-              <span className="text-[10px] leading-tight text-zinc-400/90 dark:text-zinc-500/90">
+              <span className="text-[11px] leading-tight text-zinc-400/90 dark:text-zinc-500/90">
                 Designed and Developed by{" "}
                 <a href="https://sac.kluniversity.in/" target="_blank" rel="noopener noreferrer" className="text-zinc-600 dark:text-zinc-300 hover:text-[#970003] dark:hover:text-red-400 underline-offset-2 hover:underline font-medium">Student Activity Center (SAC)</a>
               </span>
@@ -600,7 +600,7 @@ export default function SAMAMStudentDashboardLayout({ children }: { children: Re
 
         {/* Main Canvas */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <main className="flex-1 overflow-y-auto bg-zinc-50/70 dark:bg-[#090A0E] focus:outline-none flex flex-col justify-between">
+          <main className="relative flex-1 overflow-y-auto bg-zinc-50/70 dark:bg-[#090A0E] focus:outline-none flex flex-col justify-between">
             <div>
               {/* Breadcrumb strip */}
               <div className="px-4 sm:px-6 lg:px-8 border-b border-zinc-200/60 dark:border-zinc-800/60 bg-white/40 dark:bg-zinc-950/40 backdrop-blur-xs">

@@ -6,6 +6,7 @@ import { safeMessage } from '@/lib/apiSecurity';
 import { ensureActivitySchema } from '@/lib/dbMigrate';
 import { getLeadClubIds } from '@/lib/leadScope';
 import { getLeadActivitySeries } from '@/lib/leadActivitySeries';
+import { ACTIVITY_LEVEL_ERROR, normalizeActivityLevel } from '@/lib/samamLevels';
 
 async function getLeadClubData() {
     const cookieStore = await cookies();
@@ -150,7 +151,7 @@ export async function GET(request: Request) {
         const [rows] = await pool.execute(`
             SELECT id, code, title, description, domain, category,
                    sdc_credits as points, max_seats as max_participants, status,
-                   difficulty, activity_pack, faculty_name, sdgs, hours,
+                   samam_level, difficulty, activity_pack, faculty_name, sdgs, hours,
                    activity_date, start_time, end_time, venue, registration_open,
                    approval_status, submitted_by, created_at, poster_url,
                    (SELECT COUNT(*) FROM activity_enrollments ar WHERE ar.activity_code = activity_catalogue.code) as enrolledCount,
@@ -182,7 +183,7 @@ export async function POST(request: Request) {
         const body = await request.json();
         const {
             code, title, description, domain, category, points, max_participants, status,
-            difficulty, activity_pack, faculty_name, sdgs, hours,
+            activity_pack, faculty_name, sdgs, hours,
             purpose, outcomes, competencies, ga, resources, assignments, timeline,
             activity_date, start_time, end_time, venue, registration_open,
             sdc_credits, max_seats
@@ -193,6 +194,11 @@ export async function POST(request: Request) {
 
         if (!title || !domain || (finalPoints === undefined) || !code || !category) {
             return NextResponse.json({ message: 'Code, title, domain, category, and points are required' }, { status: 400 });
+        }
+
+        const samamLevel = normalizeActivityLevel(body.samam_level);
+        if (!samamLevel) {
+            return NextResponse.json({ field: 'samam_level', message: ACTIVITY_LEVEL_ERROR }, { status: 400 });
         }
 
         // A lead may create activities in any series resolved for their
@@ -225,14 +231,14 @@ export async function POST(request: Request) {
             [result] = await pool.execute(`
                 INSERT INTO activity_catalogue
                 (code, title, description, domain, category, sdc_credits, max_seats, status,
-                 difficulty, activity_pack, faculty_name, sdgs, hours,
+                 samam_level, activity_pack, faculty_name, sdgs, hours,
                  purpose, outcomes, competencies, ga, resources, assignments, timeline,
                  activity_date, start_time, end_time, venue, registration_open,
                  created_by, submitted_by, approval_status, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())
             `, [
                 code, title, description || '', domain, category, finalPoints, finalMaxSeats || null, status || 'upcoming',
-                difficulty || 'Beginner', activity_pack || null, faculty_name || null,
+                samamLevel, activity_pack || null, faculty_name || null,
                 safeJson(sdgs), hours || 0.0,
                 purpose || null, safeJson(outcomes), safeJson(competencies), safeJson(ga),
                 safeJson(resources), safeJson(assignments), safeJson(timeline),
@@ -242,7 +248,7 @@ export async function POST(request: Request) {
             ]);
         } catch (sqlError: any) {
             if (sqlError?.code === 'ER_DUP_ENTRY') {
-                return NextResponse.json({ message: `Activity code "${code}" is already in use. Click the refresh button next to the code to get the next free one.` }, { status: 409 });
+                return NextResponse.json({ field: 'code', message: `Activity code "${code}" is already in use. Click the refresh button next to the code to get the next free one.` }, { status: 409 });
             }
             return NextResponse.json({ error: sqlError.message, sqlError: true }, { status: 500 });
         }

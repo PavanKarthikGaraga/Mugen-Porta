@@ -121,7 +121,7 @@ export default function AdminResetPasswordPage() {
             <div>
                 <div className="flex items-center gap-2">
                     <h1 className="text-2xl font-bold text-gray-900">Reset Password</h1>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-900 text-white uppercase tracking-wide">Dev Only</span>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-900 text-white uppercase tracking-wide">Dev Only</span>
                 </div>
                 <p className="text-sm text-gray-500 mt-1">
                     Look up any administrator, lead, faculty member, or student by username and reset their
@@ -147,7 +147,7 @@ export default function AdminResetPasswordPage() {
                     <button
                         onClick={search}
                         disabled={searching}
-                        className="flex items-center gap-2 px-5 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="flex items-center gap-2 px-5 py-2 bg-brand text-white rounded-lg hover:bg-brand-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                         {searching ? "Searching…" : "Search"}
                     </button>
@@ -192,7 +192,7 @@ export default function AdminResetPasswordPage() {
                     <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end">
                         <button
                             onClick={() => setShowConfirm(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+                            className="flex items-center gap-2 px-4 py-2 bg-brand text-white rounded-lg hover:bg-brand-dark transition-colors text-sm font-medium"
                         >
                             <FiKey size={14} /> Reset Password to Default
                         </button>
@@ -222,7 +222,7 @@ export default function AdminResetPasswordPage() {
                                 <button
                                     onClick={doReset}
                                     disabled={resetting}
-                                    className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors disabled:opacity-60"
+                                    className="px-4 py-2 bg-brand text-white rounded-md hover:bg-brand-dark transition-colors disabled:opacity-60"
                                 >
                                     {resetting ? "Resetting…" : "Confirm Reset"}
                                 </button>
