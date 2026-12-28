@@ -1,6 +1,6 @@
 import type { Borders, Cell, Fill, Workbook, Worksheet } from "exceljs";
 import {
-    analyseMonth, monthLabel, outcomesText, statusLabel, STATUS_DONE, STATUS_PENDING,
+    analyseMonth, monthLabel, STATUS_DONE,
     type ConsolidatedActivity, type ConsolidatedMonthlyData,
 } from "@/lib/consolidatedMonthly";
 
@@ -64,11 +64,11 @@ const COL = {
     sno: { header: "S.No", width: 7, value: (_a, i) => i + 1 },
     title: { header: "Activity Name", width: 42, value: (a) => a.title, wrap: true },
     date: { header: "Date", width: 14, value: (a) => new Date(`${a.date}T00:00:00Z`), numFmt: "dd-mmm-yyyy" },
-    status: { header: "Status", width: 16, value: statusLabel },
+    status: { header: "Status", width: 16, value: () => STATUS_DONE },
     domain: { header: "Domain", width: 13, value: (a) => a.domain },
     club: { header: "Club Name", width: 26, value: (a) => a.club ?? "", wrap: true },
     students: { header: "No. of Students Participated", width: 16, value: (a) => a.students ?? "-", numFmt: "#,##0" },
-    outcomes: { header: "Outcomes", width: 85, value: outcomesText, wrap: true },
+    outcomes: { header: "Outcomes", width: 85, value: (a) => a.gist, wrap: true },
 } satisfies Record<string, ActivityColumn>;
 
 const CENTRAL_COLUMNS: ActivityColumn[] = [COL.sno, COL.title, COL.date, COL.status, COL.domain, COL.students, COL.outcomes];
@@ -118,11 +118,6 @@ function addActivitySheet(
             if (c.numFmt) cell.numFmt = c.numFmt;
             if (index % 2 === 1) cell.fill = solid(RED_TINT);
             if (c.wrap) lines = Math.max(lines, wrappedLines(String(value), c.width));
-            if (c === COL.status) {
-                cell.font = { bold: true, color: { argb: a.completed ? INK : RED } };
-                // The Analytics sheet counts this text, so only the two known values are allowed.
-                cell.dataValidation = { type: "list", allowBlank: false, formulae: [`"${STATUS_DONE},${STATUS_PENDING}"`] };
-            }
         });
         row.height = rowHeight(lines);
     });
@@ -140,17 +135,17 @@ function columnRef(sheetName: string, columns: ActivityColumn[], column: Activit
 
 /**
  * Analytics sheet. Counts are formulas over the two activity sheets, so
- * correcting a status or a student count there updates the numbers here.
+ * correcting a domain or a student count there updates the numbers here.
  */
 function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
     const analysis = analyseMonth(data);
-    const COLUMNS = 8;
+    const COLUMNS = 5;
     const sheet = workbook.addWorksheet(ANALYTICS_SHEET, {
         views: [{ state: "frozen", ySplit: 2, showGridLines: false }],
         pageSetup: { orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
         properties: { tabColor: { argb: RED } },
     });
-    const widths = [40, 16, 16, 16, 16, 16, 16, 20];
+    const widths = [44, 26, 26, 26, 28];
     widths.forEach((w, i) => { sheet.getColumn(i + 1).width = w; });
     const totalWidth = widths.reduce((a, b) => a + b, 0);
     titleRows(sheet, "Consolidated Monthly Activity Report", monthLabel(data.month), COLUMNS);
@@ -158,7 +153,6 @@ function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
     const ref = (kind: "central" | "club", column: ActivityColumn) => kind === "central"
         ? columnRef(CENTRAL_SHEET, CENTRAL_COLUMNS, column, data.central.length)
         : columnRef(CLUB_SHEET, CLUB_COLUMNS, column, data.clubs.length);
-    const done = `"${STATUS_DONE}"`;
 
     let r = 4;
     const sectionTitle = (text: string) => {
@@ -189,7 +183,7 @@ function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
             cell.border = BOX;
             cell.font = { bold: !!opts.total || i === 0, color: { argb: opts.total ? RED : INK } };
             cell.alignment = i === 0 ? { vertical: "middle", wrapText: true } : { horizontal: "center", vertical: "middle" };
-            cell.numFmt = i === 6 ? "0%" : "#,##0";
+            cell.numFmt = "#,##0";
             if (opts.total) cell.fill = solid(RED_TINT);
         });
         if (opts.merge) sheet.mergeCells(r, opts.merge[0], r, opts.merge[1]);
@@ -198,31 +192,24 @@ function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
         sheet.getRow(r).height = rowHeight(typeof first === "string" ? wrappedLines(first, firstWidth) : 1);
         r++;
     };
-    const rate = (row: number, s: { total: number; completed: number }): Value => ({
-        formula: `IF(D${row}=0,0,E${row}/D${row})`, result: s.total ? s.completed / s.total : 0,
-    });
     const sum = (col: string, from: number, to: number, result: number): Value =>
         ({ formula: `SUM(${col}${from}:${col}${to})`, result });
-    const minus = (row: number, s: { total: number; completed: number }): Value =>
-        ({ formula: `D${row}-E${row}`, result: s.total - s.completed });
     const totalRow = (label: string, from: number, s: typeof analysis.overall, split?: [Value, Value], merge?: [number, number]) => {
         const to = r - 1;
         tableRow([
             label, split?.[0] ?? "", split?.[1] ?? "",
-            sum("D", from, to, s.total), sum("E", from, to, s.completed), minus(r, s), rate(r, s), sum("H", from, to, s.students),
+            sum("D", from, to, s.total), sum("E", from, to, s.students),
         ], { total: true, merge });
     };
 
     // --- Central vs club ---
     sectionTitle("Overall summary");
-    tableHeader(["Activity Type", "", "", "Total Activities", "Completed", "Not Completed", "Completion %", "Students Participated"], [1, 3]);
+    tableHeader(["Activity Type", "", "", "Activities Completed", "Students Participated"], [1, 3]);
     let from = r;
     for (const [kind, s] of [["central", analysis.central], ["club", analysis.clubs]] as const) {
         tableRow([
             s.name, "", "",
-            { formula: `COUNTIF(${ref(kind, COL.status)},${done})+COUNTIF(${ref(kind, COL.status)},"${STATUS_PENDING}")`, result: s.total },
-            { formula: `COUNTIF(${ref(kind, COL.status)},${done})`, result: s.completed },
-            minus(r, s), rate(r, s),
+            { formula: `COUNTIF(${ref(kind, COL.status)},"${STATUS_DONE}")`, result: s.total },
             { formula: `SUM(${ref(kind, COL.students)})`, result: s.students },
         ], { merge: [1, 3] });
     }
@@ -231,7 +218,7 @@ function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
 
     // --- Domain-wise ---
     sectionTitle("Domain-wise analysis");
-    tableHeader(["Domain", "Central Activities", "Club Activities", "Total Activities", "Completed", "Not Completed", "Completion %", "Students Participated"]);
+    tableHeader(["Domain", "Central Activities", "Club Activities", "Total Activities", "Students Participated"]);
     from = r;
     for (const d of analysis.domains) {
         const key = `$A${r}`;
@@ -240,11 +227,6 @@ function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
             { formula: `COUNTIF(${ref("central", COL.domain)},${key})`, result: d.central },
             { formula: `COUNTIF(${ref("club", COL.domain)},${key})`, result: d.club },
             { formula: `B${r}+C${r}`, result: d.total },
-            {
-                formula: `COUNTIFS(${ref("central", COL.domain)},${key},${ref("central", COL.status)},${done})+COUNTIFS(${ref("club", COL.domain)},${key},${ref("club", COL.status)},${done})`,
-                result: d.completed,
-            },
-            minus(r, d), rate(r, d),
             {
                 formula: `SUMIF(${ref("central", COL.domain)},${key},${ref("central", COL.students)})+SUMIF(${ref("club", COL.domain)},${key},${ref("club", COL.students)})`,
                 result: d.students,
@@ -259,15 +241,13 @@ function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
     // --- Club-wise ---
     if (analysis.clubStats.length > 0) {
         sectionTitle("Club-wise analysis");
-        tableHeader(["Club Name", "Domain", "", "Total Activities", "Completed", "Not Completed", "Completion %", "Students Participated"], [2, 3]);
+        tableHeader(["Club Name", "Domain", "", "Activities Completed", "Students Participated"], [2, 3]);
         from = r;
         for (const c of analysis.clubStats) {
             const match = `${ref("club", COL.club)},$A${r},${ref("club", COL.domain)},$B${r}`;
             tableRow([
                 c.name, c.domain, "",
                 { formula: `COUNTIFS(${match})`, result: c.total },
-                { formula: `COUNTIFS(${match},${ref("club", COL.status)},${done})`, result: c.completed },
-                minus(r, c), rate(r, c),
                 { formula: `SUMIFS(${ref("club", COL.students)},${match})`, result: c.students },
             ], { merge: [2, 3] });
         }

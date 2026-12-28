@@ -337,8 +337,8 @@ let _aiUsageLogDone = false;
  * student and per feature (see the AI Logs admin page at
  * /dashboard/admin/dev/ai-logs). "feature" values: 'career_roadmap',
  * 'role_matches', 'role_fit' -- the first two Career Dashboard panels plus
- * the separate Career Roadmap questionnaire, the only 3 callGeminiJSON call
- * sites in the app.
+ * the separate Career Roadmap questionnaire -- and 'monthly_sheet', the
+ * admin Consolidated Monthly Sheet.
  */
 export async function ensureAiUsageLogTable() {
     if (_aiUsageLogDone) return;
@@ -363,7 +363,7 @@ export async function ensureAiUsageLogTable() {
 /** Non-fatal: a logging failure should never break the student-facing AI call it's logging. */
 export async function logAiUsage(entry: {
     username: string;
-    feature: 'career_roadmap' | 'role_matches' | 'role_fit';
+    feature: 'career_roadmap' | 'role_matches' | 'role_fit' | 'monthly_sheet';
     provider: string;
     model: string | null;
     usage: { promptTokens: number; completionTokens: number; totalTokens: number } | null;
@@ -386,6 +386,30 @@ export async function logAiUsage(entry: {
     } catch (err) {
         console.error('AI usage log insert failed (non-fatal):', err);
     }
+}
+
+let _monthlySheetAnalysisDone = false;
+
+/**
+ * Saved AI analysis of activity reports for the Consolidated Monthly Sheet, so
+ * each report is analysed once. report_hash is a fingerprint of the report
+ * text: when the report is edited it no longer matches and is analysed again.
+ * domain is only set for central activities, which have no domain of their own.
+ */
+export async function ensureMonthlySheetAnalysisTable() {
+    if (_monthlySheetAnalysisDone) return;
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS monthly_sheet_analysis (
+            source        VARCHAR(10) NOT NULL,
+            activity_code VARCHAR(50) NOT NULL,
+            domain        VARCHAR(10) DEFAULT NULL,
+            gist          TEXT        NOT NULL,
+            report_hash   CHAR(64)    NOT NULL,
+            updated_at    TIMESTAMP   DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (source, activity_code)
+        )
+    `);
+    _monthlySheetAnalysisDone = true;
 }
 
 let _userLogsDone = false;

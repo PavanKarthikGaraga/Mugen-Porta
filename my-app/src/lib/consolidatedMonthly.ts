@@ -1,20 +1,17 @@
-import { UNMAPPED_DOMAIN } from "@/lib/centralActivityDomains";
-
-/** One activity row of the Consolidated Monthly Sheet. */
+/** One activity of the Consolidated Monthly Sheet. Only activities with a generated report are listed. */
 export interface ConsolidatedActivity {
     code: string;
     title: string;
     /** YYYY-MM-DD */
     date: string;
-    /** True once the activity's report has been generated. */
-    completed: boolean;
+    /** Empty while the AI has not decided the domain of a new central activity. */
     domain: string;
     /** Organizing club; null for central activities. */
     club: string | null;
     /** null when no participation figure is recorded. */
     students: number | null;
-    /** Up to 3 learning outcomes picked at random from the generated report. */
-    outcomes: string[];
+    /** Two lines written by the AI from the whole report: what happened, what students gained. Empty until analysed. */
+    gist: string;
 }
 
 export interface ConsolidatedMonthlyData {
@@ -22,19 +19,21 @@ export interface ConsolidatedMonthlyData {
     month: string;
     central: ConsolidatedActivity[];
     clubs: ConsolidatedActivity[];
+    /** Reports the AI has not analysed yet. */
+    pending: number;
 }
 
 export const CLUB_DOMAINS = ["TEC", "LCH", "ESO", "IIE", "HWB"];
 export const NO_CLUB = "Not assigned";
+/** Every listed activity has a generated report, which is what makes it completed. */
 export const STATUS_DONE = "Completed";
-export const STATUS_PENDING = "Not Completed";
 
-const DOMAIN_NAMES: Record<string, string> = {
+export const DOMAIN_NAMES: Record<string, string> = {
     TEC: "Technical",
-    LCH: "Liberal Arts & Cultural",
-    ESO: "Extension & Society",
-    IIE: "Innovation & Entrepreneurship",
-    HWB: "Health & Wellbeing",
+    LCH: "Liberal Arts, Culture & Heritage",
+    ESO: "Extension & Outreach",
+    IIE: "Innovation, Incubation & Entrepreneurship",
+    HWB: "Health & Wellness",
 };
 const DOMAIN_ORDER = [...CLUB_DOMAINS, "WDC"];
 const OUTCOMES_PER_DOMAIN = 6;
@@ -42,18 +41,9 @@ const OUTCOMES_PER_DOMAIN = 6;
 export const domainLabel = (d: string) => (DOMAIN_NAMES[d] ? `${d} (${DOMAIN_NAMES[d]})` : d);
 
 const domainRank = (d: string) => {
-    if (d === UNMAPPED_DOMAIN) return 99;
     const i = DOMAIN_ORDER.indexOf(d);
     return i === -1 ? 50 : i;
 };
-
-export const statusLabel = (a: ConsolidatedActivity) => (a.completed ? STATUS_DONE : STATUS_PENDING);
-
-export function outcomesText(a: ConsolidatedActivity): string {
-    if (!a.completed) return "Report not generated";
-    if (a.outcomes.length === 0) return "No learning outcomes in the report";
-    return a.outcomes.map((o, i) => `${i + 1}. ${o}`).join("\n");
-}
 
 export function monthLabel(month: string): string {
     const [y, m] = month.split("-").map(Number);
@@ -69,7 +59,6 @@ export function dateLabel(date: string): string {
 export interface GroupStats {
     name: string;
     total: number;
-    completed: number;
     students: number;
 }
 
@@ -99,11 +88,9 @@ export interface MonthlyAnalysis {
 const stats = (name: string, acts: ConsolidatedActivity[]): GroupStats => ({
     name,
     total: acts.length,
-    completed: acts.filter((a) => a.completed).length,
     students: acts.reduce((s, a) => s + (a.students ?? 0), 0),
 });
 
-const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : 0);
 const num = (n: number) => n.toLocaleString("en-IN");
 const count = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
 const activities = (n: number) => count(n, "activity", "activities");
@@ -173,8 +160,7 @@ function buildSummary(
 
     // --- Month overview ---
     const overview = [
-        `${activities(overall.total)} scheduled in ${label}: ${num(central.total)} central and ${num(clubs.total)} club.`,
-        `${num(overall.completed)} of ${num(overall.total)} (${pct(overall.completed, overall.total)}%) completed with a generated report: ${num(central.completed)} of ${num(central.total)} central and ${num(clubs.completed)} of ${num(clubs.total)} club.`,
+        `${activities(overall.total)} completed in ${label}: ${num(central.total)} central and ${num(clubs.total)} club.`,
         `Total participation recorded: ${students(overall.students)} (${num(central.students)} in central and ${num(clubs.students)} in club activities). A student who joined several activities is counted once for each.`,
     ];
     const withCount = all.filter((a) => a.students !== null);
@@ -203,7 +189,7 @@ function buildSummary(
         if (d.total === 0) return `${domainLabel(d.name)}: no activities this month.`;
         const split = d.central && d.club ? ` (${num(d.central)} central, ${num(d.club)} club)` : d.central ? " (central)" : " (club)";
         const top = [...(byDomain.get(d.name) ?? [])].filter((a) => a.students).sort((a, b) => b.students! - a.students!)[0];
-        return `${domainLabel(d.name)}: ${activities(d.total)}${split}, ${num(d.completed)} completed (${pct(d.completed, d.total)}%), ${students(d.students)}.`
+        return `${domainLabel(d.name)}: ${activities(d.total)}${split}, ${students(d.students)}.`
             + (top ? ` Highest participation: ${withClub(top)}, ${students(top.students!)}.` : "");
     });
 
@@ -213,30 +199,14 @@ function buildSummary(
     ];
 
     // --- Learning outcomes ---
-    // One outcome per completed activity, best attended first, each domain capped.
+    // The best attended activities of each domain; the other two sheets have all of them.
     for (const d of s.domains) {
-        const seen = new Set<string>();
-        const points: string[] = [];
-        const acts = [...(byDomain.get(d.name) ?? [])]
-            .filter((a) => a.outcomes.length > 0)
-            .sort((a, b) => (b.students ?? 0) - (a.students ?? 0));
-        for (const a of acts) {
-            if (points.length === OUTCOMES_PER_DOMAIN) break;
-            const outcome = a.outcomes.find((o) => !seen.has(o.toLowerCase()));
-            if (!outcome) continue;
-            seen.add(outcome.toLowerCase());
-            points.push(`${outcome.replace(/[.;,\s]+$/, "")}. [${withClub(a)}]`);
-        }
+        const points = [...(byDomain.get(d.name) ?? [])]
+            .filter((a) => a.gist)
+            .sort((a, b) => (b.students ?? 0) - (a.students ?? 0))
+            .slice(0, OUTCOMES_PER_DOMAIN)
+            .map((a) => `${withClub(a)}: ${a.gist.replace("\n", " ")}`);
         if (points.length > 0) sections.push({ heading: `Learning outcomes: ${domainLabel(d.name)}`, points });
     }
-
-    // --- Pending ---
-    const pending = all.filter((a) => !a.completed);
-    sections.push({
-        heading: "Reports pending",
-        points: pending.length === 0
-            ? ["All activities of the month have a generated report."]
-            : pending.map((a) => `${withClub(a)}, ${dateLabel(a.date)}, ${a.domain}`),
-    });
     return sections;
 }
