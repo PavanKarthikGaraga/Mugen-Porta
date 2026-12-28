@@ -2,8 +2,9 @@
  * Domain of each central activity.
  *
  * iqac_activities has no domain column, so the Consolidated Monthly Sheet looks
- * the domain up here by activity name. To map a new activity, add its title
- * under the right domain.
+ * the domain up here by activity name. Activities that are not listed get their
+ * domain from the AI analysis (monthlySheetAnalysis.ts); add a title here to
+ * set it by hand.
  */
 const TITLES_BY_DOMAIN: Record<string, string[]> = {
     TEC: [
@@ -202,8 +203,6 @@ const TITLES_BY_DOMAIN: Record<string, string[]> = {
     ],
 };
 
-export const UNMAPPED_DOMAIN = "Not mapped";
-
 /** Ignores case, punctuation, accents and "&" vs "and" so small typing differences still match. */
 const normalize = (title: string) =>
     title
@@ -237,20 +236,45 @@ function similarity(a: string, b: string): number {
     return (2 * shared) / (a.length + b.length - 2);
 }
 
-// High enough that only typos match; a different activity stays "Not mapped"
-// so it is noticed instead of being filed under a wrong domain.
+// High enough that only typos match, not a different activity.
 const TYPO_THRESHOLD = 0.88;
 
-export function centralActivityDomain(title: string): string {
-    const key = normalize(title);
-    if (!key) return UNMAPPED_DOMAIN;
-    const exact = EXACT.get(key);
-    if (exact) return exact;
+/** Distinct words of a name, using the same spelling rules as normalize(). */
+const wordsOf = (title: string) =>
+    new Set(title.split(/[^\p{L}\p{N}]+/u).map(normalize).filter((w) => w && w !== "and" && w !== "the" && w !== "of"));
 
-    let best = { score: 0, domain: UNMAPPED_DOMAIN };
+const ENTRY_WORDS = Object.entries(TITLES_BY_DOMAIN).flatMap(([domain, titles]) =>
+    titles.map((title) => ({ words: wordsOf(title), domain }))
+);
+const MIN_SHORT_NAME_WORDS = 3;
+// Words that say what kind of event it is, not what it is about.
+const GENERIC_WORDS = wordsOf(
+    "club orientation awareness programme workshop session event activity challenge training introduction foundation basics competition"
+);
+
+/**
+ * Domain when the name is a shortened listed title, e.g. "Phishing Awareness
+ * Simulation" for "Phishing Awareness & Social Engineering Simulation". Null if
+ * it is too short to tell, or fits titles of different domains.
+ */
+function shortenedTitleDomain(title: string): string | null {
+    const words = [...wordsOf(title)];
+    if (words.length < MIN_SHORT_NAME_WORDS || words.every((w) => GENERIC_WORDS.has(w))) return null;
+    const domains = new Set(ENTRY_WORDS.filter((e) => words.every((w) => e.words.has(w))).map((e) => e.domain));
+    return domains.size === 1 ? [...domains][0] : null;
+}
+
+/** Domain from the list above, or null when the activity is not in it. */
+export function centralActivityDomain(title: string): string | null {
+    const key = normalize(title);
+    if (!key) return null;
+    const listed = EXACT.get(key) ?? shortenedTitleDomain(title);
+    if (listed) return listed;
+
+    let best: { score: number; domain: string | null } = { score: 0, domain: null };
     for (const e of ENTRIES) {
         const score = similarity(key, e.key);
         if (score > best.score) best = { score, domain: e.domain };
     }
-    return best.score >= TYPO_THRESHOLD ? best.domain : UNMAPPED_DOMAIN;
+    return best.score >= TYPO_THRESHOLD ? best.domain : null;
 }
