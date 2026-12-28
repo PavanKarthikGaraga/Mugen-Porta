@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import {
     FiHome, FiUser, FiTruck, FiFolder, FiDatabase, FiUnlock, FiSettings, FiUsers,
     FiAward, FiStar, FiKey, FiMap, FiCheckSquare, FiActivity, FiFileText, FiBarChart2,
-    FiBell, FiClipboard, FiUserCheck, FiCpu, FiTarget
+    FiBell, FiClipboard, FiUserCheck, FiCpu, FiTarget, FiCalendar
 } from "react-icons/fi";
 import { toast } from "sonner";
 
@@ -54,6 +54,7 @@ export default function AdminDashboardLayout({ children }) {
             items: [
                 { name: 'Overview',        href: '/dashboard/admin',                 icon: FiHome      },
                 { name: 'Super Analytics', href: '/dashboard/admin/super-analytics', icon: FiBarChart2 },
+                { name: 'Consolidated Monthly Sheet', href: '/dashboard/admin/consolidated-monthly', icon: FiCalendar },
             ],
         },
         {
