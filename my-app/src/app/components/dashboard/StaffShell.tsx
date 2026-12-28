@@ -67,7 +67,7 @@ export default function StaffShell({
         )}
       >
         <item.icon size={16} aria-hidden className={cn("shrink-0", active ? "text-red-700" : "text-gray-400")} />
-        <span className="truncate">{item.name}</span>
+        <span className="min-w-0 break-words leading-snug">{item.name}</span>
       </Link>
     );
   };

@@ -1,4 +1,4 @@
-import type { Column } from "exceljs";
+import type { Column, Workbook } from "exceljs";
 
 export interface ExcelExportColumn {
   header: string;
@@ -75,6 +75,11 @@ export async function exportRowsToXlsx({
     });
   });
 
+  await downloadWorkbook(workbook, fileName);
+}
+
+/** Writes the workbook to .xlsx and triggers a browser download. */
+export async function downloadWorkbook(workbook: Workbook, fileName: string): Promise<void> {
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
