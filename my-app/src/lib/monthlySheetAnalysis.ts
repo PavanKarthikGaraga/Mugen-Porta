@@ -5,13 +5,14 @@ import {
 } from '@/lib/dbMigrate';
 import { callGeminiJSON } from '@/lib/gemini';
 import { centralActivityDomain } from '@/lib/centralActivityDomains';
-import { CLUB_DOMAINS, DOMAIN_NAMES, NO_CLUB, type ConsolidatedMonthlyData } from '@/lib/consolidatedMonthly';
+import { CLUB_DOMAINS, NO_CLUB, type ConsolidatedMonthlyData, type SheetPeriod } from '@/lib/consolidatedMonthly';
 
 /**
  * Server side of the Consolidated Monthly Sheet: loads the activities of a
- * month that have a generated report, and has Gemini turn each report into a
- * two-line gist (plus a domain for central activities that are not in the
- * domain list). Results are saved, so only new or edited reports are analysed.
+ * month, semester or academic year that have a generated report, and has Gemini
+ * turn each report into a two-line gist (plus a domain for central activities
+ * that are not in the domain list). Results are saved, so only new or edited
+ * reports are analysed.
  */
 
 // Six reports keep a prompt small enough for a specific gist of each one, and
@@ -27,7 +28,7 @@ const REPORT_FIELDS = ['overview', 'objectives', 'proceedings', 'key_highlights'
 
 type Source = 'central' | 'club';
 
-interface MonthRow {
+interface SheetRow {
     source: Source;
     code: string;
     title: string;
@@ -39,6 +40,7 @@ interface MonthRow {
     /** null until the report has been analysed. */
     gist: string | null;
     needsDomain: boolean;
+    reportUrl: string | null;
     report: Record<string, string>;
     hash: string;
 }
@@ -60,9 +62,16 @@ function clubOf(category: string, categoryClub: string | null, mappedClub: strin
     return name ? clubLabel(name) : NO_CLUB;
 }
 
-async function loadMonth(month: string): Promise<MonthRow[]> {
+/** Only our own uploads and web addresses may become a link in the workbook. */
+function reportLink(v: any): string | null {
+    const url = String(v ?? '').trim();
+    return /^(\/uploads\/|https?:\/\/)\S+$/i.test(url) ? url : null;
+}
+
+async function loadPeriod(period: SheetPeriod): Promise<SheetRow[]> {
     await Promise.all([ensureIqacTables(), ensureActivityReportsTable(), ensureMonthlySheetAnalysisTable()]);
-    const start = `${month}-01`;
+    const start = `${period.months[0]}-01`;
+    const last = `${period.months[period.months.length - 1]}-01`;
     const domainMarks = CLUB_DOMAINS.map(() => '?').join(',');
     const reportColumns = REPORT_FIELDS.map((f) => `r.${f}`).join(', ');
     const generated = `(r.status = 'generated' OR COALESCE(r.report_pdf_url, '') <> '')`;
@@ -71,17 +80,17 @@ async function loadMonth(month: string): Promise<MonthRow[]> {
         pool.execute(
             `SELECT a.activity_code AS code, a.title,
                     DATE_FORMAT(a.activity_date, '%Y-%m-%d') AS date,
-                    r.students_participated, ${reportColumns}
+                    r.students_participated, r.report_pdf_url, ${reportColumns}
              FROM iqac_activities a
              JOIN iqac_activity_reports r ON r.activity_code = a.activity_code AND ${generated}
              WHERE a.activity_date >= ? AND a.activity_date < DATE_ADD(?, INTERVAL 1 MONTH)
              ORDER BY a.activity_date ASC, a.activity_code ASC`,
-            [start, start]
+            [start, last]
         ),
         pool.execute(
             `SELECT ac.code, ac.title, ac.domain, ac.category,
                     DATE_FORMAT(ac.activity_date, '%Y-%m-%d') AS date,
-                    r.students_participated, ${reportColumns},
+                    r.students_participated, r.report_pdf_url, ${reportColumns},
                     (SELECT COUNT(*) FROM activity_enrollments ae
                       WHERE ae.activity_code = ac.code
                         AND ae.attendance_marked = TRUE
@@ -95,7 +104,7 @@ async function loadMonth(month: string): Promise<MonthRow[]> {
                AND ac.domain IN (${domainMarks})
                AND COALESCE(ac.approval_status, 'active') NOT IN ('pending_approval', 'rejected')
              ORDER BY FIELD(ac.domain, ${domainMarks}), ac.activity_date ASC, ac.code ASC`,
-            [start, start, ...CLUB_DOMAINS, ...CLUB_DOMAINS]
+            [start, last, ...CLUB_DOMAINS, ...CLUB_DOMAINS]
         ),
         pool.execute(
             `SELECT s.source, s.activity_code, s.domain, s.gist, s.report_hash
@@ -106,13 +115,13 @@ async function loadMonth(month: string): Promise<MonthRow[]> {
                 OR (s.source = 'club' AND s.activity_code IN
                        (SELECT code FROM activity_catalogue
                          WHERE activity_date >= ? AND activity_date < DATE_ADD(?, INTERVAL 1 MONTH)))`,
-            [start, start, start, start]
+            [start, last, start, last]
         ),
     ]);
 
     const savedByKey = new Map<string, any>(saved.map((s: any) => [`${s.source}|${s.activity_code}`, s]));
 
-    const toRow = (source: Source, r: any): MonthRow => {
+    const toRow = (source: Source, r: any): SheetRow => {
         const title = clean(r.title);
         const report = Object.fromEntries(REPORT_FIELDS.map((f) => [f, String(r[f] ?? '').trim()]));
         const hash = createHash('sha256').update(JSON.stringify([title, ...REPORT_FIELDS.map((f) => report[f])])).digest('hex');
@@ -127,6 +136,7 @@ async function loadMonth(month: string): Promise<MonthRow[]> {
             students: toCount(r.students_participated) ?? (Number(r.students_present) || null),
             gist: domain ? current?.gist ?? null : null,
             needsDomain: listed === null,
+            reportUrl: reportLink(r.report_pdf_url),
         };
     };
     return [...central.map((r: any) => toRow('central', r)), ...clubs.map((r: any) => toRow('club', r))];
@@ -165,7 +175,7 @@ const sentence = (v: any): string | null => {
 };
 
 /** Analyses one batch and saves every usable answer. Returns how many were saved. */
-async function analyseBatch(rows: MonthRow[], username: string): Promise<number> {
+async function analyseBatch(rows: SheetRow[], username: string): Promise<number> {
     const input = rows.map((r, id) => ({
         id,
         name: r.title,
@@ -200,28 +210,29 @@ async function analyseBatch(rows: MonthRow[], username: string): Promise<number>
     return done.size;
 }
 
-const isPending = (r: MonthRow) => r.gist === null;
+const isPending = (r: SheetRow) => r.gist === null;
 
-/** The month as saved so far, with the number of reports still to be analysed. */
-export async function getMonthlySheet(month: string): Promise<ConsolidatedMonthlyData> {
-    const rows = await loadMonth(month);
+/** The period as saved so far, with the number of reports still to be analysed. */
+export async function getConsolidatedSheet(period: SheetPeriod): Promise<ConsolidatedMonthlyData> {
+    const rows = await loadPeriod(period);
     const pick = (source: Source) => rows.filter((r) => r.source === source).map((r) => ({
         code: r.code, title: r.title, date: r.date, domain: r.domain ?? '', club: r.club, students: r.students, gist: r.gist ?? '',
+        reportUrl: r.reportUrl,
     }));
-    return { month, central: pick('central'), clubs: pick('club'), pending: rows.filter(isPending).length };
+    return { period: period.id, central: pick('central'), clubs: pick('club'), pending: rows.filter(isPending).length };
 }
 
 /**
- * Analyses the next few unanalysed reports of the month and returns how many
+ * Analyses the next few unanalysed reports of the period and returns how many
  * are left (unchanged when Gemini was too slow this time). The page calls this
  * until none are, so a long first run is a series of short requests and a
  * failure keeps everything saved up to that point.
  */
-export async function analyseNextReports(month: string, username: string): Promise<{ pending: number }> {
-    const pending = (await loadMonth(month)).filter(isPending);
+export async function analyseNextReports(period: SheetPeriod, username: string): Promise<{ pending: number }> {
+    const pending = (await loadPeriod(period)).filter(isPending);
     if (pending.length === 0) return { pending: 0 };
 
-    const batches: MonthRow[][] = [];
+    const batches: SheetRow[][] = [];
     for (let i = 0; i < pending.length && batches.length < CALLS_PER_REQUEST; i += REPORTS_PER_CALL) {
         batches.push(pending.slice(i, i + REPORTS_PER_CALL));
     }
