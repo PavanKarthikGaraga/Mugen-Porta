@@ -1,13 +1,14 @@
 import type { Borders, Cell, Fill, Workbook, Worksheet } from "exceljs";
 import {
-    analyseMonth, monthLabel, STATUS_DONE,
-    type ConsolidatedActivity, type ConsolidatedMonthlyData,
+    analysePeriod, periodOf, periodRange, STATUS_DONE,
+    type ConsolidatedActivity, type ConsolidatedMonthlyData, type SheetPeriod,
 } from "@/lib/consolidatedMonthly";
 
 const RED = "FF970003";
 const RED_TINT = "FFFBEDED";
 const WHITE = "FFFFFFFF";
 const INK = "FF1F2937";
+const LINK = "FF0563C1"; // Excel's own hyperlink blue
 const LINE = "FFE3C9C9";
 
 const ANALYTICS_SHEET = "Analytics";
@@ -58,6 +59,8 @@ interface ActivityColumn {
     value: (a: ConsolidatedActivity, index: number) => string | number | Date;
     wrap?: boolean;
     numFmt?: string;
+    /** Address the cell opens; null leaves it as plain text. */
+    link?: (a: ConsolidatedActivity) => string | null;
 }
 
 const COL = {
@@ -69,13 +72,14 @@ const COL = {
     club: { header: "Club Name", width: 26, value: (a) => a.club ?? "", wrap: true },
     students: { header: "No. of Students Participated", width: 16, value: (a) => a.students ?? "-", numFmt: "#,##0" },
     outcomes: { header: "Outcomes", width: 85, value: (a) => a.gist, wrap: true },
+    report: { header: "Report Link", width: 16, value: (a) => (a.reportUrl ? "View Report" : "Not available"), link: (a) => a.reportUrl },
 } satisfies Record<string, ActivityColumn>;
 
-const CENTRAL_COLUMNS: ActivityColumn[] = [COL.sno, COL.title, COL.date, COL.status, COL.domain, COL.students, COL.outcomes];
-const CLUB_COLUMNS: ActivityColumn[] = [COL.sno, COL.title, COL.date, COL.status, COL.domain, COL.club, COL.students, COL.outcomes];
+const CENTRAL_COLUMNS: ActivityColumn[] = [COL.sno, COL.title, COL.date, COL.status, COL.domain, COL.students, COL.outcomes, COL.report];
+const CLUB_COLUMNS: ActivityColumn[] = [COL.sno, COL.title, COL.date, COL.status, COL.domain, COL.club, COL.students, COL.outcomes, COL.report];
 
 function addActivitySheet(
-    workbook: Workbook, name: string, month: string, columns: ActivityColumn[], rows: ConsolidatedActivity[],
+    workbook: Workbook, name: string, subtitle: string, columns: ActivityColumn[], rows: ConsolidatedActivity[], siteUrl: string,
 ) {
     const sheet = workbook.addWorksheet(name, {
         views: [{ state: "frozen", xSplit: 2, ySplit: HEADER_ROW, showGridLines: false }],
@@ -83,7 +87,7 @@ function addActivitySheet(
         properties: { tabColor: { argb: RED } },
     });
     columns.forEach((c, i) => { sheet.getColumn(i + 1).width = c.width; });
-    titleRows(sheet, name, monthLabel(month), columns.length);
+    titleRows(sheet, name, subtitle, columns.length);
 
     const header = sheet.getRow(HEADER_ROW);
     columns.forEach((c, i) => {
@@ -96,7 +100,7 @@ function addActivitySheet(
     if (rows.length === 0) {
         sheet.mergeCells(HEADER_ROW + 1, 1, HEADER_ROW + 1, columns.length);
         const cell = sheet.getCell(HEADER_ROW + 1, 1);
-        cell.value = `No ${name.toLowerCase()} in ${monthLabel(month)}`;
+        cell.value = `No ${name.toLowerCase()} in ${subtitle}`;
         cell.alignment = { horizontal: "center", vertical: "middle" };
         cell.border = BOX;
         sheet.getRow(HEADER_ROW + 1).height = 26;
@@ -109,9 +113,11 @@ function addActivitySheet(
         columns.forEach((c, i) => {
             const cell = row.getCell(i + 1);
             const value = c.value(a, index);
-            cell.value = value;
+            const link = c.link?.(a);
+            // Uploads are stored as paths on this site; a workbook needs the full address.
+            cell.value = link ? { text: String(value), hyperlink: new URL(link, siteUrl).href, tooltip: "Open the report PDF" } : value;
             cell.border = BOX;
-            cell.font = { color: { argb: INK } };
+            cell.font = link ? { color: { argb: LINK }, underline: true } : { color: { argb: INK } };
             cell.alignment = c.wrap
                 ? { vertical: "middle", wrapText: true }
                 : { horizontal: "center", vertical: "middle" };
@@ -133,12 +139,14 @@ function columnRef(sheetName: string, columns: ActivityColumn[], column: Activit
     return `'${sheetName}'!$${letter}$${HEADER_ROW + 1}:$${letter}$${HEADER_ROW + Math.max(1, rowCount)}`;
 }
 
+const REPORT_NAMES = { month: "Monthly", odd: "Semester", even: "Semester", year: "Academic Year" } as const;
+
 /**
  * Analytics sheet. Counts are formulas over the two activity sheets, so
  * correcting a domain or a student count there updates the numbers here.
  */
-function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
-    const analysis = analyseMonth(data);
+function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData, period: SheetPeriod, subtitle: string) {
+    const analysis = analysePeriod(data);
     const COLUMNS = 5;
     const sheet = workbook.addWorksheet(ANALYTICS_SHEET, {
         views: [{ state: "frozen", ySplit: 2, showGridLines: false }],
@@ -148,7 +156,7 @@ function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
     const widths = [44, 26, 26, 26, 28];
     widths.forEach((w, i) => { sheet.getColumn(i + 1).width = w; });
     const totalWidth = widths.reduce((a, b) => a + b, 0);
-    titleRows(sheet, "Consolidated Monthly Activity Report", monthLabel(data.month), COLUMNS);
+    titleRows(sheet, `Consolidated ${REPORT_NAMES[period.kind]} Activity Report`, subtitle, COLUMNS);
 
     const ref = (kind: "central" | "club", column: ActivityColumn) => kind === "central"
         ? columnRef(CENTRAL_SHEET, CENTRAL_COLUMNS, column, data.central.length)
@@ -238,6 +246,33 @@ function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
     ]);
     r++;
 
+    // --- Month-wise, for a semester or an academic year ---
+    if (analysis.months.length > 0) {
+        sectionTitle("Month-wise analysis");
+        tableHeader(["Month", "Central Activities", "Club Activities", "Total Activities", "Students Participated"]);
+        from = r;
+        for (const m of analysis.months) {
+            const [year, month] = m.month.split("-").map(Number);
+            // DATE() accepts month 13 as January of the next year.
+            const within = (kind: "central" | "club") =>
+                `${ref(kind, COL.date)},">="&DATE(${year},${month},1),${ref(kind, COL.date)},"<"&DATE(${year},${month + 1},1)`;
+            tableRow([
+                m.name,
+                { formula: `COUNTIFS(${within("central")})`, result: m.central },
+                { formula: `COUNTIFS(${within("club")})`, result: m.club },
+                { formula: `B${r}+C${r}`, result: m.total },
+                {
+                    formula: `SUMIFS(${ref("central", COL.students)},${within("central")})+SUMIFS(${ref("club", COL.students)},${within("club")})`,
+                    result: m.students,
+                },
+            ]);
+        }
+        totalRow("Total", from, analysis.overall, [
+            sum("B", from, r - 1, analysis.central.total), sum("C", from, r - 1, analysis.clubs.total),
+        ]);
+        r++;
+    }
+
     // --- Club-wise ---
     if (analysis.clubStats.length > 0) {
         sectionTitle("Club-wise analysis");
@@ -256,7 +291,7 @@ function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
     }
 
     // --- Point-wise summary ---
-    if (analysis.summary.length > 0) sectionTitle(`Detailed summary of ${monthLabel(data.month)}`);
+    if (analysis.summary.length > 0) sectionTitle(`Detailed summary of ${period.label}`);
     for (const section of analysis.summary) {
         sheet.mergeCells(r, 1, r, COLUMNS);
         const heading = sheet.getCell(r, 1);
@@ -280,16 +315,21 @@ function addAnalyticsSheet(workbook: Workbook, data: ConsolidatedMonthlyData) {
     }
 }
 
-export async function buildConsolidatedWorkbook(data: ConsolidatedMonthlyData): Promise<Workbook> {
+/** `siteUrl` is this site's address, used to complete the report links. */
+export async function buildConsolidatedWorkbook(data: ConsolidatedMonthlyData, siteUrl: string): Promise<Workbook> {
+    const period = periodOf(data);
+    const range = periodRange(period);
+    const subtitle = range ? `${period.label} (${range})` : period.label;
     const ExcelJS = (await import("exceljs")).default;
     const workbook = new ExcelJS.Workbook();
     workbook.created = new Date();
     workbook.calcProperties.fullCalcOnLoad = true;
-    addAnalyticsSheet(workbook, data);
-    addActivitySheet(workbook, CENTRAL_SHEET, data.month, CENTRAL_COLUMNS, data.central);
-    addActivitySheet(workbook, CLUB_SHEET, data.month, CLUB_COLUMNS, data.clubs);
+    addAnalyticsSheet(workbook, data, period, subtitle);
+    addActivitySheet(workbook, CENTRAL_SHEET, subtitle, CENTRAL_COLUMNS, data.central, siteUrl);
+    addActivitySheet(workbook, CLUB_SHEET, subtitle, CLUB_COLUMNS, data.clubs, siteUrl);
     return workbook;
 }
 
-export const consolidatedFileName = (month: string) =>
-    `Consolidated_Monthly_Sheet_${monthLabel(month).replace(/\s+/g, "_")}.xlsx`;
+/** e.g. Consolidated_Monthly_Sheet_August_2026.xlsx, Consolidated_Sheet_Odd_Semester_2026-27.xlsx */
+export const consolidatedFileName = (period: SheetPeriod) =>
+    `Consolidated_${period.kind === "month" ? "Monthly_" : ""}Sheet_${period.label.replace(/\s+/g, "_")}.xlsx`;
