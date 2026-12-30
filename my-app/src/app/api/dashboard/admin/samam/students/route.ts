@@ -1,4 +1,5 @@
 import pool from '@/lib/db';
+import { levelFromPointsSql } from '@/lib/samamLevels';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/jwt';
@@ -114,7 +115,7 @@ export async function GET(request: Request) {
             conditions.push('(s.name LIKE ? OR s.username LIKE ?)');
             params.push(`%${search}%`, `%${search}%`);
         }
-        if (level) { conditions.push('COALESCE(sp.level, "Explorer") = ?'); params.push(level); }
+        if (level) { conditions.push(`${levelFromPointsSql('COALESCE(t.total_points, 0)')} = ?`); params.push(level); }
         if (year) { conditions.push('s.year = ?'); params.push(year); }
         if (branch) {
             const branches = branch.split(',').map((b) => b.trim()).filter(Boolean);
@@ -155,8 +156,7 @@ export async function GET(request: Request) {
                 s.clubId,
                 c.name as clubName,
                 c.domain as clubDomain,
-                COALESCE(sp.level, 'Explorer') as level,
-                COALESCE(sp.level_progress, 0) as level_progress,
+                ${levelFromPointsSql('COALESCE(t.total_points, 0)')} as level,
                 COALESCE(t.total_points, 0) as total_points,
                 COALESCE(sb.badge_count, 0) as badge_count,
                 NULLIF(GREATEST(
@@ -185,7 +185,11 @@ export async function GET(request: Request) {
             SELECT COUNT(DISTINCT s.username) as total
             FROM students s
             LEFT JOIN clubs c ON s.clubId = c.id
-            LEFT JOIN student_profiles sp ON s.username = sp.username
+            LEFT JOIN (
+                SELECT username, SUM(credits) as total_points
+                FROM sdc_transactions
+                GROUP BY username
+            ) t ON s.username = t.username
             ${where}
         `, params) as any[];
 

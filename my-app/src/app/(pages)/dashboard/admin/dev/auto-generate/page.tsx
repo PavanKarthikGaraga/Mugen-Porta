@@ -9,7 +9,6 @@ type Activity = {
     credits: number;
     badgeId: number | null;
     totalPresent: number;
-    missingPoints: number;
     missingCerts: number;
     missingBadges: number;
 };
@@ -107,7 +106,7 @@ export default function AutoGeneratePage() {
                 const json = await res.json();
 
                 if (json.success) {
-                    setProcessingLogs(prev => [...prev, `[SUCCESS] ${code}: Awarded ${json.pointsAwarded} points, ${json.certsAwarded} certs, ${json.badgesAwarded} badges.`]);
+                    setProcessingLogs(prev => [...prev, `[SUCCESS] ${code}: Awarded ${json.certsAwarded} certs, ${json.badgesAwarded} badges.`]);
                 } else {
                     setProcessingLogs(prev => [...prev, `[ERROR] ${code}: ${json.message || json.error}`]);
                 }
@@ -123,7 +122,6 @@ export default function AutoGeneratePage() {
 
     // Calculate Preview Stats
     const selectedActivities = activities.filter(a => selectedCodes.has(a.code));
-    const totalPoints = selectedActivities.reduce((sum, a) => sum + (a.missingPoints * a.credits), 0);
     const totalCerts = selectedActivities.reduce((sum, a) => sum + a.missingCerts, 0);
     const totalBadges = selectedActivities.reduce((sum, a) => sum + (a.badgeId ? a.missingBadges : 0), 0);
     const missingBadgeDefsCount = selectedActivities.filter(a => !a.badgeId && a.missingBadges > 0).length;
@@ -132,7 +130,7 @@ export default function AutoGeneratePage() {
         <div className="p-6 max-w-7xl mx-auto">
             <div className="mb-6">
                 <h1 className="text-3xl font-bold text-gray-900">Auto-Generate Allotments</h1>
-                <p className="text-gray-600 mt-2">Safely issue missing points, certificates, and badges for completed activities across all domains.</p>
+                <p className="text-gray-600 mt-2">Safely issue missing certificates and badges for completed activities across all domains.</p>
             </div>
 
             {loading ? (
@@ -158,7 +156,6 @@ export default function AutoGeneratePage() {
                                     </th>
                                     <th className="px-4 py-3">Activity</th>
                                     <th className="px-4 py-3">Domain</th>
-                                    <th className="px-4 py-3 text-center">Missing Points</th>
                                     <th className="px-4 py-3 text-center">Missing Certs</th>
                                     <th className="px-4 py-3 text-center">Missing Badges</th>
                                     <th className="px-4 py-3 text-right">Actions</th>
@@ -184,11 +181,6 @@ export default function AutoGeneratePage() {
                                         </td>
                                         <td className="px-4 py-3">
                                             <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-medium">{activity.domain}</span>
-                                        </td>
-                                        <td className="px-4 py-3 text-center">
-                                            {activity.missingPoints > 0 ? (
-                                                <span className="text-amber-600 font-bold">{activity.missingPoints} ({activity.missingPoints * activity.credits} pts)</span>
-                                            ) : <span className="text-gray-300">-</span>}
                                         </td>
                                         <td className="px-4 py-3 text-center">
                                             {activity.missingCerts > 0 ? (
@@ -234,10 +226,6 @@ export default function AutoGeneratePage() {
                             </div>
                             <div className="h-10 w-px bg-gray-200"></div>
                             <div className="flex items-center gap-4">
-                                <div className="bg-amber-50 border border-amber-200 rounded px-3 py-2">
-                                    <span className="block text-xs text-amber-700 font-semibold uppercase">Points</span>
-                                    <span className="text-lg font-bold text-amber-900">{totalPoints}</span>
-                                </div>
                                 <div className="bg-blue-50 border border-blue-200 rounded px-3 py-2">
                                     <span className="block text-xs text-blue-700 font-semibold uppercase">Certificates</span>
                                     <span className="text-lg font-bold text-blue-900">{totalCerts}</span>

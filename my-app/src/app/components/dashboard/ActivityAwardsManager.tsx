@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
 import {
-  FiCheckSquare, FiSquare, FiAward, FiStar, FiFileText,
+  FiCheckSquare, FiSquare, FiAward, FiFileText,
   FiLoader, FiCheckCircle, FiXCircle, FiClock, FiSearch,
 } from "react-icons/fi";
 import { BadgeIcon } from "@/lib/badgeIcons";
@@ -24,7 +24,6 @@ interface StudentRow {
   attendance: number;
   eligible: boolean;
   certificate: { verificationId: string; issuedOn: string; issuedByName: string } | null;
-  pointsFromActivity: number;
   badgeAwarded: boolean;
 }
 
@@ -41,15 +40,13 @@ export default function ActivityAwardsManager() {
 
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [activityInfo, setActivityInfo] = useState<{
-    code: string; title: string; domain: string; credits: number;
+    code: string; title: string; domain: string;
     badge?: { id: number; name: string; icon: string; domain: string; rarity: string } | null;
   } | null>(null);
   const [loadingStudents, setLoadingStudents] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  const [tab, setTab] = useState<"certificate" | "points" | "badge">("certificate");
-  const [pointsAmount, setPointsAmount] = useState("");
-  const [pointsReason, setPointsReason] = useState("");
+  const [tab, setTab] = useState<"certificate" | "badge">("certificate");
   const [selectedBadge, setSelectedBadge] = useState("");
   const [badgeReason, setBadgeReason] = useState("");
   const [badgeSearch, setBadgeSearch] = useState("");
@@ -80,9 +77,9 @@ export default function ActivityAwardsManager() {
     (!domain || a.domain === domain) && (!category || a.category === category)
   ), [catalogue, domain, category]);
 
-  // Reloads the roster without touching the current selection or points
-  // amount — used after any award/revoke action so certificate, points and
-  // badge status all stay in sync with what actually happened server-side.
+  // Reloads the roster without touching the current selection — used after any
+  // award/revoke action so certificate and badge status stay in sync with
+  // what actually happened server-side.
   const refreshRoster = (code: string) =>
     fetch(`/api/dashboard/lead/samam/activities/${encodeURIComponent(code)}/certificates`)
       .then(r => r.json())
@@ -103,7 +100,6 @@ export default function ActivityAwardsManager() {
           setStudents(d.students ?? []);
           setActivityInfo(d.activity ?? null);
           setSelected(new Set((d.students ?? []).filter((s: StudentRow) => s.attendance > 0).map((s: StudentRow) => s.username)));
-          setPointsAmount(d.activity?.credits ? String(d.activity.credits) : "");
         } else {
           toast.error(d.message || "Not authorized for this activity");
           setStudents([]); setActivityInfo(null);
@@ -121,7 +117,6 @@ export default function ActivityAwardsManager() {
   // state so an admin isn't offered to "revoke" from students who never
   // received the award in the first place.
   const revocableCertCount = students.filter(s => selected.has(s.username) && s.certificate).length;
-  const revocablePointsCount = students.filter(s => selected.has(s.username) && s.pointsFromActivity > 0).length;
   // badgeAwarded only tracks the activity's own mapped badge (that's all the
   // roster endpoint knows) — when browsing a different badge from the full
   // catalogue there's no per-student status to check against, so fall back
@@ -160,40 +155,6 @@ export default function ActivityAwardsManager() {
       const d = await res.json();
       if (d.success) { toast.success(d.message); await refreshRoster(activityCode); }
       else toast.error(d.message || "Failed to revoke certificates");
-    } catch { toast.error("Network error"); } finally { setSubmitting(false); }
-  };
-
-  const handleAwardPoints = async () => {
-    if (selected.size === 0) return toast.error("Select at least one student");
-    const credits = Number(pointsAmount);
-    if (!Number.isFinite(credits) || credits <= 0) return toast.error("Enter a valid points amount");
-    setSubmitting(true);
-    try {
-      const res = await fetch(`/api/dashboard/lead/samam/activities/${encodeURIComponent(activityCode)}/points`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usernames: Array.from(selected), credits, reason: pointsReason || undefined }),
-      });
-      const d = await res.json();
-      if (d.success) { toast.success(d.message); await refreshRoster(activityCode); }
-      else toast.error(d.message || "Failed to award points");
-    } catch { toast.error("Network error"); } finally { setSubmitting(false); }
-  };
-
-  const handleRevokePoints = async () => {
-    const targets = students.filter(s => selected.has(s.username) && s.pointsFromActivity > 0);
-    if (targets.length === 0) return toast.error("None of the selected students have points from this activity");
-    if (!confirm(`Revoke all points this activity awarded to ${targets.length} student${targets.length === 1 ? "" : "s"}?`)) return;
-    setSubmitting(true);
-    try {
-      const res = await fetch(`/api/dashboard/lead/samam/activities/${encodeURIComponent(activityCode)}/points`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usernames: targets.map(s => s.username) }),
-      });
-      const d = await res.json();
-      if (d.success) { toast.success(d.message); await refreshRoster(activityCode); }
-      else toast.error(d.message || "Failed to revoke points");
     } catch { toast.error("Network error"); } finally { setSubmitting(false); }
   };
 
@@ -270,7 +231,7 @@ export default function ActivityAwardsManager() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-900">Activity Awards</h1>
-            <p className="text-sm text-gray-500 mt-0.5">Select an activity, review its students, then issue certificates, points, or a badge in bulk.</p>
+            <p className="text-sm text-gray-500 mt-0.5">Select an activity, review its students, then issue certificates or a badge in bulk.</p>
           </div>
         </div>
       </div>
@@ -382,14 +343,6 @@ export default function ActivityAwardsManager() {
                   <span className="hidden sm:inline">Issue Certificate</span>
                 </button>
                 <button
-                  className={`flex-1 py-3 sm:py-4 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-colors ${tab === "points" ? "text-gray-900 border-b-2 border-red-600 bg-gray-50/50" : "text-gray-400 hover:bg-gray-50"}`}
-                  onClick={() => setTab("points")}
-                >
-                  <FiStar className="flex-shrink-0" />
-                  <span className="sm:hidden">Points</span>
-                  <span className="hidden sm:inline">Award Points</span>
-                </button>
-                <button
                   className={`flex-1 py-3 sm:py-4 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-colors ${tab === "badge" ? "text-gray-900 border-b-2 border-red-600 bg-gray-50/50" : "text-gray-400 hover:bg-gray-50"}`}
                   onClick={() => setTab("badge")}
                 >
@@ -421,49 +374,6 @@ export default function ActivityAwardsManager() {
                         className="flex-1 py-3 font-medium rounded-xl border-2 border-red-600 text-red-600 bg-white hover:bg-red-50 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                       >
                         {submitting ? <FiLoader className="animate-spin" /> : <>Revoke from {revocableCertCount} student{revocableCertCount === 1 ? "" : "s"}</>}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {tab === "points" && (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-2">Points Amount</label>
-                        <input
-                          type="number"
-                          value={pointsAmount}
-                          onChange={(e) => setPointsAmount(e.target.value)}
-                          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-red-600 focus:bg-white transition-colors font-bold text-gray-900"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-2">Reason (optional)</label>
-                        <input
-                          type="text"
-                          placeholder={`Completed "${activityInfo?.title ?? ""}"`}
-                          value={pointsReason}
-                          onChange={(e) => setPointsReason(e.target.value)}
-                          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-red-600 focus:bg-white transition-colors"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex gap-3">
-                      <button
-                        onClick={handleAwardPoints}
-                        disabled={submitting || selected.size === 0 || !pointsAmount}
-                        className="flex-1 py-3 text-white font-medium rounded-xl flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
-                        style={{ backgroundColor: BRAND }}
-                      >
-                        {submitting ? <FiLoader className="animate-spin" /> : <><FiStar /> Award to {selected.size} student{selected.size === 1 ? "" : "s"}</>}
-                      </button>
-                      <button
-                        onClick={handleRevokePoints}
-                        disabled={submitting || revocablePointsCount === 0}
-                        className="flex-1 py-3 font-medium rounded-xl border-2 border-red-600 text-red-600 bg-white hover:bg-red-50 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                      >
-                        {submitting ? <FiLoader className="animate-spin" /> : <>Revoke from {revocablePointsCount} student{revocablePointsCount === 1 ? "" : "s"}</>}
                       </button>
                     </div>
                   </div>

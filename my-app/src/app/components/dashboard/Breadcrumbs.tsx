@@ -9,6 +9,7 @@ const routeLabels = {
   "learning-journey": "Learning Journey",
   "activity-catalogue": "Activity Catalogue",
   "my-activities": "My Activities",
+  "samam-tasks": "SAMAM Tasks",
   competencies: "Competencies",
   sdc: "SAMAM Points",
   badges: "Badge Wallet",

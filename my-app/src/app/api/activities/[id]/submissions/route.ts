@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { requireAuth, safeMessage } from '@/lib/apiSecurity';
 import { ensureAssignmentSubmissionStatusColumns } from '@/lib/dbMigrate';
+import { tasksMovedFor } from '@/lib/samamTasks';
 
 // Files are uploaded via /api/upload (server local storage) before calling this
 // route — this route only persists a URL, never raw file bytes.
@@ -114,6 +115,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         );
         if (!enrollRows.length) {
             return NextResponse.json({ success: false, error: 'You must be registered for this activity to submit an assignment' }, { status: 403 });
+        }
+
+        if (await tasksMovedFor(activityCode, auth.user.username)) {
+            return NextResponse.json({ success: false, error: 'This task moved to the SAMAM Tasks page. Please submit it there.' }, { status: 409 });
         }
 
         await ensureTable();

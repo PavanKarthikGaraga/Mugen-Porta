@@ -15,12 +15,13 @@ export default function LineChart({ data, series, height = 140 }) {
   const maxVal = Math.max(...allValues, 100);
   const minVal = 0;
 
-  const xStep = chartW / (data.length - 1);
+  // A single month sits in the middle: there is no distance to divide.
+  const xOf = (i) => PAD.left + (data.length > 1 ? (i * chartW) / (data.length - 1) : chartW / 2);
   const yScale = (v) => chartH - ((v - minVal) / (maxVal - minVal)) * chartH;
 
   // Build path for each series
   const buildPath = (key) =>
-    data.map((d, i) => `${i === 0 ? "M" : "L"} ${PAD.left + i * xStep} ${PAD.top + yScale(d[key] || 0)}`).join(" ");
+    data.map((d, i) => `${i === 0 ? "M" : "L"} ${xOf(i)} ${PAD.top + yScale(d[key] || 0)}`).join(" ");
 
   // Y grid lines
   const yLines = [0, 25, 50, 75, 100].filter((v) => v <= maxVal);
@@ -48,7 +49,7 @@ export default function LineChart({ data, series, height = 140 }) {
       {data.map((d, i) => (
         <text
           key={i}
-          x={PAD.left + i * xStep}
+          x={xOf(i)}
           y={H - 6}
           fontSize="8"
           fill="#9CA3AF"
@@ -74,7 +75,7 @@ export default function LineChart({ data, series, height = 140 }) {
           {data.map((d, i) => (
             <circle
               key={i}
-              cx={PAD.left + i * xStep}
+              cx={xOf(i)}
               cy={PAD.top + yScale(d[s.key] || 0)}
               r={2.5}
               fill={s.color}

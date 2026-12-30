@@ -6,7 +6,7 @@ import { Command } from "cmdk";
 import { 
   FiSearch, FiHome, FiBookOpen, FiGrid, FiList, FiZap, 
   FiStar, FiAward, FiFileText, FiBriefcase, FiCpu, 
-  FiEdit3, FiCheckSquare, FiBarChart2, FiBell, FiUser, FiSettings 
+  FiEdit3, FiCheckSquare, FiBarChart2, FiBell, FiUser, FiSettings, FiTarget
 } from "react-icons/fi";
 
 const COMMANDS = [
@@ -14,6 +14,7 @@ const COMMANDS = [
   { name: "Learning Journey",           href: "/dashboard/student/learning-journey", icon: <FiBookOpen /> },
   { name: "Activity Catalogue",         href: "/dashboard/student/activity-catalogue",icon: <FiGrid /> },
   { name: "My Activities",              href: "/dashboard/student/my-activities",     icon: <FiList /> },
+  { name: "SAMAM Tasks",                href: "/dashboard/student/samam-tasks",       icon: <FiTarget /> },
   { name: "Competencies",               href: "/dashboard/student/competencies",      icon: <FiZap /> },
   { name: "SAMAM Points",                href: "/dashboard/student/sdc",              icon: <FiStar /> },
   { name: "Badge Wallet",               href: "/dashboard/student/badges",           icon: <FiAward /> },

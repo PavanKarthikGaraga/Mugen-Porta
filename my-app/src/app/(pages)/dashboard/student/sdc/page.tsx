@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { FiStar, FiTrendingUp, FiCalendar, FiCheckCircle } from "react-icons/fi";
+import { FiArchive, FiStar, FiTrendingUp } from "react-icons/fi";
 import RingProgress  from "@/app/components/dashboard/RingProgress";
 import DashboardCard from "@/app/components/dashboard/DashboardCard";
 import LineChart     from "@/app/components/dashboard/LineChart";
@@ -74,7 +74,7 @@ export default function SDCPage() {
     );
   }
 
-  const { total, target, monthTarget, monthCurrent, yearlyData, byDomain, history, monthlyTrend } = sdcData;
+  const { total, target, monthTarget, monthCurrent, yearlyData, byDomain, history, monthlyTrend, previous } = sdcData;
   const overallPct = target > 0 ? Math.round((total / target) * 100) : 0;
   const monthPct   = monthTarget > 0 ? Math.round((monthCurrent / monthTarget) * 100) : 0;
 
@@ -145,6 +145,29 @@ export default function SDCPage() {
           </div>
         </div>
       </div>
+
+      {/* ── Points from before SAMAM restarted ── */}
+      {previous?.total > 0 && (
+        <details className="bg-white rounded-xl border border-gray-100 shadow-sm group">
+          <summary className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 p-5">
+            <FiArchive size={20} className="text-gray-500" aria-hidden />
+            <span className="text-sm font-semibold text-gray-900">Previous points</span>
+            <span className="text-2xl font-bold text-gray-900">{previous.total}</span>
+            <span className="text-sm text-gray-500">Earned before SAMAM restarted. They stay on your record but don&apos;t count towards your level.</span>
+            <span className="ml-auto text-sm font-medium text-red-800 group-open:hidden">Show history</span>
+            <span className="ml-auto hidden text-sm font-medium text-red-800 group-open:inline">Hide history</span>
+          </summary>
+          <ul className="max-h-96 divide-y divide-gray-100 overflow-y-auto border-t border-gray-100 px-5">
+            {previous.history.map((row: any, i: number) => (
+              <li key={i} className="flex items-baseline gap-4 py-2.5 text-sm">
+                <span className="w-28 shrink-0 text-xs text-gray-500">{row.date ? new Date(row.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}</span>
+                <span className="min-w-0 flex-1 text-gray-800">{row.activity}</span>
+                <span className="font-semibold text-gray-900">{row.credits}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {/* ── Credits by Domain + Monthly Trend ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

@@ -28,7 +28,7 @@ export async function GET() {
             // 1. Profile + level info
             pool.execute(
                 `SELECT s.username, s.name, s.email, s.branch, s.year,
-                        sp.level, sp.level_progress, sp.next_level, sp.avatar_url,
+                        sp.avatar_url,
                         c.name AS clubName
                  FROM students s
                  LEFT JOIN student_profiles sp ON s.username = sp.username
@@ -86,9 +86,9 @@ export async function GET() {
             year: p.year ?? '',
             clubName: p.clubName ?? '',
             samam: {
-                level: p.level ?? 'Explorer',
-                levelProgress: p.level_progress ?? 0,
-                nextLevel: p.next_level ?? 'Foundation',
+                level: 'Explorer',
+                levelProgress: 0,
+                nextLevel: 'Foundation',
                 avatarUrl: p.avatar_url ?? '',
             },
         };
@@ -117,9 +117,7 @@ export async function GET() {
             byDomain,
         };
 
-        // level_progress / next_level in student_profiles are never
-        // recalculated when points are awarded, so they read 0 / stale for
-        // everyone. Derive both from the actual point total instead.
+        // Level always follows the point total.
         profile.samam.level = resolved.level;
         profile.samam.nextLevel = resolved.nextLevel ?? resolved.level;
         profile.samam.levelProgress = resolved.levelProgress;

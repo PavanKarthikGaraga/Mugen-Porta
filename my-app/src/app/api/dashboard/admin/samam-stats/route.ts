@@ -1,4 +1,5 @@
 import pool from '@/lib/db';
+import { POINTS_PER_STUDENT, levelFromPointsSql } from '@/lib/samamLevels';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/jwt';
@@ -86,11 +87,11 @@ export async function GET(request: Request) {
             topClubResult,
         ] = await Promise.all([
             pool.execute(`
-                SELECT COALESCE(sp.level, 'Explorer') as level, COUNT(*) as count
+                SELECT ${levelFromPointsSql('COALESCE(pts.points, 0)')} as level, COUNT(*) as count
                 FROM students s
-                LEFT JOIN student_profiles sp ON s.username = sp.username
+                LEFT JOIN ${POINTS_PER_STUDENT} pts ON pts.username = s.username
                 WHERE s.samam_access = 1 ${studentFilter}
-                GROUP BY COALESCE(sp.level, 'Explorer')
+                GROUP BY ${levelFromPointsSql('COALESCE(pts.points, 0)')}
                 ORDER BY count DESC
             `, safeParams),
             pool.execute(`

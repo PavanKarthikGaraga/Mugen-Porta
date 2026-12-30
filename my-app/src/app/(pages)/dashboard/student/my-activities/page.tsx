@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
-  FiCheckCircle, FiClock, FiAward, FiStar, FiSearch, FiX,
+  FiCheckCircle, FiClock, FiAward, FiSearch, FiX,
   FiAlertCircle, FiCompass, FiArrowRight,
 } from "react-icons/fi";
 import MyActivityRow from "@/app/components/dashboard/MyActivityRow";
@@ -70,12 +70,9 @@ export default function MyActivitiesPage() {
     !q || a.name?.toLowerCase().includes(q) || a.code?.toLowerCase().includes(q),
   );
 
-  const totalCreditsEarned = completed.reduce((s, a) => s + Number(a.credits_earned || 0), 0);
-
   const stats = [
     { label: "Ongoing",       value: ongoing.length,   icon: FiClock,        color: "#D97706", bg: "#FFFBEB" },
     { label: "Completed",     value: completed.length, icon: FiCheckCircle,  color: "#059669", bg: "#ECFDF5" },
-    { label: "SAMAM Points",  value: totalCreditsEarned, icon: FiStar,        color: BRAND,     bg: "#FFF1F1" },
   ];
 
   return (
@@ -210,7 +207,7 @@ export default function MyActivitiesPage() {
                   </p>
                   <p className="text-xs text-gray-400 mt-1.5 max-w-sm mx-auto leading-relaxed">
                     {activeTab === "ongoing"
-                      ? "Browse the catalogue and enroll in an activity to start earning SAMAM Points."
+                      ? "Browse the catalogue and enroll in an activity to get started."
                       : "Activities appear here once your club lead marks your participation complete."}
                   </p>
                   <Link

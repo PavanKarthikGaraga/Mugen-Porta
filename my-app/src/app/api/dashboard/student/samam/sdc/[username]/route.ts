@@ -1,5 +1,6 @@
 import pool from '@/lib/db';
 import { NextResponse } from 'next/server';
+import { previousPoints } from '@/lib/samamTasks';
 import { getSessionUser, canAccessUsername, safeMessage } from '@/lib/apiSecurity';
 
 const DOMAIN_MAP: Record<string, { label: string, color: string }> = {
@@ -89,7 +90,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
             activity: row.activity || 'Unknown Activity',
             credits: row.credits,
             domain: row.domain,
-            type: row.type
+            type: String(row.type ?? '').startsWith('SAMAM Task: ') ? 'SAMAM Task' : row.type
         }));
 
         // 4. Monthly Trend (Last 12 months approximation)
@@ -106,7 +107,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
             credits: Number(row.credits)
         }));
 
-        return NextResponse.json(sdcData);
+        // From before SAMAM restarted. Kept apart: never part of `total` or the level.
+        return NextResponse.json({ ...sdcData, previous: await previousPoints(username) });
 
     } catch (error: any) {
         console.error('Database error fetching SDC stats:', error);

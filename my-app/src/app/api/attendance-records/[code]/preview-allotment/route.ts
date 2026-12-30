@@ -9,7 +9,7 @@ export async function GET(request: Request, context: any) {
     if (auth.response) return auth.response;
 
     const [activityRows]: any = await pool.execute(
-      `SELECT ac.code, ac.title, ac.sdc_credits, ac.badge_id, ac.domain, ac.category, bd.name as badge_name,
+      `SELECT ac.code, ac.title, ac.badge_id, ac.domain, ac.category, bd.name as badge_name,
               (SELECT COUNT(*) FROM activity_enrollments ae WHERE ae.activity_code = ac.code AND ae.attendance_percentage = 100) as present_count
        FROM activity_catalogue ac
        LEFT JOIN badge_definitions bd ON ac.badge_id = bd.id
@@ -25,7 +25,6 @@ export async function GET(request: Request, context: any) {
 
     return NextResponse.json({
       success: true,
-      points: activity.sdc_credits || 0,
       badgeName: activity.badge_name || `Generated Badge: ${activity.title}`,
       willGenerateBadge: !activity.badge_id || !activity.badge_name,
       certificateReady: true,

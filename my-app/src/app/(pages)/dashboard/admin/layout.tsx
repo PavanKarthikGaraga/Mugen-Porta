@@ -107,6 +107,7 @@ export default function AdminDashboardLayout({ children }) {
         { name: 'Overview',      href: '/dashboard/admin/samam/overview',      icon: FiBarChart2 },
         { name: 'Students',      href: '/dashboard/admin/samam/students',      icon: FiUsers     },
         { name: 'Activities',    href: '/dashboard/admin/samam/activities',    icon: FiActivity  },
+        { name: 'SAMAM Tasks',   href: '/dashboard/admin/samam/tasks',         icon: FiTarget    },
         { name: 'Submissions',   href: '/dashboard/admin/samam/submissions',   icon: FiFileText  },
         { name: 'Completed',     href: '/dashboard/admin/samam/completed',     icon: FiCheckSquare },
         { name: 'Notifications', href: '/dashboard/admin/samam/notifications', icon: FiBell      },

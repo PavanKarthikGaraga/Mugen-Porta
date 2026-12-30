@@ -1,4 +1,5 @@
 import pool from '@/lib/db';
+import { POINTS_PER_STUDENT, levelFromPointsSql } from '@/lib/samamLevels';
 import { NextResponse } from 'next/server';
 import { requireAuth, safeMessage } from '@/lib/apiSecurity';
 import { getCouncilDomains } from '@/lib/councilScope';
@@ -56,11 +57,11 @@ export async function GET() {
         ] = await Promise.all([
             // 1. Students per SAMAM level — global since journey levels aren't domain-specific
             pool.execute(`
-                SELECT COALESCE(sp.level, 'Explorer') as level, COUNT(*) as count
+                SELECT ${levelFromPointsSql('COALESCE(pts.points, 0)')} as level, COUNT(*) as count
                 FROM students s
-                LEFT JOIN student_profiles sp ON s.username = sp.username
+                LEFT JOIN ${POINTS_PER_STUDENT} pts ON pts.username = s.username
                 WHERE s.samam_access = 1 AND s.clubId IN (SELECT id FROM clubs WHERE domain IN (${domainPlaceholders}))
-                GROUP BY COALESCE(sp.level, 'Explorer')
+                GROUP BY ${levelFromPointsSql('COALESCE(pts.points, 0)')}
                 ORDER BY count DESC
             `, councilDomains),
 

@@ -51,7 +51,6 @@ export async function POST(request: Request, context: any) {
       return NextResponse.json({ error: 'Activity not found' }, { status: 404 });
     }
     const activity = activityRows[0];
-    const sdcCredits = activity.sdc_credits || 0;
 
     const [studentRows]: any = await pool.execute(
       `SELECT username FROM activity_enrollments WHERE activity_code = ? AND attendance_percentage = 100`, [code]
@@ -95,24 +94,9 @@ export async function POST(request: Request, context: any) {
         await pool.execute('UPDATE activity_catalogue SET badge_id = ? WHERE id = ?', [badgeId, activity.id]);
     }
 
-    // Check who already got points so we don't duplicate
-    const [existingPoints]: any = await pool.execute(
-      `SELECT username FROM sdc_transactions WHERE category = ?`,
-      [`Activity: ${activity.code}`]
-    );
-    const alreadyPointed = new Set(existingPoints.map((r: any) => r.username));
-
-    // 4. Allot points, badges, certificates to PRESENT students only
+    // 4. Allot badges and certificates to PRESENT students only. Activities
+    // award no points: those come from SAMAM Tasks.
     for (const username of presentStudents) {
-        // Points
-        if (sdcCredits > 0 && !alreadyPointed.has(username)) {
-            await pool.execute(
-                `INSERT INTO sdc_transactions (username, credits, domain, category, description, granted_by, granted_at)
-                 VALUES (?, ?, ?, ?, ?, ?, NOW())`,
-                [username, sdcCredits, activity.domain ?? null, `Activity: ${activity.code}`, `Completed ${activity.title}`, adminUser.username]
-            );
-        }
-
         // Badge
         if (badgeId) {
             const verificationId = crypto.randomBytes(8).toString('hex').toUpperCase();
@@ -133,7 +117,7 @@ export async function POST(request: Request, context: any) {
              ON DUPLICATE KEY UPDATE status = 'issued'`,
             [
                 username, activity.code, activity.title, activity.domain ?? null,
-                sdcCredits, certVerId, adminUser.username, 'Admin'
+                null, certVerId, adminUser.username, 'Admin'
             ]
         );
     }

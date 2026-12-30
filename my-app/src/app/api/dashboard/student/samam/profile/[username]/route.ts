@@ -1,5 +1,6 @@
 import pool from '@/lib/db';
 import { NextResponse } from 'next/server';
+import { studentLevel } from '@/lib/samamTasks';
 import { getSessionUser, canAccessUsername, safeMessage } from '@/lib/apiSecurity';
 
 export async function GET(request: Request, { params }: { params: Promise<{ username: string }> }) {
@@ -23,7 +24,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
             `SELECT
                 s.username, s.name, s.email, s.branch, s.year, s.gender, s.residenceType,
                 sp.tagline, sp.about, sp.linkedin_url, sp.github_url, sp.portfolio_url, sp.resume_url,
-                sp.level, sp.level_progress, sp.next_level, sp.career_choice, sp.cgpa, sp.graduation_year,
+                sp.career_choice, sp.cgpa, sp.graduation_year,
                 sp.avatar_url, sp.banner_url,
                 c.name as clubName
              FROM students s
@@ -38,6 +39,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
         }
 
         const student = studentData[0];
+        const current = await studentLevel(username);
 
         // Format response, providing fallbacks if sp was null
         return NextResponse.json({
@@ -56,9 +58,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ user
                     portfolio: student.portfolio_url || '',
                     resume: student.resume_url || ''
                 },
-                level: student.level || 'Explorer',
-                levelProgress: student.level_progress || 0,
-                nextLevel: student.next_level || 'Foundation',
+                level: current.level,
+                levelProgress: current.levelProgress,
+                nextLevel: current.nextLevel ?? current.level,
                 careerChoice: student.career_choice || '',
                 cgpa: student.cgpa || 0,
                 graduationYear: student.graduation_year || '',

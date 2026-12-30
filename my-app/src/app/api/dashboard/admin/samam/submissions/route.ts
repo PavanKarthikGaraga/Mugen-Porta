@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifyToken } from "@/lib/jwt";
 import { safeMessage } from '@/lib/apiSecurity';
-import { ensureAssignmentSubmissionStatusColumns } from '@/lib/dbMigrate';
+import { NOT_MOVED_SUBMISSION, ensureTables } from '@/lib/samamTasks';
 
 async function getAdmin() {
   const cookieStore = await cookies();
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
   try {
     const admin = await getAdmin();
     if (!admin) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-    await ensureAssignmentSubmissionStatusColumns();
+    await ensureTables();
 
     const url = new URL(req.url);
     const activityCode = url.searchParams.get('activity');
@@ -83,7 +83,7 @@ export async function GET(req: Request) {
                s.status, s.reason, st.name, st.branch, st.year
         FROM activity_assignment_submissions s
         JOIN students st ON s.username = st.username
-        WHERE s.activity_code = ?
+        WHERE s.activity_code = ? AND ${NOT_MOVED_SUBMISSION}
         ORDER BY s.submitted_at DESC
       `, [activityCode]);
 
@@ -108,6 +108,7 @@ export async function GET(req: Request) {
       FROM activity_assignment_submissions s
       JOIN activity_catalogue a ON s.activity_code = a.code
       WHERE 1=1${domainCondition}
+      AND ${NOT_MOVED_SUBMISSION}
       GROUP BY a.code, a.title, a.domain
       ORDER BY pending DESC, total DESC
     `;

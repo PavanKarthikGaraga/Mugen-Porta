@@ -7,7 +7,7 @@ import { getLeadClubIds } from '@/lib/leadScope';
 
 /**
  * Shared authorization for activity-scoped SAMAM actions (certificates,
- * points, badges): who may act on a given activity, and how their scope is
+ * badges): who may act on a given activity, and how their scope is
  * resolved.
  *
  *   admin, faculty — unrestricted, may act on any activity
@@ -89,7 +89,7 @@ export async function checkIssuer(): Promise<ActivityIssuer | null> {
  */
 export async function loadPermittedActivity(issuer: ActivityIssuer, code: string) {
     const [rows]: any = await pool.execute(
-        'SELECT code, title, domain, category, sdc_credits, badge_id FROM activity_catalogue WHERE code = ? LIMIT 1', [code]
+        'SELECT code, title, domain, category, badge_id FROM activity_catalogue WHERE code = ? LIMIT 1', [code]
     );
     const activity = rows[0];
     if (!activity) return null;

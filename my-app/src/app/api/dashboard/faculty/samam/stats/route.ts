@@ -1,4 +1,5 @@
 import pool from '@/lib/db';
+import { POINTS_PER_STUDENT, levelFromPointsSql } from '@/lib/samamLevels';
 import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/apiSecurity';
 
@@ -87,11 +88,11 @@ export async function GET() {
 
             // Level breakdown for students in faculty's clubs
             pool.execute(
-                `SELECT COALESCE(sp.level, 'Explorer') as level, COUNT(*) as count
+                `SELECT ${levelFromPointsSql('COALESCE(pts.points, 0)')} as level, COUNT(*) as count
                  FROM students s
-                 LEFT JOIN student_profiles sp ON s.username = sp.username
+                 LEFT JOIN ${POINTS_PER_STUDENT} pts ON pts.username = s.username
                  WHERE s.clubId IN (${ph}) AND s.samam_access = 1
-                 GROUP BY COALESCE(sp.level, 'Explorer')
+                 GROUP BY ${levelFromPointsSql('COALESCE(pts.points, 0)')}
                  ORDER BY count DESC`,
                 clubIds
             ),

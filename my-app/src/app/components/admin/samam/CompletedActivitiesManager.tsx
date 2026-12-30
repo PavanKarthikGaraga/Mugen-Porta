@@ -16,7 +16,6 @@ type ActivityRow = {
   venue: string;
   enrolledCount: number;
   completedCount: number;
-  totalPointsAllotted: number;
   report_status: string | null;
   generated_at: string | null;
 };
@@ -133,7 +132,6 @@ export default function CompletedActivitiesManager({ role = "admin" }: { role?: 
                 <span className="flex items-center gap-1"><FiCalendar size={12} /> {formatDate(detail.activity.activity_date)}</span>
                 <span className="flex items-center gap-1"><FiMapPin size={12} /> {detail.activity.venue || "—"}</span>
                 <span className="flex items-center gap-1"><FiUsers size={12} /> {detail.students.length} enrolled · {detail.students.filter((s: any) => s.status === "completed").length} verified completed</span>
-                <span className="font-medium text-gray-700">{detail.students.reduce((sum: number, s: any) => sum + Number(s.pointsAwarded || 0), 0)} points allotted</span>
               </div>
 
               <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
@@ -181,7 +179,6 @@ export default function CompletedActivitiesManager({ role = "admin" }: { role?: 
                         <th className="px-5 py-3 font-semibold text-gray-600">Year</th>
                         <th className="px-5 py-3 font-semibold text-gray-600">Attendance</th>
                         <th className="px-5 py-3 font-semibold text-gray-600">Verification</th>
-                        <th className="px-5 py-3 font-semibold text-gray-600 text-right">Points</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -211,7 +208,6 @@ export default function CompletedActivitiesManager({ role = "admin" }: { role?: 
                               {s.status === "completed" ? "Verified" : "Pending verification"}
                             </span>
                           </td>
-                          <td className="px-5 py-3 text-right font-medium text-gray-900">{Number(s.pointsAwarded || 0)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -265,7 +261,6 @@ export default function CompletedActivitiesManager({ role = "admin" }: { role?: 
                       <th className="px-5 py-3 font-semibold text-gray-600">Activity</th>
                       <th className="px-5 py-3 font-semibold text-gray-600">Date</th>
                       <th className="px-5 py-3 font-semibold text-gray-600 text-right">Completed</th>
-                      <th className="px-5 py-3 font-semibold text-gray-600 text-right">Points Allotted</th>
                       <th className="px-5 py-3 font-semibold text-gray-600">Report</th>
                       <th className="px-5 py-3"></th>
                     </tr>
@@ -279,7 +274,6 @@ export default function CompletedActivitiesManager({ role = "admin" }: { role?: 
                         </td>
                         <td className="px-5 py-3 text-gray-500 text-[12px]">{formatDate(a.activity_date)}</td>
                         <td className="px-5 py-3 text-right text-gray-600">{a.completedCount}/{a.enrolledCount}</td>
-                        <td className="px-5 py-3 text-right font-medium text-gray-900">{a.totalPointsAllotted}</td>
                         <td className="px-5 py-3">
                           {a.report_status ? (
                             <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">

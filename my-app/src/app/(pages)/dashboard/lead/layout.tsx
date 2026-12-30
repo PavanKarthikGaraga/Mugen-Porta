@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
-    FiHome, FiUser, FiUsers, FiFileText, FiUserCheck, FiActivity, FiAward, FiCheckSquare,
+    FiHome, FiUser, FiUsers, FiFileText, FiUserCheck, FiActivity, FiAward, FiCheckSquare, FiTarget,
     FiBarChart2, FiMusic, FiClipboard
 } from "react-icons/fi";
 import { toast } from "sonner";
@@ -55,6 +55,7 @@ export default function LeadDashboardLayout({ children }) {
         { name: 'Overview',         href: '/dashboard/lead/samam/overview',          icon: FiBarChart2 },
         { name: 'Students',         href: '/dashboard/lead/samam/students',          icon: FiUsers     },
         { name: 'Activities',       href: '/dashboard/lead/samam/activities',        icon: FiActivity  },
+        { name: 'SAMAM Tasks',      href: '/dashboard/lead/samam/tasks',             icon: FiTarget    },
         { name: 'Submissions',      href: '/dashboard/lead/samam/submissions',       icon: FiFileText  },
         { name: 'Activity Reports', href: '/dashboard/lead/samam/activity-reports',  icon: FiClipboard },
     ];

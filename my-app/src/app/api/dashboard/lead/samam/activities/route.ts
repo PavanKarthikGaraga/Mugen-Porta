@@ -6,7 +6,7 @@ import { safeMessage } from '@/lib/apiSecurity';
 import { ensureActivitySchema } from '@/lib/dbMigrate';
 import { getLeadClubIds } from '@/lib/leadScope';
 import { getLeadActivitySeries } from '@/lib/leadActivitySeries';
-import { ACTIVITY_LEVEL_ERROR, normalizeActivityLevel } from '@/lib/samamLevels';
+import { MOVED_TO_TASKS } from '@/lib/samamTaskRules.mjs';
 
 async function getLeadClubData() {
     const cookieStore = await cookies();
@@ -146,12 +146,13 @@ export async function GET(request: Request) {
             params.push(`%${search}%`, `%${search}%`);
         }
 
+        conditions.push(`COALESCE(approval_status, '') <> '${MOVED_TO_TASKS}'`);
         const where = `WHERE ${conditions.join(' AND ')}`;
 
         const [rows] = await pool.execute(`
             SELECT id, code, title, description, domain, category,
-                   sdc_credits as points, max_seats as max_participants, status,
-                   samam_level, difficulty, activity_pack, faculty_name, sdgs, hours,
+                   max_seats as max_participants, status,
+                   activity_pack, faculty_name, sdgs, hours,
                    activity_date, start_time, end_time, venue, registration_open,
                    approval_status, submitted_by, created_at, poster_url,
                    (SELECT COUNT(*) FROM activity_enrollments ar WHERE ar.activity_code = activity_catalogue.code) as enrolledCount,
@@ -182,23 +183,17 @@ export async function POST(request: Request) {
 
         const body = await request.json();
         const {
-            code, title, description, domain, category, points, max_participants, status,
+            code, title, description, domain, category, max_participants, status,
             activity_pack, faculty_name, sdgs, hours,
-            purpose, outcomes, competencies, ga, resources, assignments, timeline,
+            purpose, outcomes, competencies, ga, resources, timeline,
             activity_date, start_time, end_time, venue, registration_open,
-            sdc_credits, max_seats
+            max_seats
         } = body;
 
-        const finalPoints = points ?? sdc_credits;
         const finalMaxSeats = max_participants ?? max_seats;
 
-        if (!title || !domain || (finalPoints === undefined) || !code || !category) {
-            return NextResponse.json({ message: 'Code, title, domain, category, and points are required' }, { status: 400 });
-        }
-
-        const samamLevel = normalizeActivityLevel(body.samam_level);
-        if (!samamLevel) {
-            return NextResponse.json({ field: 'samam_level', message: ACTIVITY_LEVEL_ERROR }, { status: 400 });
+        if (!title || !domain || !code || !category) {
+            return NextResponse.json({ message: 'Code, title, domain and category are required' }, { status: 400 });
         }
 
         // A lead may create activities in any series resolved for their
@@ -226,22 +221,23 @@ export async function POST(request: Request) {
         // MySQL rejects '' for DATE/TIME columns in strict mode.
         const blankToNull = (val: any) => (val === '' || val === undefined ? null : val);
 
+        // Activities carry no level, points or tasks: those belong to SAMAM Tasks.
         let result: any;
         try {
             [result] = await pool.execute(`
                 INSERT INTO activity_catalogue
                 (code, title, description, domain, category, sdc_credits, max_seats, status,
-                 samam_level, activity_pack, faculty_name, sdgs, hours,
-                 purpose, outcomes, competencies, ga, resources, assignments, timeline,
+                 activity_pack, faculty_name, sdgs, hours,
+                 purpose, outcomes, competencies, ga, resources, timeline,
                  activity_date, start_time, end_time, venue, registration_open,
                  created_by, submitted_by, approval_status, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())
+                VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())
             `, [
-                code, title, description || '', domain, category, finalPoints, finalMaxSeats || null, status || 'upcoming',
-                samamLevel, activity_pack || null, faculty_name || null,
+                code, title, description || '', domain, category, finalMaxSeats || null, status || 'upcoming',
+                activity_pack || null, faculty_name || null,
                 safeJson(sdgs), hours || 0.0,
                 purpose || null, safeJson(outcomes), safeJson(competencies), safeJson(ga),
-                safeJson(resources), safeJson(assignments), safeJson(timeline),
+                safeJson(resources), safeJson(timeline),
                 blankToNull(activity_date), blankToNull(start_time), blankToNull(end_time),
                 venue || null, registration_open === undefined ? 1 : Number(registration_open),
                 leadData.decoded.username || 'lead', leadData.decoded.username || 'lead'

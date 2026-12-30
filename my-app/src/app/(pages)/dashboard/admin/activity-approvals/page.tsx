@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { FiCheck, FiX, FiRefreshCw, FiClock, FiCheckCircle, FiAlertCircle, FiTrash2 } from "react-icons/fi";
 import { toast } from "sonner";
-import { LevelBadge } from "@/components/ui/level-badge";
 
 const BRAND = "rgb(151,0,3)";
 
@@ -155,7 +154,6 @@ export default function ActivityApprovalsPage() {
                         {STATUS_CFG[activity.approval_status]?.label}
                       </span>
                       <span className="text-[11px] text-gray-400 font-mono">{activity.code}</span>
-                      <LevelBadge activity={activity} staff />
                     </div>
                     <h3 className="text-base font-bold text-gray-900">{activity.title}</h3>
 
@@ -163,7 +161,6 @@ export default function ActivityApprovalsPage() {
                     <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-gray-500">
                       <span>Domain: <strong>{activity.domain}</strong></span>
                       <span>Category: <strong>{activity.category}</strong></span>
-                      <span>Points: <strong>{activity.sdc_credits}</strong></span>
                     </div>
 
                     {/* Submitted by */}
