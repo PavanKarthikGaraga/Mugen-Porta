@@ -1,7 +1,7 @@
 import pool from "@/lib/db";
 import { NextResponse } from "next/server";
 import { requireAuth, safeMessage } from '@/lib/apiSecurity';
-import { ensureAssignmentSubmissionStatusColumns } from '@/lib/dbMigrate';
+import { NOT_MOVED_SUBMISSION, ensureTables } from '@/lib/samamTasks';
 
 async function getFacultyClubs(username: string): Promise<string[]> {
   const [rows]: any = await pool.execute(
@@ -35,7 +35,7 @@ export async function GET(req: Request) {
     const clubIds = await getFacultyClubs(auth.user.username as string);
     if (clubIds.length === 0) return NextResponse.json({ success: true, activities: [] });
 
-    await ensureAssignmentSubmissionStatusColumns();
+    await ensureTables();
     const clubPlaceholders = clubIds.map(() => '?').join(',');
 
     const url = new URL(req.url);
@@ -60,7 +60,7 @@ export async function GET(req: Request) {
                s.status, s.reason, st.name, st.branch, st.year
         FROM activity_assignment_submissions s
         JOIN students st ON s.username = st.username
-        WHERE s.activity_code = ?
+        WHERE s.activity_code = ? AND ${NOT_MOVED_SUBMISSION}
         ORDER BY s.submitted_at DESC
       `, [activityCode]);
 
@@ -88,6 +88,7 @@ export async function GET(req: Request) {
         SELECT 1 FROM club_activity_mappings m
         WHERE m.activity_code = a.code AND m.club_id IN (${clubPlaceholders})
       )
+      AND ${NOT_MOVED_SUBMISSION}
       GROUP BY a.code, a.title, a.domain
       ORDER BY pending DESC, total DESC
     `, clubIds);

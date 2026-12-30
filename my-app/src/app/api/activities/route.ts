@@ -4,7 +4,6 @@ import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/jwt';
 import { requireAuth, safeMessage } from '@/lib/apiSecurity';
 import { ensureActivitySchema } from '@/lib/dbMigrate';
-import { ACTIVITY_LEVEL_ERROR, normalizeActivityLevel } from '@/lib/samamLevels';
 
 export async function GET(request: Request) {
   try {
@@ -197,19 +196,14 @@ export async function POST(request: Request) {
   try {
     const data = await request.json();
     const {
-      code, title, description, domain, category, sdc_credits, max_seats,
-      outcomes, timeline, resources, assignments, competencies, career,
+      code, title, description, domain, category, max_seats,
+      outcomes, timeline, resources, competencies, career,
       sdgs, ga, facultyFeedback, reflection, purpose, visibility,
       activity_date, start_time, end_time, venue, registration_open
     } = data;
 
     if (!String(code || '').trim() || !String(title || '').trim()) {
       return NextResponse.json({ success: false, error: 'Activity code and title are required' }, { status: 400 });
-    }
-
-    const samamLevel = normalizeActivityLevel(data.samam_level);
-    if (!samamLevel) {
-      return NextResponse.json({ success: false, field: 'samam_level', error: ACTIVITY_LEVEL_ERROR }, { status: 400 });
     }
 
     if (auth.user.role === 'council') {
@@ -225,24 +219,24 @@ export async function POST(request: Request) {
     // MySQL rejects '' for DATE/TIME columns in strict mode.
     const blankToNull = (val: any) => (val === '' || val === undefined ? null : val);
 
+    // Activities carry no level, points or tasks: those belong to SAMAM Tasks.
     const query = `
       INSERT INTO activity_catalogue (
         code, title, description, domain, category, sdc_credits, max_seats, 
-        outcomes, timeline, resources, assignments, competencies, career, 
-        sdgs, ga, facultyFeedback, reflection, purpose, samam_level, status, visibility,
+        outcomes, timeline, resources, competencies, career, 
+        sdgs, ga, facultyFeedback, reflection, purpose, status, visibility,
         activity_date, start_time, end_time, venue, registration_open, created_at
       ) VALUES (
-        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, NOW()
+        ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?, ?, NOW()
       )
     `;
 
     const [result]: any = await pool.query(query, [
       code, title, description || "", domain || 'TEC', category || 'General',
-      sdc_credits || 0, max_seats || 50,
+      max_seats || 50,
       JSON.stringify(outcomes || []),
       JSON.stringify(timeline || []),
       JSON.stringify(resources || []),
-      JSON.stringify(assignments || []),
       JSON.stringify(competencies || []),
       JSON.stringify(career || []),
       JSON.stringify(sdgs || []),
@@ -250,7 +244,6 @@ export async function POST(request: Request) {
       facultyFeedback || null,
       reflection || null,
       purpose || null,
-      samamLevel,
       visibility || 'club_members_only',
       blankToNull(activity_date), blankToNull(start_time), blankToNull(end_time),
       venue || null,

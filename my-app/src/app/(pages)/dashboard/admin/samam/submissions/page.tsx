@@ -2,7 +2,7 @@
 import SubmissionsManager from "@/app/components/admin/samam/SubmissionsManager";
 import SamamControlHeader from "@/app/components/admin/samam/SamamControlHeader";
 
-const TABS = ["overview", "students", "activities", "submissions", "completed", "notifications", "settings"];
+const TABS = ["overview", "students", "activities", "tasks", "submissions", "completed", "notifications", "settings"];
 
 export default function AdminSamamSubmissionsPage() {
   return (

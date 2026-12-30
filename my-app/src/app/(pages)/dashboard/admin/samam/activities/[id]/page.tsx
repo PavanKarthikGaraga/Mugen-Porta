@@ -5,17 +5,15 @@ import { notFound, useRouter } from "next/navigation";
 import {
   FiArrowLeft, FiClock, FiUser, FiCheckCircle,
   FiBookOpen, FiFileText, FiTarget, FiCalendar, FiGlobe, 
-  FiZap, FiEdit3, FiAward, FiMessageSquare, FiFlag, FiDownload, FiExternalLink, FiTrendingUp
+  FiZap, FiEdit3, FiMessageSquare, FiFlag, FiDownload, FiExternalLink, FiTrendingUp
 } from "react-icons/fi";
 import { DOMAINS } from "@/app/Data/activities-mock";
-import { LevelBadge } from "@/components/ui/level-badge";
 
 const BRAND = "rgb(151,0,3)";
 
 const TABS = [
   { id: "overview",    label: "Overview",    icon: FiBookOpen },
   { id: "resources",   label: "Resources",   icon: FiFileText },
-  { id: "assignments", label: "Tasks", icon: FiTarget },
   { id: "attendance",  label: "Attendance",  icon: FiCheckCircle },
   { id: "timeline",    label: "Timeline",    icon: FiCalendar },
 ];
@@ -73,7 +71,6 @@ export default function AdminActivityDetailPage({ params }: { params: Promise<{ 
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: domain.bg, color: domain.color }}>
                   {domain.name}
                 </span>
-                <LevelBadge activity={activity} staff />
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
                   {activity.code}
                 </span>
@@ -93,13 +90,6 @@ export default function AdminActivityDetailPage({ params }: { params: Promise<{ 
           </div>
 
           <div className="mt-6 flex flex-wrap gap-6 p-4 bg-gray-50/50 rounded-xl border border-gray-100/50">
-            <div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">SAMAM Points</p>
-              <p className="font-bold text-gray-900 flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs"><FiAward/></span>
-                {activity.sdc_credits || activity.points}
-              </p>
-            </div>
             <div>
               <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Enrolled</p>
               <div className="flex items-center gap-2">

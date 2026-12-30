@@ -24,26 +24,31 @@ export const SAMAM_LEVELS: SamamLevel[] = [
     { id: 'fellow',       name: 'Fellow',       creditsRequired: 4500 },
 ];
 
-/**
- * An activity's own level: which of the six SAMAM levels it is pitched at.
- *
- * Stored by name ("Explorer") in activity_catalogue.samam_level. It replaced
- * the old Beginner/Intermediate/Advanced `difficulty`. The older `level` and
- * `journey_level` columns are not used for this: every save used to fill them
- * with "Explorer" without anyone choosing it, and journey_level's ENUM has no
- * "Innovator". samam_level is NULL until someone picks a level, so an activity
- * that still needs one can be told apart from a real Explorer activity.
- */
-export const ACTIVITY_LEVELS: string[] = SAMAM_LEVELS.map(l => l.name);
+/** Level names in order. SAMAM tasks are mapped to one of these. */
+export const LEVEL_NAMES: string[] = SAMAM_LEVELS.map(l => l.name);
 
-export const ACTIVITY_LEVEL_ERROR = `Choose the activity level: ${ACTIVITY_LEVELS.join(', ')}.`;
+export const LEVEL_ERROR = `Choose a level: ${LEVEL_NAMES.join(', ')}.`;
 
 /** Canonical level name for any casing of a level name/id, else null. */
-export function normalizeActivityLevel(value: unknown): string | null {
+export function normalizeLevel(value: unknown): string | null {
     if (typeof value !== 'string') return null;
     const v = value.trim().toLowerCase();
-    return ACTIVITY_LEVELS.find(name => name.toLowerCase() === v) ?? null;
+    return LEVEL_NAMES.find(name => name.toLowerCase() === v) ?? null;
 }
+
+/**
+ * SQL for a student's level from a points expression, e.g.
+ * levelFromPointsSql('COALESCE(p.points, 0)'). Lists and stats use this so they
+ * always agree with resolveLevel(); student_profiles.level is never updated.
+ */
+export function levelFromPointsSql(points: string): string {
+    const steps = [...SAMAM_LEVELS].reverse().filter(l => l.creditsRequired > 0)
+        .map(l => `WHEN ${points} >= ${l.creditsRequired} THEN '${l.name}'`);
+    return `(CASE ${steps.join(' ')} ELSE '${SAMAM_LEVELS[0].name}' END)`;
+}
+
+/** Joinable per-student totals: `LEFT JOIN ${POINTS_PER_STUDENT} p ON p.username = s.username`. */
+export const POINTS_PER_STUDENT = '(SELECT username, SUM(credits) AS points FROM sdc_transactions GROUP BY username)';
 
 export interface ResolvedLevel {
     level: string;

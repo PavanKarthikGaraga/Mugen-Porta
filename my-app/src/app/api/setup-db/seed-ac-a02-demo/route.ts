@@ -104,18 +104,16 @@ export async function POST(request: Request) {
         await pool.execute(
             `INSERT INTO activity_catalogue
                 (code, title, description, domain, category, sdc_credits, max_seats, status,
-                 samam_level, purpose, resources, assignments, created_by, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+                 purpose, resources, assignments, created_by, created_at)
+             VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, NOW())`,
             [
                 ACTIVITY_CODE,
                 'Sketching & Drawing Workshop',
                 description,
                 'LCH',
                 'Workshop',
-                20,
                 50,
                 'active',
-                'Explorer',
                 description,
                 resourcesJson,
                 assignmentsJson,

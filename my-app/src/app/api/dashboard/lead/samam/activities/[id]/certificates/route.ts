@@ -38,9 +38,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             SELECT
                 ae.username, s.name, ae.status AS enrollment_status,
                 ae.attendance_percentage,
-                sc.verification_id, sc.issued_on, sc.issued_by_name,
-                (SELECT COALESCE(SUM(credits), 0) FROM sdc_transactions st
-                 WHERE st.username = ae.username AND st.category = CONCAT('Activity: ', ae.activity_code)) AS points_from_activity
+                sc.verification_id, sc.issued_on, sc.issued_by_name
             FROM activity_enrollments ae
             JOIN students s ON ae.username = s.username
             LEFT JOIN student_certificates sc
@@ -77,7 +75,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             success: true,
             activity: {
                 code: activity.code, title: activity.title, domain: activity.domain,
-                credits: activity.sdc_credits, badge: mappedBadge,
+                badge: mappedBadge,
             },
             students: rows.map((r: any) => ({
                 username: r.username,
@@ -88,7 +86,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
                 certificate: r.verification_id
                     ? { verificationId: r.verification_id, issuedOn: r.issued_on, issuedByName: r.issued_by_name }
                     : null,
-                pointsFromActivity: Number(r.points_from_activity) || 0,
                 badgeAwarded: badgeHolders.has(r.username),
             })),
         });
@@ -153,7 +150,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
                  ON DUPLICATE KEY UPDATE status = 'issued'`,
                 [
                     username, activity.code, activity.title, activity.domain ?? null,
-                    activity.sdc_credits ?? null, newCertificateVerificationId(),
+                    // No points on new certificates: activities don't award any.
+                    null, newCertificateVerificationId(),
                     // issued_by keeps the real username for internal audit
                     // trail; issued_by_name is the public-facing
                     // institutional title shown on the certificate, never

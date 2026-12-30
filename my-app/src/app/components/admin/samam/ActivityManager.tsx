@@ -5,8 +5,6 @@ import { FiSearch, FiRefreshCw, FiPlus, FiActivity, FiCheckCircle, FiAlertCircle
 import { toast } from "sonner";
 import { BRAND, DOMAIN_COLORS } from "./SharedUI";
 import { usePersistedState } from "@/lib/hooks/usePersistedState";
-import { LevelBadge } from "@/components/ui/level-badge";
-import { ACTIVITY_LEVELS } from "@/lib/samamLevels";
 import { toISTDateString } from "@/lib/formatSchedule";
 
 const DOMAIN_NAMES: Record<string, string> = {
@@ -55,7 +53,6 @@ export default function ActivityManager({
   const [selectedDomain, setSelectedDomain] = usePersistedState(`samam_activities_domain_${role}`, "");
   const [selectedCategory, setSelectedCategory] = usePersistedState(`samam_activities_category_${role}`, "");
   const [selectedStatus, setSelectedStatus] = usePersistedState(`samam_activities_status_${role}`, "");
-  const [selectedLevel, setSelectedLevel] = usePersistedState(`samam_activities_level_${role}`, "");
   const [exporting, setExporting] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
@@ -134,7 +131,6 @@ export default function ActivityManager({
         }
       }
       if (selectedCategory && (a.category || "General") !== selectedCategory) return false;
-      if (selectedLevel && (a.samam_level || "none") !== selectedLevel) return false;
       if (selectedStatus) {
         const info = getActivityStatusInfo(a);
         const isCompleted = info.label === "Completed" || info.label === "Activity Completed";
@@ -143,7 +139,7 @@ export default function ActivityManager({
       }
       return true;
     });
-  }, [filteredActivities, selectedDomain, selectedCategory, selectedStatus, selectedLevel]);
+  }, [filteredActivities, selectedDomain, selectedCategory, selectedStatus]);
 
   const groupedActivities = displayActivities.reduce((acc: any, curr: any) => {
     const domain = curr.domain || "Other";
@@ -204,8 +200,6 @@ export default function ActivityManager({
         { header: "Title", key: "title", width: 40 },
         { header: "Domain", key: "domain", width: 10 },
         { header: "Category", key: "category", width: 26 },
-        { header: "Level", key: "level", width: 14 },
-        { header: "Points", key: "points", width: 9 },
         { header: "Enrolled", key: "enrolled", width: 10 },
         { header: "Max Seats", key: "max", width: 11 },
         { header: "Date", key: "date", width: 13 },
@@ -224,7 +218,7 @@ export default function ActivityManager({
       });
       header.height = 22;
       ws.views = [{ state: "frozen", ySplit: 1 }];
-      ws.autoFilter = { from: "A1", to: "O1" };
+      ws.autoFilter = { from: "A1", to: "M1" };
 
       const ordered = orderedDomainGroups.flatMap(([, categoriesObj]: [string, any]) =>
         Object.values(categoriesObj).flat() as any[]
@@ -237,8 +231,6 @@ export default function ActivityManager({
           title: a.title,
           domain: a.domain || "—",
           category: a.category || "General",
-          level: a.samam_level || "Not set",
-          points: a.points ?? a.sdc_credits ?? 0,
           enrolled: a.enrolledCount || 0,
           max: a.max_participants || a.max_seats || "∞",
           date: a.activity_date ? toISTDateString(a.activity_date) : "—",
@@ -315,16 +307,6 @@ export default function ActivityManager({
             <option value="completed">Completed</option>
           </select>
 
-          <select
-            aria-label="Filter by level"
-            value={selectedLevel}
-            onChange={(e) => setSelectedLevel(e.target.value)}
-            className="h-9 px-3 text-[13px] border border-gray-200 rounded-md focus:outline-none focus:border-gray-400 transition-colors shadow-sm bg-white w-32 truncate"
-          >
-            <option value="">All Levels</option>
-            {ACTIVITY_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
-            <option value="none">Level not set</option>
-          </select>
         </div>
         <button onClick={fetchActivities}
           className="h-9 px-4 text-[13px] font-medium border border-gray-200 rounded-md text-gray-600 hover:bg-gray-50 flex items-center gap-2 transition-colors shadow-sm shrink-0">
@@ -379,14 +361,14 @@ export default function ActivityManager({
                         {/* min-width sized for every column plus the labelled
                             action buttons, so the table scrolls horizontally
                             rather than compressing until buttons wrap. */}
-                        <table className="w-full min-w-[1080px] text-[13px]">
+                        <table className="w-full min-w-[920px] text-[13px]">
                           <thead className="bg-gray-50/50 border-b border-gray-100">
                             <tr>
                               {/* No "Type" column — it repeated the category,
                                   which is already this card's heading and the
                                   dropdown filter, and its long values were
                                   what forced the table past the card. */}
-                              {["Code", "Title", "Level", "Points", "Enrollment", "Status", "Approval", "Actions"].map((h, i) => (
+                              {["Code", "Title", "Enrollment", "Status", "Approval", "Actions"].map((h, i) => (
                                 <th
                                   key={i}
                                   className={`px-5 py-3 font-semibold text-gray-600 whitespace-nowrap ${h === "Actions" ? "text-right" : "text-left"}`}
@@ -406,8 +388,6 @@ export default function ActivityManager({
                                   <p className="font-medium text-gray-900 max-w-[320px] leading-snug">{a.title}</p>
                                   {a.description && <p className="text-[11px] text-gray-500 truncate max-w-[320px] mt-0.5">{a.description}</p>}
                                 </td>
-                                <td className="px-5 py-3"><LevelBadge activity={a} staff short /></td>
-                                <td className="px-5 py-3 font-medium text-gray-900">{a.points || a.sdc_credits}</td>
                                 <td className="px-5 py-3">
                                   <div className="flex items-center gap-1.5 text-gray-600">
                                     <span>{a.enrolledCount || 0}</span>

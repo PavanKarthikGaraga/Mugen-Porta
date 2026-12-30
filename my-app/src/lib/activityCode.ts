@@ -18,6 +18,12 @@ export async function cascadeActivityCodeChange(connection: any, oldCode: string
     try {
         await connection.execute('UPDATE activity_reports SET activity_code = ? WHERE activity_code = ?', [newCode, oldCode]);
     } catch { /* table may not exist in every environment yet */ }
+    // Where a SAMAM Task came from, so an old activity still points to it.
+    for (const [table, column] of [['samam_tasks', 'source_activity_code'], ['samam_task_moves', 'activity_code']]) {
+        try {
+            await connection.execute(`UPDATE ${table} SET ${column} = ? WHERE ${column} = ?`, [newCode, oldCode]);
+        } catch { /* table may not exist in every environment yet */ }
+    }
     try {
         await connection.execute(
             'UPDATE sdc_transactions SET category = ? WHERE category = ?',

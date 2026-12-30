@@ -4,11 +4,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { FiSave, FiArrowLeft, FiPlus, FiTrash2, FiUpload, FiLink, FiFileText, FiRefreshCw, FiEye, FiCheck, FiAlertCircle, FiLock } from "react-icons/fi";
 import Link from "next/link";
-import { SDG_MAP, LEVELS } from "@/app/Data/activities-mock";
+import { SDG_MAP } from "@/app/Data/activities-mock";
 import { Button } from "@/components/ui/button";
 import { FormField, FormSection } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { LEVEL_STYLES } from "@/components/ui/level-badge";
 import { ListEditor } from "@/components/ui/list-editor";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -288,21 +287,12 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
     sdgs: formData.sdgs.includes(num) ? formData.sdgs.filter(n => n !== num) : [...formData.sdgs, num].sort((a, b) => a - b),
   });
 
-  // Timeline, tasks and resources are lists of small objects edited in place.
-  type RowList = "timeline" | "assignments" | "resources";
+  // Timeline and resources are lists of small objects edited in place.
+  type RowList = "timeline" | "resources";
   const addRow = (list: RowList, row: any) => edit({ [list]: [...formData[list], row] });
   const updateRow = (list: RowList, index: number, key: string, value: string) =>
     edit({ [list]: formData[list].map((r, i) => (i === index ? { ...r, [key]: value } : r)) });
   const removeRow = (list: RowList, index: number) => edit({ [list]: formData[list].filter((_, i) => i !== index) });
-
-  const addAssignment = () => {
-    const today = new Date().toLocaleDateString("en-CA");
-    addRow("assignments", {
-      id: Date.now(), title: "", description: "", type: "submission",
-      startDate: today, startTime: "09:00",
-      endDate: today, endTime: "23:59"
-    });
-  };
 
   const choosePdf = (index: number | null) => {
     pendingUploadIdx.current = index;
@@ -456,7 +446,7 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_200px]">
         <div className="min-w-0 space-y-5">
-          <FormSection id="basics" step={1} title="Basic details" description="What the activity is and who it's pitched at." done={sectionDone("basics")}>
+          <FormSection id="basics" step={1} title="Basic details" description="What the activity is." done={sectionDone("basics")}>
             <div className="grid gap-5 md:grid-cols-2">
               {/* Domain: fixed for leads, free for admin/council */}
               <FormField name="domain" label="Domain" required error={errors.domain} group={isLead}>
@@ -562,58 +552,10 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
                 )}
               </FormField>
 
-              <FormField
-                name="samam_level"
-                label="Activity level"
-                required
-                group
-                error={errors.samam_level}
-                className="md:col-span-2"
-                hint={!isNew && !formData.samam_level ? `This activity has no SAMAM level yet${formData.difficulty ? ` (it was marked "${formData.difficulty}")` : ""}. Choose one to save your changes.` : undefined}
-              >
-                {c => (
-                  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                    {LEVELS.map(level => {
-                      const selected = formData.samam_level === level.name;
-                      return (
-                        <label
-                          key={level.id}
-                          className={cn(
-                            "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/40",
-                            selected ? "border-brand bg-brand-soft" : errors.samam_level ? "border-red-300 hover:border-red-400" : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
-                          )}
-                        >
-                          <input
-                            type="radio"
-                            name="samam_level"
-                            value={level.name}
-                            checked={selected}
-                            onChange={handleChange}
-                            aria-describedby={c["aria-describedby"]}
-                            required
-                            className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
-                          />
-                          <span className="min-w-0">
-                            <span className="flex items-center gap-1.5 text-sm font-semibold text-gray-900">
-                              {level.name}
-                              <span aria-hidden className={cn("h-2 w-2 rounded-full", LEVEL_STYLES[level.name]?.dot)} />
-                            </span>
-                            <span className="mt-0.5 block text-xs leading-snug text-gray-500">{level.description}</span>
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                )}
-              </FormField>
-
               <FormField name="description" label="Description" required error={errors.description} className="md:col-span-2" hint="Students read this in the catalogue. Say what they'll do and what they'll get out of it.">
                 {c => <Textarea {...c} name="description" value={formData.description} onChange={handleChange} rows={4} />}
               </FormField>
 
-              <FormField name="sdc_credits" label="SAMAM points" required error={errors.sdc_credits} hint={role !== "admin" ? "Only an admin can change the points." : undefined}>
-                {c => <Input {...c} type="number" inputMode="numeric" min={0} name="sdc_credits" value={formData.sdc_credits} onChange={handleChange} onWheel={e => e.currentTarget.blur()} disabled={role !== "admin"} />}
-              </FormField>
               <FormField name="max_seats" label="Seats" required error={errors.max_seats} hint="Use 0 for no limit.">
                 {c => <Input {...c} type="number" inputMode="numeric" min={0} name="max_seats" value={formData.max_seats} onChange={handleChange} onWheel={e => e.currentTarget.blur()} />}
               </FormField>
@@ -785,7 +727,7 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
             </FormField>
           </FormSection>
 
-          <FormSection id="extras" step={4} title="Timeline, tasks & resources" description="Add these now or come back later." optional done={formData.timeline.length + formData.assignments.length + formData.resources.length > 0}>
+          <FormSection id="extras" step={4} title="Timeline & resources" description="Add these now or come back later." optional done={formData.timeline.length + formData.resources.length > 0}>
             <div>
               <RowsHeader title="Timeline" hint="The running order on the day.">
                 <Button variant="outline" size="sm" onClick={() => addRow("timeline", { time: "", activity: "" })}><FiPlus /> Add step</Button>
@@ -796,39 +738,6 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
                     <Input aria-label={`Step ${idx + 1} time`} placeholder="5:45 PM" value={step.time || ""} onChange={e => updateRow("timeline", idx, "time", e.target.value)} className="w-24 shrink-0 sm:w-32" />
                     <Input aria-label={`Step ${idx + 1} description`} placeholder="What happens" value={step.activity || step.topic || step.title || ""} onChange={e => updateRow("timeline", idx, "activity", e.target.value)} />
                     <button type="button" onClick={() => removeRow("timeline", idx)} aria-label={`Remove step ${idx + 1}`} className={removeButton}><FiTrash2 size={15} /></button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t border-gray-100 pt-5">
-              <RowsHeader title="Tasks" hint="Students can submit only between the opening time and the deadline.">
-                <Button variant="outline" size="sm" onClick={addAssignment}><FiPlus /> Add task</Button>
-              </RowsHeader>
-              <div className="space-y-3">
-                {formData.assignments.map((a, idx) => (
-                  <div key={a.id ?? idx} className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
-                    <div className="flex items-center gap-2">
-                      <Input aria-label={`Task ${idx + 1} title`} placeholder="Task title" value={a.title || ""} onChange={e => updateRow("assignments", idx, "title", e.target.value)} className="font-medium" />
-                      <button type="button" onClick={() => removeRow("assignments", idx)} aria-label={`Remove task ${idx + 1}`} className={removeButton}><FiTrash2 size={15} /></button>
-                    </div>
-                    <Textarea aria-label={`Task ${idx + 1} description`} placeholder="What should students submit? (optional)" value={a.description || ""} onChange={e => updateRow("assignments", idx, "description", e.target.value)} rows={2} className="min-h-16" />
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <fieldset>
-                        <legend className="mb-1 text-xs font-semibold text-gray-600">Opens</legend>
-                        <div className="flex gap-2">
-                          <Input type="date" aria-label="Opening date" value={a.startDate || ""} onChange={e => updateRow("assignments", idx, "startDate", e.target.value)} />
-                          <Input type="time" aria-label="Opening time" value={a.startTime || "09:00"} onChange={e => updateRow("assignments", idx, "startTime", e.target.value)} className="w-32 shrink-0" />
-                        </div>
-                      </fieldset>
-                      <fieldset>
-                        <legend className="mb-1 text-xs font-semibold text-gray-600">Deadline</legend>
-                        <div className="flex gap-2">
-                          <Input type="date" aria-label="Deadline date" value={a.endDate || a.dueDate || ""} onChange={e => updateRow("assignments", idx, "endDate", e.target.value)} />
-                          <Input type="time" aria-label="Deadline time" value={a.endTime || "23:59"} onChange={e => updateRow("assignments", idx, "endTime", e.target.value)} className="w-32 shrink-0" />
-                        </div>
-                      </fieldset>
-                    </div>
                   </div>
                 ))}
               </div>
@@ -873,7 +782,7 @@ export default function ActivityEditor({ activityId, initialData, role = "admin"
         {/* Progress through the required sections */}
         <nav aria-label="Form sections" className="hidden lg:block">
           <ol className="sticky top-6 space-y-1">
-            {[...SECTIONS, { id: "extras", title: "Timeline, tasks & resources", fields: [] as FieldName[] }].map((s, i) => {
+            {[...SECTIONS, { id: "extras", title: "Timeline & resources", fields: [] as FieldName[] }].map((s, i) => {
               const bad = s.fields.filter(f => errors[f]).length;
               const done = s.fields.length > 0 && sectionDone(s.id);
               return (

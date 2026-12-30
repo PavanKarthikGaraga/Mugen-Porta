@@ -1,4 +1,5 @@
 import pool from './db';
+import { CREATE_SAMAM_TASKS, CREATE_SAMAM_TASK_SUBMISSIONS } from './samamTaskRules.mjs';
 
 // Module-level flag: migrations only run once per process lifetime
 let _done = false;
@@ -19,10 +20,9 @@ export async function ensureActivitySchema() {
     await addColumnIfMissing('activity_catalogue', 'submitted_by', 'VARCHAR(100) DEFAULT NULL');
     await addColumnIfMissing('activity_catalogue', 'rejection_note', 'TEXT DEFAULT NULL');
 
-    // One of the six SAMAM levels (see ACTIVITY_LEVELS in samamLevels.ts).
-    // Deliberately nullable with no default: activities created before this
-    // existed keep their old `difficulty` and show as "level not set" until
-    // someone picks one.
+    // The SAMAM level activities used to carry. Levels now belong to SAMAM
+    // Tasks, so nothing writes this any more; it is kept for the public feeds
+    // and for scripts/samam-restart.mjs, which moves levelled activities over.
     await addColumnIfMissing('activity_catalogue', 'samam_level', 'VARCHAR(20) DEFAULT NULL');
 
     // Scheduling + venue, shown to students in the catalogue and My Activities.
@@ -92,6 +92,16 @@ export async function activityLevelColumn(alias = ''): Promise<string> {
     }
     const columns = await getTableColumns('activity_catalogue');
     return columns.has('samam_level') ? `${alias ? `${alias}.` : ''}samam_level` : 'NULL AS samam_level';
+}
+
+let _samamTasksDone = false;
+
+/** SAMAM Tasks and their submissions. Only creates empty tables; moves no data. */
+export async function ensureSamamTaskTables() {
+    if (_samamTasksDone) return;
+    await pool.query(CREATE_SAMAM_TASKS);
+    await pool.query(CREATE_SAMAM_TASK_SUBMISSIONS);
+    _samamTasksDone = true;
 }
 
 let _notificationsDone = false;

@@ -177,7 +177,6 @@ export default function SDGsMapper({ role }: { role: "admin" | "analytics" }) {
                                 <span className="flex items-center gap-1"><FiCalendar size={12} /> {detail.activity.activity_date ? new Date(detail.activity.activity_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}</span>
                                 <span className="flex items-center gap-1"><FiMapPin size={12} /> {detail.activity.venue || "—"}</span>
                                 <span className="flex items-center gap-1"><FiUsers size={12} /> {detail.students.length} enrolled · {detail.students.filter((s: any) => s.status === "completed").length} verified completed</span>
-                                <span className="font-medium text-gray-700">{detail.students.reduce((sum: number, s: any) => sum + Number(s.pointsAwarded || 0), 0)} points allotted</span>
                             </div>
 
                             <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
@@ -224,7 +223,6 @@ export default function SDGsMapper({ role }: { role: "admin" | "analytics" }) {
                                                 <th className="px-5 py-3 font-semibold text-gray-600">Year</th>
                                                 <th className="px-5 py-3 font-semibold text-gray-600">Attendance</th>
                                                 <th className="px-5 py-3 font-semibold text-gray-600">Verification</th>
-                                                <th className="px-5 py-3 font-semibold text-gray-600 text-right">Points</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-100">
@@ -254,7 +252,6 @@ export default function SDGsMapper({ role }: { role: "admin" | "analytics" }) {
                                                             {s.status === "completed" ? "Verified" : "Pending verification"}
                                                         </span>
                                                     </td>
-                                                    <td className="px-5 py-3 text-right font-medium text-gray-900">{Number(s.pointsAwarded || 0)}</td>
                                                 </tr>
                                             ))}
                                         </tbody>

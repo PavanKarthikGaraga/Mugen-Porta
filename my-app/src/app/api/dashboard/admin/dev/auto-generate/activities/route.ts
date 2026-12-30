@@ -11,18 +11,10 @@ export async function GET() {
     try {
         const query = `
             SELECT 
-                ac.code, ac.title, ac.domain, ac.sdc_credits as credits, ac.badge_id,
+                ac.code, ac.title, ac.domain, ac.badge_id,
                 (SELECT COUNT(*) FROM activity_enrollments ae 
                  WHERE ae.activity_code = ac.code AND (ae.attendance_percentage > 0 OR ae.status = 'completed')) as total_present,
                 
-                (SELECT COUNT(*) FROM activity_enrollments ae 
-                 WHERE ae.activity_code = ac.code AND (ae.attendance_percentage > 0 OR ae.status = 'completed')
-                 AND NOT EXISTS (
-                     SELECT 1 FROM sdc_transactions st 
-                     WHERE st.username = ae.username 
-                     AND (st.category = 'Activity Completion' AND st.description = ac.title OR st.category = CONCAT('Activity: ', ac.code))
-                 )) as missing_points,
-            
                 (SELECT COUNT(*) FROM activity_enrollments ae 
                  WHERE ae.activity_code = ac.code AND (ae.attendance_percentage > 0 OR ae.status = 'completed')
                  AND NOT EXISTS (
@@ -41,7 +33,7 @@ export async function GET() {
             WHERE EXISTS (
                 SELECT 1 FROM activity_enrollments ae2 WHERE ae2.activity_code = ac.code AND ae2.attendance_marked = 1
             )
-            HAVING missing_points > 0 OR missing_certs > 0 OR (missing_badges > 0 AND badge_id IS NOT NULL) OR badge_id IS NULL
+            HAVING missing_certs > 0 OR (missing_badges > 0 AND badge_id IS NOT NULL) OR badge_id IS NULL
             ORDER BY ac.activity_date DESC;
         `;
 
@@ -52,10 +44,8 @@ export async function GET() {
             code: r.code,
             title: r.title,
             domain: r.domain,
-            credits: Number(r.credits) || 0,
             badgeId: r.badge_id,
             totalPresent: Number(r.total_present),
-            missingPoints: Number(r.missing_points),
             missingCerts: Number(r.missing_certs),
             missingBadges: Number(r.missing_badges)
         })).filter((a: any) => a.totalPresent > 0);

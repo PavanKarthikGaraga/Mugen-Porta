@@ -5,6 +5,7 @@ import { verifyToken } from "@/lib/jwt";
 import { safeMessage } from '@/lib/apiSecurity';
 import { getLeadClubIds } from '@/lib/leadScope';
 import { ensureNotificationsTable } from '@/lib/dbMigrate';
+import { NOT_MOVED_SUBMISSION, ensureTables } from '@/lib/samamTasks';
 
 function taskTitle(assignments: any, assignmentId: string): string {
   let list: any[] = [];
@@ -37,11 +38,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (clubIds.length === 0) return NextResponse.json({ message: 'No club assigned' }, { status: 403 });
     const clubPlaceholders = clubIds.map(() => '?').join(',');
 
+    await ensureTables();
     const [subRows]: any = await pool.execute(
       `SELECT s.username, s.assignment_id, s.activity_code, a.title as activity_title, a.assignments
        FROM activity_assignment_submissions s
        JOIN activity_catalogue a ON s.activity_code = a.code
-       WHERE s.id = ? AND EXISTS (
+       WHERE s.id = ? AND ${NOT_MOVED_SUBMISSION} AND EXISTS (
          SELECT 1 FROM club_activity_mappings m
          WHERE m.activity_code = a.code AND m.club_id IN (${clubPlaceholders})
        )`,

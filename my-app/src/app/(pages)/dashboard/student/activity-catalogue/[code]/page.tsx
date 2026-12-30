@@ -3,7 +3,7 @@ import { useState, useEffect, use, useCallback } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  FiArrowLeft, FiStar, FiUser, FiCheckCircle,
+  FiArrowLeft, FiUser, FiCheckCircle,
   FiBookOpen, FiFileText, FiMessageSquare, FiEdit3,
   FiCalendar, FiAward, FiTarget, FiGlobe, FiTrendingUp,
   FiDownload, FiExternalLink, FiZap, FiFlag, FiVideo, FiLink,
@@ -14,7 +14,6 @@ import { DOMAINS, SDG_MAP } from "@/app/Data/activities-mock";
 import { formatActivityDate, formatTimeRange, toISTDateString } from "@/lib/formatSchedule";
 import ProgressCard from "@/app/components/dashboard/ProgressCard";
 import EnrollModal from "@/app/components/dashboard/EnrollModal";
-import { LevelBadge } from "@/components/ui/level-badge";
 
 const BRAND = "rgb(151,0,3)";
 
@@ -106,7 +105,6 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
             name: data.data.title,
             enrolledCount: data.data.enrolledCount || 0,
             maxEnrollment: data.data.max_seats,
-            credits: data.data.sdc_credits,
           };
           setActivity(mapped);
           setReflectionText(mapped.reflection || "");
@@ -314,7 +312,6 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
                 <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ backgroundColor: domain.bg, color: domain.color }}>
                   {domain.name}
                 </span>
-                <LevelBadge activity={activity} />
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
                   {activity.code}
                 </span>
@@ -382,7 +379,6 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
 
           <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { label: "SAMAM Points", value: activity.credits, icon: <FiStar size={14} style={{ color: BRAND }} /> },
               { label: "Enrolled",    value: `${currentEnrolled}/${maxSeats || "∞"}`, icon: <FiUser size={14} className="text-gray-400" /> },
               { label: "Badge",       value: activity.badge, icon: <FiAward size={14} className="text-amber-500" /> },
               // Schedule tiles only appear once the organiser has filled them in and registrations are open.
@@ -410,6 +406,8 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
         <div className="border-b border-gray-100 overflow-x-auto">
           <div className="flex min-w-max">
             {TABS.filter(tab => {
+              // Only older activities still have tasks of their own.
+              if (tab.id === "assignments" && !activity.assignments?.length) return false;
               return enrolled || ["overview"].includes(tab.id);
             }).map((tab) => (
               <button
@@ -556,7 +554,11 @@ export default function ActivityDetailPage({ params }: { params: Promise<{ code:
           {/* TASKS */}
           {activeTab === "assignments" && (
             <div className="space-y-3">
-              {(!activity.assignments || activity.assignments.length === 0) ? (
+              {activity.tasks_moved ? (
+                <div className="py-12 text-center text-sm text-gray-600">
+                  These tasks moved to <Link href="/dashboard/student/samam-tasks" className="font-semibold text-red-800 underline">SAMAM Tasks</Link>. Anything you submitted moved with them.
+                </div>
+              ) : (!activity.assignments || activity.assignments.length === 0) ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mb-3">
                     <FiInbox size={22} className="text-gray-300" />

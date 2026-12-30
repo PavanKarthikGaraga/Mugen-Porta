@@ -1,8 +1,7 @@
 "use client";
-import { FiFileText, FiLink, FiCalendar, FiMapPin, FiClock, FiTarget, FiGlobe } from "react-icons/fi";
+import { FiFileText, FiLink, FiCalendar, FiMapPin, FiClock, FiGlobe } from "react-icons/fi";
 import { SDG_MAP, DOMAINS } from "@/app/Data/activities-mock";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { LevelBadge } from "@/components/ui/level-badge";
 import { formatActivityDate, formatTimeRange } from "@/lib/formatSchedule";
 import type { ActivityForm } from "./activityForm";
 
@@ -41,10 +40,6 @@ export default function ActivityPreview({ activity, open, onOpenChange }: { acti
           </div>
 
           <div className="flex flex-wrap gap-3 mt-4">
-            <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
-              {activity.sdc_credits || 0} SAMAM Points
-            </span>
-            <LevelBadge activity={activity} staff className="rounded-lg px-3 py-1.5 text-xs" />
             <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-gray-50 text-gray-700 border border-gray-200">
               {Number(activity.max_seats) > 0 ? `${activity.max_seats} seats` : "No seat limit"}
             </span>
@@ -67,28 +62,6 @@ export default function ActivityPreview({ activity, open, onOpenChange }: { acti
                 <div key={r.id ?? i} className="flex items-center gap-2 p-2.5 border border-gray-100 rounded-lg text-sm">
                   {r.type === "pdf" ? <FiFileText size={14} className="text-red-500" /> : <FiLink size={14} className="text-blue-500" />}
                   <span className="font-medium text-gray-800">{r.title || "Untitled resource"}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Tasks */}
-        <div className="border-t pt-5">
-          <h3 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2"><FiTarget size={14} /> Tasks</h3>
-          {activity.assignments.length === 0 ? (
-            <p className="text-xs text-gray-500">No tasks added yet.</p>
-          ) : (
-            <div className="space-y-2">
-              {activity.assignments.map((a: any, i: number) => (
-                <div key={a.id ?? i} className="p-3 border border-gray-100 rounded-lg">
-                  <p className="text-sm font-semibold text-gray-800">{a.title || "Untitled task"}</p>
-                  {a.description && <p className="text-xs text-gray-500 mt-1">{a.description}</p>}
-                  {(a.startDate || a.endDate) && (
-                    <p className="text-xs text-gray-400 mt-1.5">
-                      {a.startDate && `Opens ${a.startDate} ${a.startTime || ""}`}{a.endDate && ` · Due ${a.endDate} ${a.endTime || ""}`}
-                    </p>
-                  )}
                 </div>
               ))}
             </div>

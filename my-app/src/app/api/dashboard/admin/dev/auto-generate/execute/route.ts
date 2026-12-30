@@ -18,40 +18,17 @@ export async function POST(request: Request) {
 
         const adminUsername = auth.user.username;
 
-        let pointsAwarded = 0;
         let certsAwarded = 0;
         let badgesAwarded = 0;
 
-        // 1. Award SAMAM Points
-        const [pointsResult]: any = await pool.query(
-            `INSERT INTO sdc_transactions (
-                username, credits, domain, category, description, granted_by, granted_at
-            )
-            SELECT 
-                ae.username, a.sdc_credits, a.domain, 'Activity Completion', a.title, ?, NOW()
-            FROM activity_enrollments ae
-            JOIN activity_catalogue a ON ae.activity_code = a.code
-            WHERE a.code = ?
-              AND (ae.attendance_marked = 1 OR ae.status = 'completed' OR ae.attendance_percentage > 0)
-              AND a.sdc_credits > 0
-              AND NOT EXISTS (
-                  SELECT 1 FROM sdc_transactions st 
-                  WHERE st.username = ae.username 
-                    AND (st.category = 'Activity Completion' AND st.description = a.title 
-                         OR st.category = CONCAT('Activity: ', a.code))
-              )`,
-            [adminUsername, activity_code]
-        );
-        pointsAwarded = pointsResult.affectedRows || 0;
-
-        // 2. Issue Certificates
+        // 1. Issue Certificates (no points on them: activities award none)
         const [certsResult]: any = await pool.query(
             `INSERT INTO student_certificates (
                 username, activity_code, activity_title, domain, credits, 
                 verification_id, issued_by, issued_by_name, issued_on
             )
             SELECT 
-                ae.username, a.code, a.title, a.domain, a.sdc_credits,
+                ae.username, a.code, a.title, a.domain, NULL,
                 CONCAT('SAMAM-CERT-', UPPER(SUBSTRING(MD5(CONCAT(ae.username, '-', a.code)), 1, 12))),
                 ?, 'DIRECTOR-SAC', NOW()
             FROM activity_enrollments ae
@@ -66,7 +43,7 @@ export async function POST(request: Request) {
         );
         certsAwarded = certsResult.affectedRows || 0;
 
-        // 3. Grant Badges
+        // 2. Grant Badges
         const [badgesResult]: any = await pool.query(
             `INSERT INTO student_badges (
                 username, badge_id, earned_from, verification_id, share_url, issued_on
@@ -100,7 +77,6 @@ export async function POST(request: Request) {
 
         return NextResponse.json({ 
             success: true, 
-            pointsAwarded, 
             certsAwarded, 
             badgesAwarded 
         });

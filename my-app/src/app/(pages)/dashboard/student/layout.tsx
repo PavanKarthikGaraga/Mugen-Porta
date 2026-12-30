@@ -8,7 +8,7 @@ import {
   FiFileText, FiBriefcase, FiEdit3, FiCheckSquare,
   FiBarChart2, FiBell, FiUser, FiSettings, FiLogOut, FiMenu,
   FiX, FiLock, FiSearch, FiChevronDown, FiInfo,
-  FiClipboard, FiUsers, FiMap, FiMusic, FiExternalLink
+  FiClipboard, FiUsers, FiMap, FiTarget, FiMusic, FiExternalLink
 } from "react-icons/fi";
 import { Sparkles } from "lucide-react";
 import SamamLogo from "@/components/SamamLogo";
@@ -50,6 +50,7 @@ const NAVIGATION_GROUPS: NavGroup[] = [
       { name: "Dashboard",          href: "/dashboard/student",                    icon: FiHome },
       { name: "Activity Catalogue", href: "/dashboard/student/activity-catalogue",  icon: FiGrid, badge: "Live", badgeType: "emerald" },
       { name: "My Activities",      href: "/dashboard/student/my-activities",       icon: FiList },
+      { name: "SAMAM Tasks",        href: "/dashboard/student/samam-tasks",         icon: FiTarget },
     ],
   },
   {

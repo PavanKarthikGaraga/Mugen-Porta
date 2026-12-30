@@ -2,7 +2,7 @@
 import SamamControlHeader from "@/app/components/admin/samam/SamamControlHeader";
 import SamamStudentsClient from "@/app/components/admin/samam/SamamStudentsClient";
 
-const TABS = ["overview", "students", "activities", "submissions", "completed"];
+const TABS = ["overview", "students", "activities", "tasks", "submissions", "completed"];
 
 export default function LeadSamamStudentsPage() {
   return (

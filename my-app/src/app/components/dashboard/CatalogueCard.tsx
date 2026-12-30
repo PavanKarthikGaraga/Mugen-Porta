@@ -3,13 +3,12 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
-  FiBookmark, FiStar, FiUsers, FiCheckCircle,
+  FiBookmark, FiUsers, FiCheckCircle,
   FiCpu, FiBookOpen, FiHeart, FiZap, FiActivity,
   FiArrowRight, FiCalendar, FiClock, FiMapPin,
 } from "react-icons/fi";
 import { DOMAINS } from "@/app/Data/activities-mock";
 import { formatActivityDate, formatTimeRange } from "@/lib/formatSchedule";
-import { LevelBadge } from "@/components/ui/level-badge";
 import EnrollModal from "./EnrollModal";
 
 const BRAND = "rgb(151,0,3)";
@@ -76,7 +75,6 @@ export default function CatalogueCard({ activity, bookmarked = false, onBookmark
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5 flex-wrap">
               <span className="text-[11px] font-mono text-gray-400">{activity.code}</span>
-              <LevelBadge activity={activity} />
             </div>
             <h3 className="text-sm font-bold text-gray-900 leading-tight group-hover:text-red-800 transition-colors truncate">
               {activity.name}
@@ -95,9 +93,6 @@ export default function CatalogueCard({ activity, bookmarked = false, onBookmark
 
           {/* Stats */}
           <div className="hidden sm:flex items-center gap-5 text-xs text-gray-500 flex-shrink-0">
-            <span className="flex items-center gap-1 font-bold" style={{ color: BRAND }}>
-              <FiStar size={11} /> {activity.credits}
-            </span>
             {max > 0 && (
               <span className="flex items-center gap-1">
                 <FiUsers size={11} /> {enrolled}/{max}
@@ -192,7 +187,6 @@ export default function CatalogueCard({ activity, bookmarked = false, onBookmark
           >
             {activity.domain}
           </span>
-          <LevelBadge activity={activity} />
         </div>
 
         {/* Code + Title */}
@@ -232,9 +226,6 @@ export default function CatalogueCard({ activity, bookmarked = false, onBookmark
 
         {/* Stats */}
         <div className="flex items-center gap-3 text-xs">
-          <span className="flex items-center gap-1 font-bold" style={{ color: BRAND }}>
-            <FiStar size={11} /> {activity.credits} pts
-          </span>
           {max > 0 && (
             <span className="flex items-center gap-1 text-gray-500">
               <FiUsers size={11} /> {enrolled}/{max}

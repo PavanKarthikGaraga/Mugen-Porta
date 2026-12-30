@@ -446,8 +446,7 @@ export default function AdminAwardPage() {
                     <p className="text-[11px] font-mono text-gray-400">{selectedActivity.code}</p>
                     <p className="text-sm font-bold text-gray-900 mt-0.5">{selectedActivity.title}</p>
                     <p className="text-xs text-gray-500 mt-1">
-                      {[selectedActivity.category, selectedActivity.domain,
-                        selectedActivity.sdc_credits ? `${selectedActivity.sdc_credits} SAMAM Points` : null]
+                      {[selectedActivity.category, selectedActivity.domain]
                         .filter(Boolean).join("  ·  ")}
                     </p>
                   </div>

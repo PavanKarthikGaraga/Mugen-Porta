@@ -9,15 +9,12 @@ import {
 import { toast } from "sonner";
 import { DOMAINS } from "@/app/Data/activities-mock";
 import CatalogueCard from "@/app/components/dashboard/CatalogueCard";
-import { ACTIVITY_LEVELS } from "@/lib/samamLevels";
 
 const BRAND = "rgb(151,0,3)";
 const PAGE_SIZE = 24;
-// Older activities whose level hasn't been chosen yet.
-const LEVEL_NOT_SET = "Level not set";
 
 const EMPTY_FILTERS: Record<string, string> = {
-  domain: "", level: "", pack: "", sdg: "", status: "",
+  domain: "", pack: "", sdg: "", status: "",
 };
 
 const DOMAIN_META: Record<string, { name: string; short: string; Icon: React.ElementType }> = {
@@ -31,7 +28,6 @@ const DOMAIN_META: Record<string, { name: string; short: string; Icon: React.Ele
 const SORTS = [
   { key: "default",  label: "Recommended" },
   { key: "name",     label: "Name A–Z" },
-  { key: "credits",  label: "Most Points" },
   { key: "seats",    label: "Seats left" },
 ];
 
@@ -97,7 +93,6 @@ export default function ActivityCataloguePage() {
           return {
             ...a,
             name: a.title,
-            credits: a.sdc_credits,
             enrolledCount: a.enrolledCount || 0,
             maxEnrollment: a.max_seats || 0,
             isEnrolled: a.isEnrolled || false,
@@ -174,7 +169,6 @@ export default function ActivityCataloguePage() {
             && !a.code?.toLowerCase().includes(q)
             && !a.purpose?.toLowerCase().includes(q)) return false;
       if (activeFilters.domain && a.domain !== activeFilters.domain) return false;
-      if (activeFilters.level && (a.samam_level || LEVEL_NOT_SET) !== activeFilters.level) return false;
       if (activeFilters.pack && a.category !== activeFilters.pack) return false;
       if (activeFilters.status) {
         const isFull = a.maxEnrollment > 0 && a.enrolledCount >= a.maxEnrollment;
@@ -184,7 +178,6 @@ export default function ActivityCataloguePage() {
       return true;
     });
     if (sort === "name") out.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-    else if (sort === "credits") out.sort((a, b) => (b.credits || 0) - (a.credits || 0));
     else if (sort === "seats") {
       const left = (x: any) => (x.maxEnrollment || 0) - (x.enrolledCount || 0);
       out.sort((a, b) => left(b) - left(a));
@@ -388,11 +381,6 @@ export default function ActivityCataloguePage() {
                 {
                   label: "Category", key: "pack", opts: availableCategories.map((c) => ({ value: c, label: c })),
                   placeholder: "All categories",
-                },
-                {
-                  label: "Level", key: "level",
-                  opts: (activities.some((a) => !a.samam_level) ? [...ACTIVITY_LEVELS, LEVEL_NOT_SET] : ACTIVITY_LEVELS).map((l) => ({ value: l, label: l })),
-                  placeholder: "Any level",
                 },
                 {
                   label: "Availability", key: "status",

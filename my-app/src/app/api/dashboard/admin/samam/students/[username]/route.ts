@@ -1,4 +1,5 @@
 import pool from '@/lib/db';
+import { previousPoints, studentLevel } from '@/lib/samamTasks';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/jwt';
@@ -46,7 +47,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ usernam
         const [profileRows] = await pool.execute(`
             SELECT s.username, s.name, s.email, s.branch, s.year, s.gender, s.residenceType,
                    s.selectedDomain, c.name as clubName,
-                   sp.level, sp.level_progress, sp.next_level, sp.career_choice, sp.cgpa, sp.tagline, sp.about
+                   sp.career_choice, sp.cgpa, sp.tagline, sp.about
             FROM students s
             LEFT JOIN student_profiles sp ON s.username = sp.username
             LEFT JOIN clubs c ON s.clubId = c.id
@@ -91,7 +92,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ usernam
 
         // Aggregate stats
         const sdcList = sdcRows[0] as any[];
-        const totalPoints = sdcList.reduce((sum: number, r: any) => sum + Number(r.points), 0);
+        // From the whole ledger, not the 50 rows listed.
+        const [{ points: totalPoints, level }, previous] = await Promise.all([studentLevel(username), previousPoints(username)]);
 
         const domainBreakdown: Record<string, number> = {};
         sdcList.forEach((r: any) => {
@@ -101,7 +103,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ usernam
         return NextResponse.json({
             profile: {
                 ...profile,
+                level,
                 totalPoints,
+                previousPoints: previous.total,
                 badgeCount: (badgeRows[0] as any[]).length,
             },
             sdcHistory: sdcList,

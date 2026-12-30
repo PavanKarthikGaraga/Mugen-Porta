@@ -92,7 +92,7 @@ export async function POST(request: Request) {
         }
 
         const [acts]: any = await pool.execute(
-            `SELECT code, title, domain, sdc_credits FROM activity_catalogue WHERE code = ? LIMIT 1`, [code]
+            `SELECT code, title, domain FROM activity_catalogue WHERE code = ? LIMIT 1`, [code]
         );
         if (acts.length === 0) {
             return NextResponse.json({ message: 'Activity not found' }, { status: 404 });
@@ -124,7 +124,8 @@ export async function POST(request: Request) {
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 username, activity.code, activity.title, activity.domain ?? null,
-                activity.sdc_credits ?? null, verificationId,
+                // No points on new certificates: activities don't award any.
+                null, verificationId,
                 // issued_by keeps the real username for internal audit trail;
                 // issued_by_name is the public-facing institutional title
                 // shown on the certificate, never the individual staff

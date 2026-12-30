@@ -3,6 +3,8 @@ import pool from '@/lib/db';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/jwt';
 import { safeMessage } from '@/lib/apiSecurity';
+import { ensureSamamTaskTables } from '@/lib/dbMigrate';
+import { UNDONE_BY_MIGRATION } from '@/lib/samamTaskRules.mjs';
 
 export async function GET(request: Request) {
   try {
@@ -18,11 +20,13 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 });
     }
 
+    await ensureSamamTaskTables();
     const query = `
       SELECT ac.*, ae.status as enrollment_status, ae.enrolled_at,
              (SELECT COUNT(*) FROM activity_enrollments ar WHERE ar.activity_code = ac.code) as real_enrolled_count,
              (SELECT 1 FROM activity_enrollments ae2 WHERE ae2.activity_code = ac.code AND ae2.attendance_marked = TRUE LIMIT 1) as is_attendance_locked,
-             (SELECT SUM(credits) FROM sdc_transactions st WHERE st.username = ae.username AND (st.category = CONCAT('Activity: ', ac.code) OR (st.category = 'Activity Completion' AND st.description = ac.title))) as points_awarded
+             EXISTS (SELECT 1 FROM samam_tasks t JOIN students s ON s.clubId = t.club_id
+                     WHERE t.source_activity_code = ac.code AND s.username = ae.username AND NOT (t.deleted_by <=> '${UNDONE_BY_MIGRATION}')) as tasks_moved
       FROM activity_enrollments ae
       JOIN activity_catalogue ac ON ae.activity_code = ac.code
       WHERE ae.username = ?
@@ -57,7 +61,8 @@ export async function GET(request: Request) {
         outcomes: row.outcomes || [],
         timeline: row.timeline || [],
         resources: row.resources || [],
-        assignments: row.assignments || [],
+        // Tasks that moved to SAMAM Tasks are counted there, not here.
+        assignments: row.tasks_moved ? [] : row.assignments || [],
         competencies: row.competencies || [],
         career: row.career || [],
         sdgs: row.sdgs || [],
@@ -66,9 +71,6 @@ export async function GET(request: Request) {
         isEnrolled: true,
         // Map frontend fields expected by My Activities
         name: row.title,
-        credits: Number(row.sdc_credits || 0),
-        credits_earned: Number(row.points_awarded || 0),
-        points_pending: isEffectivelyCompleted && !Number(row.points_awarded || 0),
         isEffectivelyCompleted
       };
     });

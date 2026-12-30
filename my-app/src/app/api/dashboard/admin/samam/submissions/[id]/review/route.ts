@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { verifyToken } from "@/lib/jwt";
 import { safeMessage } from '@/lib/apiSecurity';
 import { ensureNotificationsTable } from '@/lib/dbMigrate';
+import { NOT_MOVED_SUBMISSION, ensureTables } from '@/lib/samamTasks';
 
 async function getAdmin() {
   const cookieStore = await cookies();
@@ -38,11 +39,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return NextResponse.json({ message: "A reason is required to reject a submission" }, { status: 400 });
     }
 
+    await ensureTables();
     const [subRows]: any = await pool.execute(
       `SELECT s.username, s.assignment_id, s.activity_code, a.title as activity_title, a.assignments
        FROM activity_assignment_submissions s
        JOIN activity_catalogue a ON s.activity_code = a.code
-       WHERE s.id = ?`,
+       WHERE s.id = ? AND ${NOT_MOVED_SUBMISSION}`,
       [id]
     );
     if (!subRows.length) return NextResponse.json({ message: "Submission not found" }, { status: 404 });

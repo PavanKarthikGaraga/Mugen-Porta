@@ -401,12 +401,16 @@ export default function StudentManager({
             ) : studentDetail ? (
               <div className="overflow-y-auto max-h-[calc(100vh-280px)] custom-scrollbar">
                 {/* Summary chips */}
-                <div className="px-5 pt-5 grid grid-cols-3 gap-3">
+                <div className="px-5 pt-5 grid grid-cols-2 gap-3">
                   {[
                     { label: "Level", value: studentDetail.profile?.level || "Explorer" },
                     {
-                      label: "Total Points",
+                      label: "SAMAM Points",
                       value: studentDetail.profile?.totalPoints?.toLocaleString() || 0,
+                    },
+                    {
+                      label: "Previous Points",
+                      value: studentDetail.profile?.previousPoints?.toLocaleString() || 0,
                     },
                     {
                       label: "Recognitions",

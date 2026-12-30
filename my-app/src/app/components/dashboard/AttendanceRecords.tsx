@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   FiDownload, FiExternalLink, FiRefreshCw, FiCheckCircle,
   FiXCircle, FiClock, FiSearch, FiFilter, FiActivity, FiChevronDown, FiChevronRight,
-  FiStar, FiAward, FiFileText, FiInfo
+  FiAward, FiFileText, FiInfo
 } from "react-icons/fi";
 import { toast } from "sonner";
 
@@ -762,17 +762,6 @@ export default function AttendanceRecords({ role }: { role: "admin" | "faculty" 
                 </div>
               ) : previewData ? (
                 <div className="space-y-4">
-                  <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between">
-                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                           <FiStar size={18} />
-                        </div>
-                        <div>
-                           <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">SAMAM Points</p>
-                           <p className="text-sm font-bold text-gray-900">{previewData.points} Points per student</p>
-                        </div>
-                     </div>
-                  </div>
                   <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between">
                      <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">

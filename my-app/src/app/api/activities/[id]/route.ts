@@ -3,20 +3,21 @@ import pool from '@/lib/db';
 import { requireAuth, safeMessage } from '@/lib/apiSecurity';
 import { ensureActivitySchema, getTableColumns, bustTableColumnCache } from '@/lib/dbMigrate';
 import { cascadeActivityCodeChange } from '@/lib/activityCode';
-import { ACTIVITY_LEVEL_ERROR, normalizeActivityLevel } from '@/lib/samamLevels';
+import { getSessionUser } from '@/lib/apiSecurity';
+import { tasksMovedFor } from '@/lib/samamTasks';
 
 // Columns callers are allowed to modify via PUT. Anything not in this list
 // (e.g. `id`, `badge_id`, `created_at`) is silently ignored, so a caller can
 // never use this endpoint to repoint a badge or forge an id via mass
 // assignment, even though the endpoint is admin-gated.
-// The activity's level lives in 'samam_level'. The legacy 'difficulty',
-// 'level' and 'journey_level' columns are deliberately not in this list, so
-// what old activities hold there is never overwritten.
+// Levels, points and tasks ('samam_level', 'sdc_credits', 'assignments') belong
+// to SAMAM Tasks now. They are deliberately not in this list, so what older
+// activities hold there is never overwritten.
 // 'code' IS editable -- see the cascade rename below, which also re-points
 // every other table that references it as a plain string.
 const EDITABLE_ACTIVITY_FIELDS = new Set([
-    'code', 'title', 'description', 'domain', 'category', 'purpose', 'samam_level',
-    'sdc_credits', 'max_seats', 'maxEnrollment', 'outcomes', 'learning_outcomes', 'timeline', 'resources', 'assignments',
+    'code', 'title', 'description', 'domain', 'category', 'purpose',
+    'max_seats', 'maxEnrollment', 'outcomes', 'learning_outcomes', 'timeline', 'resources',
     'competencies', 'career', 'sdgs', 'ga', 'facultyFeedback', 'reflection',
     'national_mission', 'pack', 'status', 'activity_pack', 'faculty_name', 'hours', 'graduate_attributes',
     'activity_date', 'start_time', 'end_time', 'venue', 'registration_open', 'visibility'
@@ -113,7 +114,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       enrolledCount: row.real_enrolled_count || 0,
     };
 
-    return NextResponse.json({ success: true, data: activity });
+    // Tells an enrolled student that this activity's tasks are on the SAMAM
+    // Tasks page now, instead of offering the old ones for submission.
+    const user = await getSessionUser();
+    const tasks_moved = user?.role === 'student' && await tasksMovedFor(row.code, user.username);
+
+    return NextResponse.json({ success: true, data: { ...activity, tasks_moved } });
   } catch (error: any) {
     console.error("GET Activity Error:", error);
     return NextResponse.json({ success: false, error: safeMessage(error, 'Failed to fetch activity') }, { status: 500 });
@@ -161,19 +167,6 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     if (currentRows.length === 0) {
       return NextResponse.json({ success: false, error: 'Activity not found' }, { status: 404 });
     }
-    // The level is mandatory: a save must either send a valid one or leave an
-    // already-set one alone.
-    const samamLevel = normalizeActivityLevel(data.samam_level !== undefined ? data.samam_level : currentRows[0].samam_level);
-    if (!samamLevel) {
-      return NextResponse.json({ success: false, field: 'samam_level', error: ACTIVITY_LEVEL_ERROR }, { status: 400 });
-    }
-    data.samam_level = samamLevel;
-    // Unknown columns are skipped below; losing a mandatory field silently
-    // would be worse than an error.
-    if (existingColumns.size > 0 && !existingColumns.has('samam_level')) {
-      return NextResponse.json({ success: false, error: 'The database is missing the samam_level column, so the level cannot be saved.' }, { status: 500 });
-    }
-
     // The user might send partial updates, so we only update the fields provided.
     // Only columns in the explicit allow-list can be written - this blocks
     // mass-assignment attacks where extra/unexpected JSON keys are used to
@@ -183,7 +176,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 
     // Form sends 'outcomes'; DB column is 'learning_outcomes'
     const COLUMN_ALIASES: Record<string, string> = {};
-    const JSON_FIELDS = new Set(['outcomes', 'learning_outcomes', 'timeline', 'resources', 'assignments', 'competencies', 'graduate_attributes', 'career', 'sdgs', 'ga']);
+    const JSON_FIELDS = new Set(['outcomes', 'learning_outcomes', 'timeline', 'resources', 'competencies', 'graduate_attributes', 'career', 'sdgs', 'ga']);
 
     const seenColumns = new Set<string>();
     for (const [key, value] of Object.entries(data)) {

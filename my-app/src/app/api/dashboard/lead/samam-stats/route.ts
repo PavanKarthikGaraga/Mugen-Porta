@@ -1,4 +1,5 @@
 import pool from '@/lib/db';
+import { POINTS_PER_STUDENT, levelFromPointsSql } from '@/lib/samamLevels';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/jwt';
@@ -81,13 +82,13 @@ export async function GET(request: Request) {
             recentRecognitionsResult,
         ] = await Promise.all([
             pool.execute(`
-                SELECT COALESCE(sp.level, 'Explorer') as level, COUNT(DISTINCT s.username) as count
+                SELECT ${levelFromPointsSql('COALESCE(pts.points, 0)')} as level, COUNT(DISTINCT s.username) as count
                 FROM students s
-                LEFT JOIN student_profiles sp ON s.username = sp.username
+                LEFT JOIN ${POINTS_PER_STUDENT} pts ON pts.username = s.username
                 JOIN activity_enrollments ae ON s.username = ae.username
                 JOIN activity_catalogue ac ON ae.activity_code = ac.code
                 WHERE ac.category IN (${categoryPlaceholders})
-                GROUP BY COALESCE(sp.level, 'Explorer')
+                GROUP BY ${levelFromPointsSql('COALESCE(pts.points, 0)')}
                 ORDER BY count DESC
             `, [...assigned_categories]),
 
@@ -97,9 +98,10 @@ export async function GET(request: Request) {
                     COUNT(DISTINCT t.username) as students_with_credits,
                     AVG(t.credits) as avg_per_transaction
                 FROM sdc_transactions t
-                JOIN activity_enrollments ae ON t.username = ae.username
-                JOIN activity_catalogue ac ON ae.activity_code = ac.code
-                WHERE ac.category IN (${categoryPlaceholders})
+                WHERE EXISTS (
+                    SELECT 1 FROM activity_enrollments ae JOIN activity_catalogue ac ON ae.activity_code = ac.code
+                    WHERE ae.username = t.username AND ac.category IN (${categoryPlaceholders})
+                )
             `, [...assigned_categories]),
 
             pool.execute(`
@@ -115,15 +117,14 @@ export async function GET(request: Request) {
 
             // Top performers by points
             pool.execute(`
-                SELECT s.username, s.name, SUM(t.credits) as total_points,
-                       COALESCE(sp.level, 'Explorer') as level
+                SELECT s.username, s.name, pts.points as total_points,
+                       ${levelFromPointsSql('COALESCE(pts.points, 0)')} as level
                 FROM students s
-                JOIN sdc_transactions t ON s.username = t.username
-                JOIN activity_enrollments ae ON s.username = ae.username
-                JOIN activity_catalogue ac ON ae.activity_code = ac.code
-                LEFT JOIN student_profiles sp ON s.username = sp.username
-                WHERE ac.category IN (${categoryPlaceholders})
-                GROUP BY s.username, s.name, sp.level
+                JOIN ${POINTS_PER_STUDENT} pts ON pts.username = s.username
+                WHERE EXISTS (
+                    SELECT 1 FROM activity_enrollments ae JOIN activity_catalogue ac ON ae.activity_code = ac.code
+                    WHERE ae.username = s.username AND ac.category IN (${categoryPlaceholders})
+                )
                 ORDER BY total_points DESC
                 LIMIT 5
             `, [...assigned_categories]),

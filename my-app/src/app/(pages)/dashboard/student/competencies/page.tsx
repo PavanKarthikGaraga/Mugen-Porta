@@ -550,8 +550,7 @@ function CompetencyRow({ comp, expanded, setExpanded }: {
                     <div className="min-w-0">
                       <p className="text-[11px] font-medium text-gray-800 dark:text-gray-200 truncate group-hover:text-gray-900">{s.title}</p>
                       <p className="text-[11px] font-mono text-gray-400">
-                        {s.code}{s.credits ? ` · ${s.credits} pts` : ""}
-                        {s.level ? ` · ${s.level}` : ""}
+                        {s.code}
                       </p>
                     </div>
                     <FiPlusCircle size={13} className="text-gray-300 group-hover:text-gray-600 flex-shrink-0" />

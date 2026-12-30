@@ -70,9 +70,7 @@ export async function GET(request: Request) {
             if (!actRows.length) return NextResponse.json({ message: 'Activity not found or unauthorized' }, { status: 404 });
 
             const [students]: any = await pool.execute(
-                `SELECT ae.username, s.name, s.branch, s.year, ae.attendance_percentage, ae.status,
-                        (SELECT COALESCE(SUM(st.credits), 0) FROM sdc_transactions st
-                         WHERE st.username = ae.username AND st.category = CONCAT('Activity: ', ae.activity_code)) as pointsAwarded
+                `SELECT ae.username, s.name, s.branch, s.year, ae.attendance_percentage, ae.status
                  FROM activity_enrollments ae
                  JOIN students s ON s.username = ae.username
                  WHERE ae.activity_code = ?
@@ -102,7 +100,6 @@ export async function GET(request: Request) {
             SELECT ac.code, ac.title, ac.domain, ac.category, ac.activity_date, ac.venue,
                    (SELECT COUNT(*) FROM activity_enrollments ae WHERE ae.activity_code = ac.code) as enrolledCount,
                    (SELECT COUNT(*) FROM activity_enrollments ae WHERE ae.activity_code = ac.code AND ae.status = 'completed') as completedCount,
-                   (SELECT COALESCE(SUM(st.credits), 0) FROM sdc_transactions st WHERE st.category = CONCAT('Activity: ', ac.code) OR (st.category = 'Activity Completion' AND st.description = ac.title)) as totalPointsAllotted,
                    ar.status as report_status, ar.generated_at
             FROM activity_catalogue ac
             LEFT JOIN activity_reports ar ON ar.activity_code = ac.code
