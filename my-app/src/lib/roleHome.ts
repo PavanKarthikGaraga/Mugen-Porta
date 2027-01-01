@@ -26,7 +26,9 @@ const ROLE_AREAS: Record<string, string[]> = {
     lead: ['/dashboard/lead'],
     faculty: ['/dashboard/faculty'],
     council: ['/dashboard/council'],
-    student: ['/dashboard/student'],
+    // club-choice sits outside /dashboard/student because that layout sends
+    // students who still have to answer it there.
+    student: ['/dashboard/student', '/dashboard/club-choice'],
 };
 
 export function canOpenPath(role: unknown, pathname: string): boolean {
