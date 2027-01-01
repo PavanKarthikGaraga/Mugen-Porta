@@ -3,8 +3,11 @@ import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { toast } from "sonner";
 import { FiCheckCircle } from "react-icons/fi";
+import { KLH_CAMPUSES, KLH_CLUB_IDS, VADDESWARAM } from "@/lib/clubEligibility";
 
-export default function ClubSelection({ formData, updateFormData, errors }) {
+// Also used by /dashboard/club-choice, which passes the student's current club
+// so it can't be picked as the new one.
+export default function ClubSelection({ formData, updateFormData, errors, currentClubId = "" }) {
     const [clubType, setClubType] = useState(() => {
         if (formData.selectedDomain === 'DEPT. CLUBS') return 'DEPARTMENT';
         if (formData.selectedDomain === 'MHS. CLUBS') return 'MHS_DEPARTMENT';
@@ -26,9 +29,9 @@ export default function ClubSelection({ formData, updateFormData, errors }) {
         { id: "HWB", name: "Health & Well-being", description: "Health, fitness and wellness programs" }
     ];
 
-    const isKLHCampus = ["KLH - Bachupally", "KLH - Aziz Nagar", "KLH - GBS"].includes(formData.campus);
-    const isVaddeswaramCampus = formData.campus === "KLU - Vaddeswaram";
-    const klhClubIds = ['KLH01', 'KLH02', 'KLH03', 'KLH04', 'KLH05', 'KLH06', 'KLH07', 'KLH08', 'KLH09'];
+    const isKLHCampus = KLH_CAMPUSES.includes(formData.campus);
+    const isVaddeswaramCampus = formData.campus === VADDESWARAM;
+    const klhClubIds = KLH_CLUB_IDS;
     const isMHSDept = clubType === 'MHS_DEPARTMENT';
     const isDeptClub = clubType === 'DEPARTMENT';
 
@@ -220,14 +223,15 @@ export default function ClubSelection({ formData, updateFormData, errors }) {
                                         const renderOption = (club) => {
                                             const isFull = club.isFull;
                                             const isClosed = club.registration_open === false;
+                                            const isCurrent = club.id === currentClubId;
                                             return (
                                                 <option
                                                     key={club.id}
                                                     value={club.id}
-                                                    disabled={isFull}
-                                                    className={isFull ? 'text-gray-400' : ''}
+                                                    disabled={isFull || isCurrent}
+                                                    className={isFull || isCurrent ? 'text-gray-400' : ''}
                                                 >
-                                                    {club.name} ({club.memberCount}/{club.memberLimit} members){isClosed ? ' - CLOSED' : (isFull ? ' - FULL' : '')}
+                                                    {club.name} ({club.memberCount}/{club.memberLimit} members){isCurrent ? ' - YOUR CURRENT CLUB' : isClosed ? ' - CLOSED' : (isFull ? ' - FULL' : '')}
                                                 </option>
                                             );
                                         };

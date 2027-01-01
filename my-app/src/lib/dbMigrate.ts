@@ -458,3 +458,31 @@ export async function ensureClubGroupMappingsTable() {
     `);
     _clubGroupMappingsDone = true;
 }
+
+let _clubChoicesDone = false;
+
+/**
+ * One row per student per semester: whether they stayed in their club or
+ * changed it (see src/lib/clubChoice.ts). The old club, domain and pathway are
+ * kept so a change can be traced and undone. Only creates an empty table.
+ */
+export async function ensureClubChoicesTable() {
+    if (_clubChoicesDone) return;
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS club_choices (
+            id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+            username    VARCHAR(20)  NOT NULL,
+            semester    VARCHAR(50)  NOT NULL,
+            choice      VARCHAR(10)  NOT NULL,
+            old_club_id VARCHAR(20)  DEFAULT NULL,
+            new_club_id VARCHAR(20)  NOT NULL,
+            old_domain  VARCHAR(50)  DEFAULT NULL,
+            new_domain  VARCHAR(50)  DEFAULT NULL,
+            old_pathway VARCHAR(255) DEFAULT NULL,
+            new_pathway VARCHAR(255) DEFAULT NULL,
+            decided_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_club_choice (username, semester)
+        )
+    `);
+    _clubChoicesDone = true;
+}
